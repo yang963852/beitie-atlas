@@ -159,6 +159,14 @@ if (
   abort('the production build failed.');
 }
 
+if (
+  runNodeScript('Prerender record pages', 'node_modules/tsx/dist/cli.mjs', ['scripts/prerender.ts'], {
+    VITE_RELEASE_MODE: '1',
+  }) !== 0
+) {
+  abort('the record pages could not be prerendered.');
+}
+
 try {
   writeReleaseManifest(root, report, sourceRevision);
 } catch (error) {

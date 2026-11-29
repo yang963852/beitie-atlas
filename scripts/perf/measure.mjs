@@ -45,6 +45,11 @@ const BLOCK_THREE = has('block-three');
 const REDUCED = has('reduced');
 const DESKTOP = has('desktop');
 const GPU = has('gpu');
+/**
+ * Measure the prerendered object page instead of the hash workspace route.
+ * Served at `/object/<id>/`, it carries the record in the HTML itself.
+ */
+const STATIC_OBJECT = has('static-object');
 const ONLY = arg('paths', 'home,timeline,object,search,map').split(',').filter(Boolean);
 const PORT = Number(arg('port', '4173'));
 const CDP_PORT = Number(arg('cdp-port', '9333'));
@@ -199,7 +204,7 @@ const READABLE = {
 const URLS = {
   home: '/',
   timeline: '/#catalogue',
-  object: '/#/object/witness-jizhi',
+  object: STATIC_OBJECT ? '/object/witness-jizhi/' : '/#/object/witness-jizhi',
   search: '/#/catalogue',
   map: '/#/collections',
 };

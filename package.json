@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "vite",
     "predev": "npm run knowledge:build",
-    "build": "npm run typecheck && vite build",
+    "build": "npm run typecheck && vite build && tsx scripts/prerender.ts",
     "prebuild": "npm run knowledge:build",
     "precheck": "npm run knowledge:compile",
     "pretypecheck": "npm run knowledge:compile -- --if-missing",
@@ -38,7 +38,7 @@
     "knowledge:package": "tsx scripts/knowledge-package.ts",
     "check:map-key": "tsx scripts/check-map-key.ts",
     "test": "vitest run",
-    "check": "npm run check:interface && npm run typecheck && npm run check:data && npm run check:knowledge -- --from-compiled && npm run check:status && npm run check:isolation && npm run check:reproducible && npm run check:version && npm run check:docs && npm run test && npm run knowledge:package -- --from-compiled && vite build"
+    "check": "npm run check:interface && npm run typecheck && npm run check:data && npm run check:knowledge -- --from-compiled && npm run check:status && npm run check:isolation && npm run check:reproducible && npm run check:version && npm run check:docs && npm run test && npm run knowledge:package -- --from-compiled && vite build && tsx scripts/prerender.ts"
   },
   "dependencies": {
     "react": "19.3.1",

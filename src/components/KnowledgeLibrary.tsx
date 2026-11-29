@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 import { enNoteVocab, zhNoteVocab } from '../domain/labels';
 import { useLocale } from '../i18n';
 import { useLibraryStrings } from '../i18n/library';
@@ -21,6 +21,8 @@ import { ReaderHeader } from './ReaderHeader';
 import './knowledge-library.css';
 
 const github = 'https://github.com/yang963852/beitie-atlas';
+/** The server render has no layout; fall back to `useEffect` instead of warning. */
+const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 const downloadHref = (import.meta.env.BASE_URL || '/') + 'download/beitie-knowledge.zip';
 const tabs: KnowledgeKind[] = ['works', 'people', 'notes'];
 const tabHref = (kind: KnowledgeKind) =>
@@ -245,7 +247,7 @@ export function KnowledgeLibrary({ route }: { route: Route }) {
     }
     : undefined;
   useDocumentMetadata(route, record);
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const heading = document.getElementById('reading-main');
     heading?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
