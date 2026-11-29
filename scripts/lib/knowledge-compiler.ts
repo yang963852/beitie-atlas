@@ -474,12 +474,15 @@ export function compiledText(result: CompileResult): string {
   return canonical(result.knowledge);
 }
 
-export function writeCompiledKnowledge(root: string = process.cwd()): CompileResult {
-  const result = compileKnowledge(root, { releaseMode: false });
+export function writeCompiledKnowledge(root: string = process.cwd(), result?: CompileResult): CompileResult {
+  // A caller that already holds a fresh CompileResult (for example the
+  // compile CLI, which prints the report before writing) passes it in so the
+  // corpus is parsed once per invocation instead of twice.
+  const compile = result ?? compileKnowledge(root, { releaseMode: false });
   const target = join(root, COMPILED_PATH);
   mkdirSync(dirname(target), { recursive: true });
-  writeFileSync(target, compiledText(result), 'utf8');
-  return result;
+  writeFileSync(target, compiledText(compile), 'utf8');
+  return compile;
 }
 
 export function readCompiledKnowledge(root: string = process.cwd()): CompiledKnowledge {
