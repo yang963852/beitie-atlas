@@ -10,11 +10,11 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 | --- | --- |
 | Works | 169 (169 reviewed / 0 draft) |
 | Objects | 184 (184 reviewed / 0 draft) |
-| Guides | 30 (30 reviewed / 0 draft) |
+| Guides | 31 (31 reviewed / 0 draft) |
 | People pages | 59 |
 | Notes | 24 |
 | Places | 56 (38 with coordinates) |
-| Sources | 364 (0 uncited) |
+| Sources | 367 (0 uncited) |
 | Events | 128 (75 objects with events) |
 | Attribution entries linked to a person | 110 / 231 |
 | Work sources (0 / 1 / 2+) | 0 / 88 / 81 |
@@ -103,7 +103,7 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 | [张猛龙碑](../knowledge/works/zhang-menglong-bei.md) | Northern and Southern Dynasties | reviewed | reviewed | 0 | 2 | 2 | 2/2 | — |
 | [张玄墓志](../knowledge/works/zhang-xuan-muzhi.md) | Northern and Southern Dynasties | reviewed | — | 0 | 1 | 1 | 1/1 | — |
 | [泰山经石峪金刚经](../knowledge/works/jingshiyu-jingangjing.md) | Northern and Southern Dynasties | reviewed | — | 0 | 1 | 1 | 0/1 | — |
-| [郑文公碑](../knowledge/works/zheng-wengong.md) | Northern and Southern Dynasties | reviewed | — | 1 | 1 | 2 | 1/2 | — |
+| [郑文公碑](../knowledge/works/zheng-wengong.md) | Northern and Southern Dynasties | reviewed | reviewed | 1 | 1 | 2 | 1/2 | — |
 | [龙藏寺碑](../knowledge/works/longzang-si-bei.md) | Sui | reviewed | — | 0 | 2 | 1 | 1/1 | — |
 | [董美人墓志](../knowledge/works/dong-meiren.md) | Sui | reviewed | — | 0 | 2 | 1 | 1/1 | — |
 | [陈叔毅修孔子庙碑](../knowledge/works/chen-shuyi-confucius-stele.md) | Sui | reviewed | — | 0 | 2 | 1 | 1/1 | — |
