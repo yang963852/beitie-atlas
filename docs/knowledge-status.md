@@ -8,18 +8,18 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 
 | Measure | Value |
 | --- | --- |
-| Works | 162 (162 reviewed / 0 draft) |
-| Objects | 172 (172 reviewed / 0 draft) |
-| Guides | 14 (14 reviewed / 0 draft) |
+| Works | 173 (173 reviewed / 0 draft) |
+| Objects | 188 (188 reviewed / 0 draft) |
+| Guides | 33 (33 reviewed / 0 draft) |
 | People pages | 59 |
 | Notes | 24 |
-| Places | 53 (38 with coordinates) |
-| Sources | 351 (0 uncited) |
-| Events | 123 (70 objects with events) |
-| Attribution entries linked to a person | 110 / 220 |
-| Work sources (0 / 1 / 2+) | 0 / 90 / 72 |
+| Places | 56 (38 with coordinates) |
+| Sources | 373 (0 uncited) |
+| Events | 128 (75 objects with events) |
+| Attribution entries linked to a person | 114 / 235 |
+| Work sources (0 / 1 / 2+) | 0 / 90 / 83 |
 | Reviewed works with one source | 90 |
-| Dates without source wording | 33 |
+| Dates without source wording | 32 |
 
 ## Gaps
 
@@ -30,12 +30,12 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 
 | Work | Period | Review | Guide | People | Sources | Objects | Places | Date gaps |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [大盂鼎](../knowledge/works/dayu-ding.md) | Pre-Qin | reviewed | — | 0 | 1 | 1 | 1/1 | — |
+| [大盂鼎](../knowledge/works/dayu-ding.md) | Pre-Qin | reviewed | reviewed | 0 | 2 | 1 | 1/1 | — |
 | [虢季子白盘](../knowledge/works/guojizibai-pan.md) | Pre-Qin | reviewed | — | 0 | 3 | 1 | 1/1 | — |
 | [大克鼎](../knowledge/works/dake-ding.md) | Pre-Qin | reviewed | — | 0 | 3 | 1 | 1/1 | — |
 | [郭店楚简](../knowledge/works/guodian-chujian.md) | Pre-Qin | reviewed | — | 0 | 1 | 1 | 0/1 | — |
 | [何尊](../knowledge/works/he-zun.md) | Pre-Qin | reviewed | — | 0 | 3 | 1 | 1/1 | — |
-| [毛公鼎](../knowledge/works/maogong-ding.md) | Pre-Qin | reviewed | — | 0 | 1 | 1 | 1/1 | — |
+| [毛公鼎](../knowledge/works/maogong-ding.md) | Pre-Qin | reviewed | reviewed | 0 | 2 | 1 | 1/1 | — |
 | [散氏盘](../knowledge/works/san-shi-pan.md) | Pre-Qin | reviewed | — | 0 | 1 | 1 | 1/1 | — |
 | [史墙盘](../knowledge/works/shiqiang-pan.md) | Pre-Qin | reviewed | — | 0 | 2 | 1 | 1/1 | — |
 | [石鼓文](../knowledge/works/stone-drum-inscriptions.md) | Pre-Qin | reviewed | reviewed | 0 | 2 | 2 | 1/1 | 1 |
@@ -44,25 +44,32 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 | [泰山刻石](../knowledge/works/taishan-keshi.md) | Qin | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [峄山刻石](../knowledge/works/yishan-inscription.md) | Qin | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [睡虎地秦简](../knowledge/works/shuihudi-qinjian.md) | Qin | reviewed | — | 0 | 1 | 1 | 1/1 | — |
+| [帛书《老子》乙本](../knowledge/works/mawangdui-laozi-yi.md) | Western Han | reviewed | — | 0 | 2 | 1 | 0/1 | — |
 | [北陛石](../knowledge/works/beibi-stone.md) | Western Han | reviewed | — | 0 | 1 | 1 | 1/1 | — |
-| [五凤刻石](../knowledge/works/wufeng-inscription.md) | Western Han | reviewed | — | 0 | 1 | 1 | 1/1 | — |
+| [五凤刻石](../knowledge/works/wufeng-inscription.md) | Western Han | reviewed | — | 0 | 2 | 1 | 1/1 | — |
 | [武威仪礼简](../knowledge/works/wuwei-yili-jian.md) | Western Han | reviewed | — | 0 | 1 | 1 | 1/1 | — |
 | [居延新简·隧长焦永死驹劾状](../knowledge/works/juyan-hanjian.md) | Eastern Han | reviewed | — | 0 | 1 | 1 | 1/1 | — |
+| [鄐君开通褒斜道摩崖](../knowledge/works/kaitong-baoxie-dao.md) | Eastern Han | reviewed | — | 0 | 2 | 1 | 0/1 | — |
 | [祀三公山碑](../knowledge/works/sisangongshan-bei.md) | Eastern Han | reviewed | — | 0 | 3 | 1 | 0/1 | — |
 | [石门颂](../knowledge/works/shimen-song.md) | Eastern Han | reviewed | reviewed | 0 | 2 | 1 | 0/1 | — |
-| [乙瑛碑](../knowledge/works/yiying-bei.md) | Eastern Han | reviewed | — | 0 | 2 | 1 | 1/1 | — |
-| [礼器碑](../knowledge/works/liqi-bei.md) | Eastern Han | reviewed | — | 1 | 2 | 2 | 2/2 | — |
+| [乙瑛碑](../knowledge/works/yiying-bei.md) | Eastern Han | reviewed | reviewed | 0 | 2 | 1 | 1/1 | — |
+| [礼器碑](../knowledge/works/liqi-bei.md) | Eastern Han | reviewed | reviewed | 1 | 2 | 2 | 2/2 | — |
+| [西岳华山庙碑](../knowledge/works/huashan-miao-bei.md) | Eastern Han | reviewed | — | 0 | 2 | 2 | 1/1 | — |
 | [鲜于璜碑](../knowledge/works/xianyu-huang-bei.md) | Eastern Han | reviewed | — | 0 | 2 | 1 | 1/1 | — |
 | [衡方碑](../knowledge/works/hengfang-bei.md) | Eastern Han | reviewed | — | 0 | 1 | 2 | 2/2 | — |
-| [史晨碑](../knowledge/works/shichen-bei.md) | Eastern Han | reviewed | — | 0 | 2 | 1 | 1/1 | — |
+| [史晨碑](../knowledge/works/shichen-bei.md) | Eastern Han | reviewed | reviewed | 0 | 2 | 1 | 1/1 | — |
 | [西狭颂](../knowledge/works/xixia-song.md) | Eastern Han | reviewed | — | 0 | 1 | 1 | 1/1 | — |
+| [郙阁颂](../knowledge/works/fuge-song.md) | Eastern Han | reviewed | — | 0 | 3 | 2 | 1/2 | — |
+| [杨淮表纪](../knowledge/works/yanghuai-biaoji.md) | Eastern Han | reviewed | — | 0 | 2 | 2 | 1/2 | — |
 | [熹平石经](../knowledge/works/xiping-stone-classics.md) | Eastern Han | reviewed | — | 1 | 1 | 1 | 1/1 | — |
+| [尹宙碑](../knowledge/works/yinzhou-bei.md) | Eastern Han | reviewed | — | 0 | 1 | 1 | 1/1 | — |
 | [曹全碑](../knowledge/works/cao-quan-bei.md) | Eastern Han | reviewed | reviewed | 0 | 3 | 1 | 1/1 | — |
 | [张迁碑](../knowledge/works/zhangqian-bei.md) | Eastern Han | reviewed | reviewed | 0 | 2 | 1 | 1/1 | — |
-| [袁安碑](../knowledge/works/yuanan-bei.md) | Eastern Han | reviewed | — | 0 | 2 | 1 | 1/1 | — |
+| [袁安碑](../knowledge/works/yuanan-bei.md) | Eastern Han | reviewed | reviewed | 0 | 3 | 1 | 1/1 | — |
 | [贺捷表](../knowledge/works/hejie-biao.md) | Three Kingdoms | reviewed | — | 1 | 2 | 0 | — | — |
 | [荐季直表](../knowledge/works/jian-jizhi-biao.md) | Three Kingdoms | reviewed | — | 1 | 2 | 0 | — | — |
 | [天发神谶碑](../knowledge/works/tianfa-shenchen-bei.md) | Three Kingdoms | reviewed | — | 0 | 1 | 1 | 1/1 | — |
+| [急就章](../knowledge/works/huang-xiang-jijiuzhang.md) | Three Kingdoms | reviewed | reviewed | 1 | 2 | 2 | 1/2 | — |
 | [宣示表](../knowledge/works/xuanshi-biao.md) | Three Kingdoms | reviewed | — | 2 | 1 | 1 | 1/1 | — |
 | [走马楼吴简·嘉禾吏民田家莂](../knowledge/works/zoumalou-wujian.md) | Three Kingdoms | reviewed | — | 0 | 1 | 1 | 1/1 | — |
 | [平复帖](../knowledge/works/pingfu-tie.md) | Western Jin | reviewed | — | 1 | 1 | 1 | 1/1 | — |
@@ -93,35 +100,36 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 | [司马悦墓志](../knowledge/works/simayue-muzhi.md) | Northern and Southern Dynasties | reviewed | — | 0 | 2 | 1 | 1/1 | — |
 | [瘗鹤铭](../knowledge/works/yi-he-ming.md) | Northern and Southern Dynasties | reviewed | — | 0 | 2 | 1 | 1/1 | — |
 | [崔敬邕墓志](../knowledge/works/cuijingyong-muzhi.md) | Northern and Southern Dynasties | reviewed | — | 0 | 1 | 1 | 1/1 | — |
-| [张猛龙碑](../knowledge/works/zhang-menglong-bei.md) | Northern and Southern Dynasties | reviewed | — | 0 | 2 | 2 | 2/2 | — |
+| [张猛龙碑](../knowledge/works/zhang-menglong-bei.md) | Northern and Southern Dynasties | reviewed | reviewed | 0 | 2 | 2 | 2/2 | — |
 | [张玄墓志](../knowledge/works/zhang-xuan-muzhi.md) | Northern and Southern Dynasties | reviewed | — | 0 | 1 | 1 | 1/1 | — |
 | [泰山经石峪金刚经](../knowledge/works/jingshiyu-jingangjing.md) | Northern and Southern Dynasties | reviewed | — | 0 | 1 | 1 | 0/1 | — |
-| [郑文公碑](../knowledge/works/zheng-wengong.md) | Northern and Southern Dynasties | reviewed | — | 1 | 1 | 2 | 1/2 | — |
+| [郑文公碑](../knowledge/works/zheng-wengong.md) | Northern and Southern Dynasties | reviewed | reviewed | 1 | 1 | 2 | 1/2 | — |
 | [龙藏寺碑](../knowledge/works/longzang-si-bei.md) | Sui | reviewed | — | 0 | 2 | 1 | 1/1 | — |
 | [董美人墓志](../knowledge/works/dong-meiren.md) | Sui | reviewed | — | 0 | 2 | 1 | 1/1 | — |
-| [陈叔毅修孔子庙碑](../knowledge/works/chen-shuyi-confucius-stele.md) | Sui | reviewed | — | 0 | 1 | 1 | 1/1 | — |
+| [陈叔毅修孔子庙碑](../knowledge/works/chen-shuyi-confucius-stele.md) | Sui | reviewed | — | 0 | 2 | 1 | 1/1 | — |
 | [苏孝慈墓志](../knowledge/works/suxiaoci-muzhi.md) | Sui | reviewed | — | 0 | 3 | 1 | 0/1 | — |
-| [真草千字文](../knowledge/works/zhiyong-zhencao-qianziwen.md) | Sui | reviewed | — | 1 | 4 | 3 | 2/2 | — |
+| [真草千字文](../knowledge/works/zhiyong-zhencao-qianziwen.md) | Sui | reviewed | reviewed | 1 | 4 | 3 | 2/2 | — |
 | [大字阴符经](../knowledge/works/dazi-yinfujing.md) | Tang | reviewed | — | 1 | 1 | 1 | 0/1 | — |
 | [孔子庙堂碑](../knowledge/works/kongzi-miaotang-bei.md) | Tang | reviewed | — | 1 | 2 | 1 | 1/1 | — |
-| [九成宫醴泉铭](../knowledge/works/jiuchenggong-liquan-ming.md) | Tang | reviewed | — | 1 | 2 | 1 | 0/1 | — |
+| [九成宫醴泉铭](../knowledge/works/jiuchenggong-liquan-ming.md) | Tang | reviewed | reviewed | 1 | 2 | 1 | 0/1 | — |
 | [汝南公主墓志铭](../knowledge/works/runan-gongzhu-muzhi.md) | Tang | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [虞恭公碑](../knowledge/works/yugong-gong-bei.md) | Tang | reviewed | reviewed | 1 | 3 | 2 | 1/2 | — |
 | [晋祠之铭并序](../knowledge/works/jinci-zhi-ming.md) | Tang | reviewed | — | 1 | 1 | 2 | 1/1 | — |
 | [温泉铭](../knowledge/works/wen-quan-ming.md) | Tang | reviewed | — | 1 | 2 | 1 | 1/1 | — |
-| [雁塔圣教序](../knowledge/works/yanta.md) | Tang | reviewed | — | 1 | 2 | 1 | 1/1 | — |
+| [雁塔圣教序](../knowledge/works/yanta.md) | Tang | reviewed | reviewed | 1 | 2 | 1 | 1/1 | — |
 | [王居士砖塔铭](../knowledge/works/wangjushizhuan-taming.md) | Tang | reviewed | — | 0 | 1 | 1 | 1/1 | — |
 | [道因法师碑](../knowledge/works/daoyin-fashi-bei.md) | Tang | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [同州圣教序](../knowledge/works/tongzhou-shengjiao-xu.md) | Tang | reviewed | — | 1 | 2 | 1 | 1/1 | — |
-| [大唐三藏圣教序碑](../knowledge/works/ji-wang-shengjiao-xu.md) | Tang | reviewed | — | 0 | 1 | 1 | 1/1 | — |
+| [大唐三藏圣教序碑](../knowledge/works/ji-wang-shengjiao-xu.md) | Tang | reviewed | reviewed | 1 | 1 | 1 | 1/1 | — |
 | [书谱](../knowledge/works/shupu.md) | Tang | reviewed | — | 1 | 3 | 1 | 1/1 | — |
 | [万岁通天帖](../knowledge/works/wansui-tongtian-tie.md) | Tang | reviewed | reviewed | 3 | 3 | 1 | 1/1 | — |
 | [麓山寺碑](../knowledge/works/lushan-si-bei.md) | Tang | reviewed | — | 1 | 1 | 1 | 1/1 | — |
-| [灵飞经](../knowledge/works/lingfei-jing.md) | Tang | reviewed | — | 0 | 1 | 1 | 1/1 | — |
+| [大智禅师碑](../knowledge/works/dazhi-chanshi-bei.md) | Tang | reviewed | — | 0 | 1 | 1 | 1/1 | — |
+| [灵飞经](../knowledge/works/lingfei-jing.md) | Tang | reviewed | reviewed | 1 | 1 | 1 | 1/1 | — |
 | [石台孝经](../knowledge/works/shitai-xiaojing.md) | Tang | reviewed | — | 0 | 1 | 1 | 1/1 | — |
 | [多宝塔感应碑](../knowledge/works/duobao-ta-bei.md) | Tang | reviewed | reviewed | 1 | 2 | 1 | 1/1 | 1 |
 | [东方朔画赞碑](../knowledge/works/dongfangshuo-huazan.md) | Tang | reviewed | — | 1 | 3 | 1 | 0/1 | — |
-| [祭侄文稿](../knowledge/works/jizhi.md) | Tang | reviewed | — | 2 | 2 | 1 | 1/1 | 4 |
+| [祭侄文稿](../knowledge/works/jizhi.md) | Tang | reviewed | reviewed | 2 | 2 | 1 | 1/1 | 4 |
 | [三坟记](../knowledge/works/sanfen-ji.md) | Tang | reviewed | — | 1 | 2 | 1 | 1/1 | — |
 | [大唐中兴颂](../knowledge/works/datang-zhongxing-song.md) | Tang | reviewed | — | 1 | 2 | 1 | 1/1 | — |
 | [麻姑仙坛记](../knowledge/works/magu.md) | Tang | reviewed | — | 1 | 2 | 1 | 1/1 | — |
@@ -134,7 +142,7 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 | [迴元观钟楼铭](../knowledge/works/huiyuan-guan-zhonglou-ming.md) | Tang | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [开成石经](../knowledge/works/kaicheng-shijing.md) | Tang | reviewed | — | 0 | 1 | 1 | 1/1 | — |
 | [玄秘塔碑](../knowledge/works/xuanmi-ta-bei.md) | Tang | reviewed | reviewed | 1 | 2 | 2 | 2/2 | 1 |
-| [神策军碑](../knowledge/works/shen-ce-jun-bei.md) | Tang | reviewed | — | 1 | 2 | 1 | 1/1 | — |
+| [神策军碑](../knowledge/works/shen-ce-jun-bei.md) | Tang | reviewed | reviewed | 1 | 2 | 1 | 1/1 | — |
 | [圭峰定慧禅师碑](../knowledge/works/guifeng.md) | Tang | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [卜商帖](../knowledge/works/bushang-tie.md) | Tang | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [古诗四帖](../knowledge/works/gushi-sitie.md) | Tang | reviewed | — | 1 | 2 | 1 | 1/1 | — |
@@ -147,7 +155,7 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 | [夏热帖](../knowledge/works/xiare.md) | Five Dynasties and Ten Kingdoms | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [篆书千字文碑](../knowledge/works/mengying-thousand-character-stele.md) | Northern Song | reviewed | — | 0 | 1 | 1 | 1/1 | — |
 | [淳化阁帖](../knowledge/works/chunhua-getie.md) | Northern Song | reviewed | — | 0 | 1 | 1 | 1/1 | — |
-| [黄州寒食诗帖](../knowledge/works/hanshi.md) | Northern Song | reviewed | — | 1 | 2 | 1 | 1/1 | 1 |
+| [黄州寒食诗帖](../knowledge/works/hanshi.md) | Northern Song | reviewed | reviewed | 3 | 2 | 1 | 1/1 | 1 |
 | [蜀素帖](../knowledge/works/shusu.md) | Northern Song | reviewed | — | 1 | 2 | 1 | 1/1 | — |
 | [苕溪诗卷](../knowledge/works/tiaoxi.md) | Northern Song | reviewed | — | 1 | 2 | 1 | 1/1 | 1 |
 | [松风阁诗](../knowledge/works/songfeng.md) | Northern Song | reviewed | — | 1 | 4 | 1 | 1/1 | — |
@@ -166,7 +174,8 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 | [三门记](../knowledge/works/sanmen-ji.md) | Yuan | reviewed | reviewed | 1 | 2 | 1 | 1/1 | — |
 | [赵子昂游天冠山诗](../knowledge/works/tianguanshan-poems.md) | Yuan | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [行书杜工部行次昭陵诗卷](../knowledge/works/xianyu-zhaoling.md) | Yuan | reviewed | — | 1 | 1 | 1 | 1/1 | — |
-| [洛神赋](../knowledge/works/zhao-luoshen.md) | Yuan | reviewed | — | 1 | 2 | 1 | 1/1 | 2 |
+| [洛神赋](../knowledge/works/zhao-luoshen.md) | Yuan | reviewed | reviewed | 4 | 2 | 1 | 1/1 | 2 |
+| [道德经](../knowledge/works/zhao-mengfu-daodejing.md) | Yuan | reviewed | reviewed | 1 | 3 | 2 | 1/1 | — |
 | [真镜庵募缘疏卷](../knowledge/works/zhenjing-an-muyuan-shu.md) | Yuan | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [急就章](../knowledge/works/song-jijiuzhang.md) | Ming | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [游包山集](../knowledge/works/you-baoshan-ji.md) | Ming | reviewed | — | 1 | 1 | 1 | 1/1 | — |
@@ -183,10 +192,12 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 | [草书唐人诗卷](../knowledge/works/wangduo-dufu-shi.md) | Qing | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [行书临汝帖轴](../knowledge/works/wangduo-linru-tie.md) | Qing | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [三希堂法帖](../knowledge/works/sanxitang-fatie.md) | Qing | reviewed | — | 0 | 3 | 1 | 1/1 | — |
+| [白氏草堂记](../knowledge/works/deng-shiru-baishicaotangji.md) | Qing | reviewed | — | 1 | 1 | 1 | — | — |
+| [隶书五字横幅](../knowledge/works/yi-wuzi.md) | Qing | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [林则徐游华山诗并序](../knowledge/works/lin-zexu-huashan.md) | Qing | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [楷书诗轴](../knowledge/works/deng-kaishu.md) | Qing | reviewed | — | 1 | 1 | 1 | 1/1 | 1 |
+| [隶书新洲诗轴](../knowledge/works/deng-xinzhou-shi.md) | Qing | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [草书孟浩然诗卷](../knowledge/works/fu-menghaoran.md) | Qing | reviewed | — | 1 | 1 | 1 | 1/1 | — |
-| [隶书五字横幅](../knowledge/works/yi-wuzi.md) | Qing | reviewed | — | 1 | 1 | 1 | 1/1 | 1 |
 | [篆书急就章轴](../knowledge/works/zhao-jijiu.md) | Qing | reviewed | — | 1 | 1 | 1 | 1/1 | 1 |
 | [吴昌硕临石鼓文轴](../knowledge/works/wuchangshuo-lin-shiguwen.md) | Republican period | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [草书五言联](../knowledge/works/yu-couplet.md) | People's Republic of China | reviewed | — | 1 | 1 | 1 | 1/1 | — |

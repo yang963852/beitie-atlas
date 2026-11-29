@@ -10,13 +10,15 @@ Yuan An Stele
 
 东汉司徒袁安的墓碑，1929年在河南偃师辛家村被发现——此前石碑长期倒置作牛王庙供案，刻字面向下，故久不为人知。碑文十行，满行存十五字，记袁安历任官职与卒葬年月，与《后汉书·袁安传》基本相合而较简约；碑穿位于碑身正中第五、六行之间，为汉碑所仅见。因发现晚近，字口锋颖如新，是现存最完整的东汉篆书碑之一。字形较秦篆“微微加方”，线条婉转流畅、笔画瘦劲，河南博物院称其为汉代篆书的典型代表，费声骞评为“可供学篆取法善本”。
 
-[出处 1](#ref-src-chnmus-yuanan)、[出处 2](#ref-src-chnmus-yuanan-compare)
+[出处 1](#ref-src-chnmus-yuanan)、[出处 2](#ref-src-chnmus-yuanan-compare)、[出处 3](#ref-src-chnmus-yuanan-detail)
 
 - 未署名 · 未署名（有明确记载） 河南博物院称其为无名氏作品，未署撰书人姓名。 [出处 1](#ref-src-chnmus-yuanan)
 
 别名：汉司徒袁安碑
 
 书体：小篆
+
+延伸阅读：[袁安碑](../works/yuanan-bei.md)
 
 作品待考与说明
 
@@ -60,5 +62,9 @@ Yuan An Stele
 <a name="ref-src-chnmus-yuanan-compare"></a>
 
 2. 河南博物院 · [比较研究（袁安碑、袁敞碑与汉代墓碑形制）](<https://www.chnmus.net/sitesources/hnsbwy/page_pc/dzjp/mzyp/ycbtp2/article18d6cd222c6d46b88afd942d469b3631.html>)。定位：袁安碑刻立年代两说、碑文小篆体共139字、袁敞碑出土与收藏、发现经过（明代题记与1961年入藏）。查阅于 2026-11-28。
+
+<a name="ref-src-chnmus-yuanan-detail"></a>
+
+3. 河南博物院 Henan Museum · [每周一品：1-15袁安碑](<https://www.chnmus.net/sitesources/hnsbwy/page_pc/dzjp/mzyp/yab/list1.html>)。定位：文物名片；深度品鉴（费声骞、启功评语，第一至三行例字，婉通与拖尾分析，92年与106年后两说）；图一“袁安碑拓片”；相关链接一“袁安碑的发现经过”。查阅于 2026-11-29。
 
 [作品源稿](../../knowledge/works/yuanan-bei.md) · [返回知识总目](../README.md)

@@ -10,7 +10,7 @@ Da Yu Ding, the Great Yu Cauldron
 
 西周康王二十三年，贵族盂作鼎祭祀祖父南公，腹内壁铸铭十九行二百九十一字，记康王册命与殷商酗酒亡国的训诫。铭文雄壮凝练、方圆兼备，是西周早期金文的代表作；学金文者常由它入手，先看字形的庄重，再看行气的整饬。
 
-[出处 1](#ref-src-chnmuseum-dayuding)
+[出处 1](#ref-src-chnmuseum-dayuding)、[出处 2](#ref-src-chnmuseum-dayuding-feature)
 
 - 未署名 · 未署名（有明确记载） 铭文记康王册命盂、盂作鼎，书手未署名。 [出处 1](#ref-src-chnmuseum-dayuding)
 
@@ -18,7 +18,7 @@ Da Yu Ding, the Great Yu Cauldron
 
 书体：金文
 
-延伸阅读：[01｜专题：先秦——青铜、石鼓与竹简](../notes/essay-01-pre-qin.md) · [09｜阅读路径：隶变——从青铜到汉碑](../notes/path-01-clerical-turn.md)
+延伸阅读：[大盂鼎](../works/dayu-ding.md) · [01｜专题：先秦——青铜、石鼓与竹简](../notes/essay-01-pre-qin.md) · [09｜阅读路径：隶变——从青铜到汉碑](../notes/path-01-clerical-turn.md)
 
 作品待考与说明
 
@@ -57,5 +57,9 @@ Da Yu Ding
 <a name="ref-src-chnmuseum-dayuding"></a>
 
 1. 中国国家博物馆 National Museum of China · [“盂”青铜鼎](<https://www.chnmuseum.cn/zp/zpml/csp/202008/t20200826_247375.shtml>)。定位：记周康王时期、通高101.9厘米、口径77.8厘米、重153.5千克、腹内壁铭文19行291字，以及1959年入藏中国历史博物馆。查阅于 2026-11-25。
+
+<a name="ref-src-chnmuseum-dayuding-feature"></a>
+
+2. 中国国家博物馆 National Museum of China · [大盂鼎专题：大盂鼎解读](<https://www.chnmuseum.cn/portals/0/web/zt/202106dayuding/>)。定位：“流传故事”（出土地两说、道光至1959年的流传叙述）；“铭文释读”（据夏商周断代工程记为公元前998年、铭文分段与时代特征）；“何为重器”（长铭比较）；开篇（1951年捐赠与1959年入藏）。查阅于 2026-11-29。
 
 [作品源稿](../../knowledge/works/dayu-ding.md) · [返回知识总目](../README.md)

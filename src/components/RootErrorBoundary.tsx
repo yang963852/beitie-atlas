@@ -47,7 +47,7 @@ export class RootErrorBoundary extends Component<Props, State> {
           <p>{strings.crashBody}</p>
           <p className="mono">{error.message}</p>
           <p>
-            <a className="topnav__link" href="#catalogue" onClick={this.returnToCatalogue}>
+            <a className="footer__link" href="#catalogue" onClick={this.returnToCatalogue}>
               {strings.crashBack}
             </a>
           </p>

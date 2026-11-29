@@ -16,7 +16,7 @@ Cold Food Poems
 
 书体：行书
 
-延伸阅读：[苏轼](../people/su-shi.md) · [06｜专题：宋代——刻帖、墨迹与士人书](../notes/essay-06-song.md) · [11｜阅读路径：行草——从信札到狂草](../notes/path-03-running-cursive.md)
+延伸阅读：[黄州寒食诗帖](../works/hanshi.md) · [苏轼](../people/su-shi.md) · [06｜专题：宋代——刻帖、墨迹与士人书](../notes/essay-06-song.md) · [11｜阅读路径：行草——从信札到狂草](../notes/path-03-running-cursive.md)
 
 <a name="witness-hanshi"></a>
 
@@ -48,7 +48,7 @@ Cold Food Poems
 
 <a name="ref-src-catalogue-hanshi"></a>
 
-1. 國立故宮博物院 · [黄州寒食诗帖](<https://digitalarchive.npm.gov.tw/Collection/Detail/14714?dep=P>)。定位：藏品题名；作品说明中颜韵伯售予菊池惺堂一段。查阅于 2026-11-18。
+1. 國立故宮博物院 · [黄州寒食诗帖](<https://digitalarchive.npm.gov.tw/Collection/Detail/14714?dep=P>)。定位：文物统一编号、品名、作者、书体、释文、本幅尺寸与质地、内容简介；作品说明中颜韵伯售予菊池惺堂一段；黄庭坚题跋。查阅于 2026-11-29。
 
 <a name="ref-src-npm-90collecting-hanshi"></a>
 

@@ -7,7 +7,9 @@
 .desk__scene { opacity: 0; transition: opacity .9s ease; }
 .desk[data-scene="approach"] .desk__scene, .desk[data-scene="desk"] .desk__scene { opacity: 1; }
 .desk__library {
-  position: absolute; z-index: 3; right: clamp(12px,4vw,58px); top: clamp(14px,3vh,38px);
+  position: absolute; z-index: 3;
+  right: calc(clamp(12px,4vw,58px) + var(--safe-right, 0px));
+  top: calc(clamp(14px,3vh,38px) + var(--safe-top, 0px));
   display: flex; align-items: center; flex-wrap: wrap; gap: .85rem;
   padding: .35rem .85rem; background: #faf5e6f5; color: #4a493c; font-size: .86rem;
 }
@@ -25,7 +27,7 @@
 @keyframes desk-bloom { from {transform:translate(-50%,-50%) scale(0)} to {transform:translate(-50%,-50%) scale(1)} }
 @keyframes desk-veil { from {opacity:0} to {opacity:1} }
 @media (prefers-reduced-motion:reduce) { .desk *, .desk *::before { transition:none!important; animation:none!important; } }
-.desk__credit { position:absolute; z-index:2; bottom:14px; left:clamp(12px,3vw,48px); padding:.45rem .65rem; color:#38372e; background:#f8f2e3ed; font-size:.78rem; }
+.desk__credit { position:absolute; z-index:2; bottom:calc(14px + var(--safe-bottom, 0px)); left:calc(clamp(12px,3vw,48px) + var(--safe-left, 0px)); padding:.45rem .65rem; color:#38372e; background:#f8f2e3ed; font-size:.78rem; }
 
 .desk[data-entering="true"] :is(.desk__library,.desk__credit,.desk__intro) {opacity:0;pointer-events:none;transition:opacity .3s;}
 
@@ -175,7 +177,7 @@
   position: absolute;
   z-index: 2;
   right: clamp(12px, 3vw, 48px);
-  bottom: 3.6rem;
+  bottom: calc(3.6rem + var(--safe-bottom, 0px));
   width: min(22rem, 54vw);
   padding: 0.85rem 1rem;
   border: 1px solid var(--line, #d9ccb4);
@@ -209,7 +211,7 @@
 @media (max-aspect-ratio: 17/20) {
   .desk__intro {
     right: 12px;
-    bottom: 3.4rem;
+    bottom: calc(3.4rem + var(--safe-bottom, 0px));
     width: min(20rem, calc(100% - 24px));
     font-size: 0.78rem;
   }
@@ -221,7 +223,7 @@
 
 @media (max-height: 560px) {
   .desk__intro {
-    bottom: 3.1rem;
+    bottom: calc(3.1rem + var(--safe-bottom, 0px));
     width: min(18rem, 46vw);
     padding: 0.5rem 0.7rem;
     font-size: 0.72rem;

@@ -27,6 +27,7 @@ The 读帖 library remains the reference reading page. A work or person page lea
 | Body | 16 px, line height 1.65; reading prose 17–18 px at 1.95–2.0 |
 | Secondary information | 12.5–14 px; avoid tiny 11 px reference paragraphs |
 | Motion | 120–200 ms for state changes; the opening keeps its authored sequence; honor reduced motion |
+| Entrance | one orchestrated reveal per view: catalogue rows stagger 20 ms up to 140 ms, panes and the tablet leaf enter in 180–200 ms; no scroll-driven motion |
 
 Define reusable CSS variables and shared button/input states. Use Song serif for reading text, Kai for captions and small labels, and a local system sans only for technical or provider chrome. Chinese artwork headings may use a restrained local serif fallback. Do not download or redistribute fonts or icons without the relevant license; system fallback usage is sufficient.
 
@@ -62,7 +63,11 @@ The vermilion accent is not reused for decorative flourishes. Focus remains a vi
 
 ## Layout and behavior
 
-Desktop: compact search/results sidebar, map as primary space, selected object in a readable detail panel. Tablet: avoid three cramped columns; allow a detail sheet. Mobile: explicit Map/List access and a full-width detail view with a clear Back action; preserve query and selection.
+Responsive tiers: phone is 767 CSS px and below, tablet is 768–1199, desktop is 1200 and above. Layout-mode switches happen only at those boundaries; a component may keep finer content breakpoints for grid density. One masthead serves every view — seal brand, language switch and the five section links — and the records workspace adds its own list/map/record jumps inside the workspace on desktop only.
+
+Desktop: compact search/results sidebar, map as primary space, selected object in a readable detail panel. Tablet: list and map stay side by side as the persistent exploration space and the record opens as a floating paper leaf pinned to the right (at most 460 px wide, double rule, lifted shadow, 200 ms slide, Escape or the back link closes it, focus moves in and returns). Between 768 and 1023 the leaf may cover most of the map; the list stays visible and closing returns to the map. Mobile: explicit Map/List access and a full-width detail view with a clear Back action; preserve query and selection. The masthead, the section nav and the list/map switch stay pinned while the page scrolls, and a pane swap fades the arriving view in.
+
+Full-screen devices: the viewport opts into `viewport-fit=cover` and the chrome keeps clear of the notch and home indicator through the safe-area inset tokens; viewports 480 px tall or shorter slim the masthead so short landscape phones keep usable content height.
 
 Keep search results, map markers, counts, and map popovers consistent. Empty results need a clear reset action. Selecting a record should highlight/focus the associated valid point; unknown locations must remain usable without a point. Share-link refresh and browser Back must preserve understandable navigation.
 
@@ -70,7 +75,7 @@ Keep search results, map markers, counts, and map popovers consistent. Empty res
 
 Target WCAG 2.2 AA: keyboard operation, visible focus, names for icon buttons, no keyboard traps, semantic headings, text contrast of at least 4.5:1 (large text 3:1), and relevant control contrast of 3:1. Aim for 44×44 CSS px touch controls as a project comfort target, not a claim that WCAG AA universally requires 44 px.
 
-Verify at 390/768/1440 CSS px and 200% zoom. Text must wrap without overlapping or being clipped; no horizontal page overflow (map interaction itself excepted). Test long bilingual titles, no results, missing dates, unknown location, map errors, and long citations. Screenshots show the actual tested build. Contrast and interaction need checks in addition to screenshots.
+Inspect a changed layout at phone and desktop widths. For a redesign verify at 390/768/1440 CSS px and 200% zoom. Exercise keyboard access, share-link refresh, missing data, an absent map key and map failure where relevant. Report local, mocked and live results separately. Text must wrap without overlapping or being clipped; no horizontal page overflow (map interaction itself excepted). Test long bilingual titles, no results, missing dates, unknown location, map errors, and long citations. Screenshots show the actual tested build. Contrast and interaction need checks in addition to screenshots.
 
 Dark mode, animation flourishes, and glass effects are later enhancements. Task 003 first delivers a coherent light theme and functional parity.
 

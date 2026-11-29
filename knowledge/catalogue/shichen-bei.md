@@ -16,6 +16,8 @@ Stele of Shi Chen
 
 书体：隶书
 
+延伸阅读：[史晨碑](../works/shichen-bei.md)
+
 作品待考与说明
 
 - 英文标题为本项目为检索所拟，非来源所用题名。

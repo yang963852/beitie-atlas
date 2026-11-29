@@ -19,7 +19,7 @@ Stele of the Shence Army
 
 书体：楷书
 
-延伸阅读：[柳公权](../people/liu-gongquan.md)
+延伸阅读：[神策军碑](../works/shen-ce-jun-bei.md) · [柳公权](../people/liu-gongquan.md)
 
 作品待考与说明
 

@@ -19,6 +19,10 @@ What an app is genuinely good for: discovering which inscriptions exist, learnin
 
 When two citable pages disagree — the year of a stele, the height of a stone, the number of characters — record both readings in the notes and leave the structured field empty. Do not average, and do not pick the figure that looks tidier. [Delivery 018](https://github.com/yang963852/beitie-atlas/blob/archive-pre-hygiene-2026-11-25/docs/delivery-018.md) has four worked examples from this pass.
 
+Source access and physical verification have separate dates. Coordinate display precision does not establish measurement accuracy. A modern landmark is only a reference for a historical place.
+
+Where supplied, `notesZh`, `summaryZh` and `noteZh` follow the count and order of the recorded wording. Missing translations display the original. Surface reader-facing notes in the corresponding view. Order the catalogue list by the represented inscription’s period and date, and show each copy’s production date in its detail.
+
 ## From a source to a record
 
 负责人研究材料：[领域本体、证据与五件碑帖试验](https://github.com/yang963852/beitie-atlas/blob/archive-pre-hygiene-2026-11-25/docs/research/ontology.md)（已归档，现行录入仍依本页流程）。

@@ -66,8 +66,15 @@
 
   --ease: cubic-bezier(0.22, 0.61, 0.24, 1);
   --gutter: clamp(16px, 2.4vw, 36px);
-  --topbar-height: 58px;
+  --masthead-height: 58px;
   --content-max: 1720px;
+
+  /* Notch / home-indicator insets. `viewport-fit=cover` in index.html makes
+     these non-zero on full-screen devices; they stay 0px everywhere else. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
 }
 
 *,
@@ -78,7 +85,7 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-  scroll-padding-top: calc(var(--topbar-height) + 16px);
+  scroll-padding-top: calc(var(--masthead-height) + 16px);
 }
 
 body {
@@ -108,6 +115,11 @@ a {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
   border-radius: 4px;
+}
+
+::selection {
+  background: var(--accent-wash);
+  color: var(--ink);
 }
 
 .visually-hidden {
@@ -162,118 +174,137 @@ a {
   top: 10px;
 }
 
-/* ------------------------------------------------------------------ topbar */
+/* --------------------------------------------------------------- masthead */
 
-.topbar {
+/* One masthead serves every view: the seal brand, the language switch and
+   the section nav. The records workspace adds its own in-page jumps below
+   it, so the two navigation levels never share a row. */
+
+.atlas-mast {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: #f9f3e6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: calc(var(--masthead-height) + var(--safe-top));
+  padding: 0.45rem clamp(1rem, 5vw, 5rem);
+  padding-top: calc(0.45rem + var(--safe-top));
   border-bottom: 3px double var(--line);
+  background: #f9f3e6;
 }
 
-.topbar__inner {
-  display: flex;
-  align-items: center;
-  gap: 22px;
-  max-width: var(--content-max);
-  margin: 0 auto;
-  padding: 0 var(--gutter);
-  min-height: var(--topbar-height);
+.atlas-mast a {
+  text-decoration: none;
 }
 
-.brand {
-  display: flex;
+.atlas-brand {
+  display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
-  margin: 0;
+  gap: 0.62rem;
   min-width: 0;
+  color: var(--ink);
+  font: 600 1.32rem/1.3 var(--font-zh);
+  letter-spacing: 0.2em;
+  white-space: nowrap;
 }
 
-.brand__seal {
+.atlas-seal {
   display: grid;
   place-items: center;
-  width: 1.65rem;
-  height: 1.65rem;
+  width: 1.7rem;
+  height: 1.7rem;
   flex: none;
   border-radius: 2px;
   background: var(--accent);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
   color: #faf3e3;
-  font: 600 0.92rem/1 var(--font-kai);
+  font: 600 0.95rem/1 var(--font-kai);
   letter-spacing: 0;
 }
 
-.brand__zh {
-  font-family: var(--font-zh);
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  color: var(--ink);
-  white-space: nowrap;
-}
-
-.brand__en {
-  padding-left: 10px;
+.atlas-brand small {
+  padding-left: 0.55rem;
   border-left: 1px solid var(--line);
   color: var(--ink-3);
-  font: italic 11.5px/1.4 var(--font-reading);
+  font: italic 0.86rem/1.4 var(--font-reading);
   letter-spacing: 0.02em;
   white-space: nowrap;
 }
 
-.topnav {
+.reader-sections {
   display: flex;
   align-items: center;
-  gap: 1.35rem;
-  width: 100%;
-  max-width: var(--content-max);
-  margin: 0 auto;
-  padding: 0 var(--gutter);
+  flex-wrap: wrap;
+  gap: 0.35rem 1.5rem;
+  margin: 0 clamp(1rem, 5vw, 5rem);
   border-bottom: 1px solid var(--line-soft);
-  background: rgba(249, 243, 230, 0.72);
 }
 
-.topnav__link {
+.reader-sections a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   padding: 0 0.1rem;
   border-bottom: 2px solid transparent;
-  border-radius: 0;
   color: var(--ink-3);
-  font: 500 0.95rem/1.4 var(--font-zh);
+  font: 500 0.98rem/1.4 var(--font-zh);
   letter-spacing: 0.1em;
   text-decoration: none;
+  white-space: nowrap;
   transition: color 160ms var(--ease), border-color 160ms var(--ease);
 }
 
-.topnav__link:hover {
+.reader-sections a:hover {
   border-bottom-color: var(--line);
-  background: none;
   color: var(--accent);
 }
 
-/* The first three links are site sections; the last three jump within the
-   record workspace. A hairline and a smaller Kai label keep the two levels
-   legible without pretending they are the same kind of navigation. */
-.topnav__sep {
-  width: 1px;
-  height: 1.15rem;
-  background: var(--line);
+.reader-sections [aria-current] {
+  border-bottom-color: var(--accent);
+  color: var(--accent);
 }
 
-.topnav__link--section {
-  font-family: var(--font-kai);
-  font-size: 0.84rem;
-  letter-spacing: 0.08em;
-}
-
-.topbar__actions {
-  display: flex;
+/* The records workspace's own jumps (list / map / record) stay inside the
+   workspace and only appear where all three panes share one screen. */
+.workspace-jumps {
+  display: none;
   align-items: center;
-  gap: 0.6rem;
-  margin-left: auto;
+  gap: 1.25rem;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: 0.35rem var(--gutter) 0;
+}
+
+.workspace-jumps__label {
+  color: var(--ink-3);
+  font: 0.78rem/1.4 var(--font-kai);
+  letter-spacing: 0.14em;
+}
+
+.workspace-jumps__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: var(--ink-3);
+  font: 0.86rem/1.4 var(--font-kai);
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  transition: color 160ms var(--ease);
+}
+
+.workspace-jumps__link:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--line-accent);
+}
+
+@media (min-width: 1200px) {
+  .workspace-jumps {
+    display: flex;
+  }
 }
 
 .langswitch {
@@ -352,7 +383,7 @@ a {
   background: var(--surface);
   border: 1px solid rgba(0, 0, 0, 0.055);
   border-radius: var(--radius-lg);
-  box-shadow: none;
+  box-shadow: var(--shadow-sm);
 }
 
 .pane:focus-visible {
@@ -378,9 +409,9 @@ a {
 
 .pane__title {
   margin: 0;
-  font-size: 15.5px;
+  font-size: 16px;
   font-weight: 600;
-  letter-spacing: -0.012em;
+  letter-spacing: 0.02em;
   color: var(--ink);
 }
 
@@ -1891,7 +1922,7 @@ a {
   width: 100%;
   max-width: var(--content-max);
   margin: 0 auto;
-  padding: 16px var(--gutter) 34px;
+  padding: 16px var(--gutter) calc(34px + var(--safe-bottom));
   border-top: 1px solid var(--line-soft);
   color: var(--ink-4);
   font-size: 12px;
@@ -2136,6 +2167,7 @@ html[lang='en'] .result::before {
 
 .result:hover {
   background: rgba(143, 47, 34, 0.04);
+  box-shadow: inset 3px 0 var(--line-accent);
 }
 
 .result--selected {
@@ -2155,6 +2187,39 @@ html[lang='en'] .result::before {
 
 .result--selected .result__place {
   color: var(--accent-deep);
+}
+
+/* The catalogue rows settle in sequence on first sight; the stagger stops at
+   the eighth row so a long list never waits. */
+@media (prefers-reduced-motion: no-preference) {
+  .results__rows > li {
+    animation: result-enter 180ms var(--ease) both;
+  }
+
+  .results__rows > li:nth-child(2) { animation-delay: 20ms; }
+  .results__rows > li:nth-child(3) { animation-delay: 40ms; }
+  .results__rows > li:nth-child(4) { animation-delay: 60ms; }
+  .results__rows > li:nth-child(5) { animation-delay: 80ms; }
+  .results__rows > li:nth-child(6) { animation-delay: 100ms; }
+  .results__rows > li:nth-child(7) { animation-delay: 120ms; }
+  .results__rows > li:nth-child(n + 8) { animation-delay: 140ms; }
+}
+
+@keyframes result-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Long panes scroll on a quiet paper-coloured rail. */
+.results__list,
+.pane--detail,
+.locations {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
 }
 
 /* ------------------------------------------------------------------ buttons */
@@ -2769,10 +2834,17 @@ html[lang='zh-Hans'] .folio__prose {
 /* --------------------------------------------------------------- colophon */
 
 .footer {
+  padding-top: 26px;
   border-top: 3px double var(--line);
   color: var(--ink-3);
   font: 0.78rem/1.7 var(--font-kai);
   letter-spacing: 0.04em;
+  text-align: center;
+}
+
+.footer__note {
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .footer a,
@@ -2797,8 +2869,8 @@ html[lang='zh-Hans'] .folio__prose {
   .pane--results {
     grid-area: results;
     position: sticky;
-    top: calc(var(--topbar-height) + 14px);
-    height: calc(100dvh - var(--topbar-height) - 30px);
+    top: calc(var(--masthead-height) + 14px);
+    height: calc(100dvh - var(--masthead-height) - 30px);
   }
 
   .pane--map {
@@ -2825,6 +2897,73 @@ html[lang='zh-Hans'] .folio__prose {
   }
 }
 
+/* Tablet: list and map share the screen and stay put; the record opens as a
+   floating leaf over the map instead of a third cramped column. The leaf is
+   the pushed detail pane repositioned, so its content, back link and focus
+   behaviour are unchanged. */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .workspace {
+    grid-template-columns: 302px minmax(0, 1fr);
+    grid-template-areas: 'results map';
+  }
+
+  .pane--map {
+    position: sticky;
+    top: calc(var(--masthead-height) + 14px);
+    height: calc(100dvh - var(--masthead-height) - 30px);
+    min-height: 430px;
+    overflow: hidden;
+  }
+
+  .map {
+    height: auto;
+    min-height: 300px;
+    flex: 1 1 auto;
+  }
+
+  .map--fallback {
+    flex: 0 0 auto;
+    height: auto;
+    min-height: 220px;
+  }
+
+  .pane--detail {
+    display: none;
+    position: fixed;
+    top: calc(var(--masthead-height) + var(--safe-top) + 12px);
+    right: calc(12px + var(--safe-right));
+    bottom: calc(12px + var(--safe-bottom));
+    width: min(460px, calc(100vw - 24px));
+    overflow-y: auto;
+    border: 1px solid var(--line);
+    border-bottom: 3px double var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    z-index: 45;
+  }
+
+  .workspace[data-detail-open] .pane--detail {
+    display: block;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1199px) and (prefers-reduced-motion: no-preference) {
+  .workspace[data-detail-open] .pane--detail {
+    animation: detail-sheet-enter 200ms var(--ease) both;
+  }
+}
+
+@keyframes detail-sheet-enter {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @media (min-width: 1200px) {
   .workspace {
     grid-template-columns: 322px minmax(0, 1fr) minmax(390px, 448px);
@@ -2833,16 +2972,16 @@ html[lang='zh-Hans'] .folio__prose {
 
   .pane--map {
     position: sticky;
-    top: calc(var(--topbar-height) + 14px);
-    height: calc(100dvh - var(--topbar-height) - 30px);
+    top: calc(var(--masthead-height) + 14px);
+    height: calc(100dvh - var(--masthead-height) - 30px);
     min-height: 470px;
     overflow: hidden;
   }
 
   .pane--detail {
     position: sticky;
-    top: calc(var(--topbar-height) + 14px);
-    height: calc(100dvh - var(--topbar-height) - 30px);
+    top: calc(var(--masthead-height) + 14px);
+    height: calc(100dvh - var(--masthead-height) - 30px);
     overflow-y: auto;
   }
 
@@ -2888,52 +3027,41 @@ html[lang='zh-Hans'] .folio__prose {
 }
 
 @media (max-width: 767px) {
-  .topbar__inner {
-    flex-wrap: wrap;
-    gap: 6px 12px;
-    padding: 8px var(--gutter) 6px;
+  .atlas-mast {
+    padding-right: var(--gutter);
+    padding-left: var(--gutter);
   }
 
-  .brand {
-    padding: 2px 0;
+  .atlas-brand {
+    font-size: 1.16rem;
   }
 
-  .brand__zh {
-    font-size: 18.5px;
-  }
-
-  .brand__en {
+  .atlas-brand small {
     display: none;
   }
 
-  .topbar__actions {
-    gap: 8px;
-  }
-
-  .topnav {
-    order: 0;
-    width: 100%;
-    gap: 0;
+  /* The section nav becomes a scrollable strip pinned under the masthead, so
+     the three entries stay reachable while the page scrolls. */
+  .reader-sections {
+    position: sticky;
+    top: calc(var(--masthead-height) + var(--safe-top));
+    z-index: 39;
+    gap: 1.1rem;
     margin: 0;
+    padding: 0 var(--gutter);
     flex-wrap: nowrap;
     overflow-x: auto;
+    background: #f9f3e6;
   }
 
-  .topnav__link {
-    min-height: 40px;
-    padding: 6px 10px;
-    white-space: nowrap;
-  }
+  html { scroll-padding-top: calc(var(--masthead-height) + var(--safe-top) + 100px); }
 
-  /* The section jumps duplicate the mobile list/map switch. */
-  .topnav__link--section,
-  .topnav__sep {
-    display: none;
-  }
-
-  html { scroll-padding-top: 108px; }
-
+  /* The exploration switch pins itself beneath the nav so a reader deep in
+     the list can always return to the map. */
   .viewswitch {
+    position: sticky;
+    top: calc(var(--masthead-height) + var(--safe-top) + 45px);
+    z-index: 38;
     display: flex;
     gap: 1.4rem;
     width: fit-content;
@@ -2941,7 +3069,7 @@ html[lang='zh-Hans'] .folio__prose {
     padding: 0;
     border-bottom: 1px solid var(--line-soft);
     border-radius: 0;
-    background: transparent;
+    background: var(--canvas);
   }
 
   .viewswitch__button {
@@ -3041,6 +3169,34 @@ html[lang='zh-Hans'] .folio__prose {
 
   .locations {
     max-height: none;
+  }
+}
+
+/* A pane swap on the phone fades the arriving view in instead of snapping. */
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .workspace[data-mobile-view='list'] .pane--results,
+  .workspace[data-mobile-view='map'] .pane--map,
+  .workspace[data-mobile-view='detail'] .pane--detail {
+    animation: mobile-pane-enter 180ms var(--ease) both;
+  }
+}
+
+@keyframes mobile-pane-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Landscape phones give the page very little height; a slimmer masthead
+   returns some of it to the content. */
+@media (max-height: 480px) {
+  :root {
+    --masthead-height: 48px;
   }
 }
 

@@ -6,9 +6,9 @@ dynastyId: yuan
 dynastySource: src-dpm-daba
 aliases: []
 state: reviewed
-works: [daba-bei, sanmen-ji, zhao-luoshen, tianguanshan-poems, zhao-miaoyansi]
-objects: []
-sources: [src-dpm-daba, src-catalogue-zhao-luoshen, src-tnm-sanmen, src-colbase-sanmen, src-beilin-tianguanshan]
+works: [daba-bei, sanmen-ji, zhao-luoshen, tianguanshan-poems, zhao-miaoyansi, zhao-mengfu-daodejing]
+objects: [dpm-zhao-daodejing-1316, dpm-zhao-daodejing-forgery]
+sources: [src-dpm-daba, src-catalogue-zhao-luoshen, src-tnm-sanmen, src-colbase-sanmen, src-beilin-tianguanshan, src-moe-shufa-gangyao, src-dpm-zhao-daodejing-1316, src-dpm-zhao-daodejing-forgery]
 ---
 
 # 赵孟頫
@@ -25,6 +25,8 @@ sources: [src-dpm-daba, src-catalogue-zhao-luoshen, src-tnm-sanmen, src-colbase-
 
 还有一件挂着赵孟頫名字的刻石。[《赵子昂游天冠山诗》](../works/tianguanshan-poems.md)在西安碑林，馆方指出，据以刻石的墨本真伪尚有异说，书家归属也须存疑。它的用处正在于与前几件对照：“赵体”在元代即是显学，学的人多，伪托的也多；而一块刻石能把一份有问题的墨本固定下来——墨本可以伪，石上的字却是真的刻痕。读到这一层，“赵孟頫”三个字就不再是结论，而是一个要每件分别核对的问题。[西安碑林博物馆，赵子昂游天冠山诗碑](https://www.beilin-museum.com/index.php?a=index&aid=2646&c=View&m=home)
 
+[《道德经》](../works/zhao-mengfu-daodejing.md)也不能只凭传世大名合并各本。故宫一卷有延祐三年（1316）款署，纸本纵24.5厘米、横618.6厘米；另一件“赵孟頫款”卷纸本纵22.3厘米、横273.2厘米，故宫辨伪文结论为“故为伪作”。两件分别建档，教育部纲要附录4只把“赵孟頫《道德经》”列为欣赏推荐，不替各本作鉴定。[故宫博物院，1316年卷](https://www.dpm.org.cn/subject_zhaomengfu/distinguish/245894.html) · [故宫博物院，赵孟頫款卷](https://www.dpm.org.cn/subject_zhaomengfu/distinguish/245893.html) · [教育部纲要](https://www.moe.gov.cn/srcsite/A26/s8001/201301/t20130125_147389.html)
+
 ### 生平与身份
 
 上文所记生卒、字号、籍贯、家世与历官沿用原文，但本库来源的「简介」与作品说明未逐字转录故宫小传，故不据此增添新的传记数值。[故宫博物院，赵孟頫行书洛神赋卷](https://www.dpm.org.cn/collection/handwriting/228244.html)。据 `dynastySource`，本页把他系于元。
@@ -35,7 +37,7 @@ sources: [src-dpm-daba, src-catalogue-zhao-luoshen, src-tnm-sanmen, src-colbase-
 
 ### 代表作与本库关联
 
-本库所收[《胆巴碑》](../works/daba-bei.md)、[《三门记》](../works/sanmen-ji.md)、[《洛神赋》](../works/zhao-luoshen.md)与[《赵子昂游天冠山诗》](../works/tianguanshan-poems.md)。故宫藏《胆巴碑》为纸本稿，纵三十三点六厘米，横五百六十三厘米（书心另有一百六十六厘米一说），两说并存。[故宫博物院，赵孟頫楷书帝师胆巴碑卷](https://www.dpm.org.cn/subject_zhaomengfu/achievement/245821.html)
+本库所收[《胆巴碑》](../works/daba-bei.md)、[《三门记》](../works/sanmen-ji.md)、[《洛神赋》](../works/zhao-luoshen.md)、[《赵子昂游天冠山诗》](../works/tianguanshan-poems.md)与[《道德经》](../works/zhao-mengfu-daodejing.md)。故宫藏《胆巴碑》为纸本稿，纵三十三点六厘米，横五百六十三厘米（书心另有一百六十六厘米一说），两说并存。[故宫博物院，赵孟頫楷书帝师胆巴碑卷](https://www.dpm.org.cn/subject_zhaomengfu/achievement/245821.html)
 
 
 ### 可临之作
@@ -44,6 +46,7 @@ sources: [src-dpm-daba, src-catalogue-zhao-luoshen, src-tnm-sanmen, src-colbase-
 - [《三门记》](../works/sanmen-ji.md)：赵孟頫为苏州玄妙观重修三门誊写并篆额的楷书碑文稿，馆方称其取法李邕。
 - [《洛神赋》](../works/zhao-luoshen.md)：赵孟頫的行书《洛神赋》卷，款署子昂无年，馆方据书风判断约作于其五十岁前后。
 - [《赵子昂游天冠山诗》](../works/tianguanshan-poems.md)：旧题赵孟頫的游天冠山诗，馆方指出刻石墨本真伪与书家归属均有异说。
+- [《道德经》](../works/zhao-mengfu-daodejing.md)：故宫1316年卷与另一件故宫判伪卷分别记录，不把两卷年代、尺寸或真伪判断混用。
 
 ## English
 
