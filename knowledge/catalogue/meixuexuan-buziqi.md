@@ -18,6 +18,8 @@ Meixuexuan Inscription of Huiweng’s Essay
 
 书体：草书
 
+延伸阅读：[朱熹](../people/zhu-xi.md)
+
 <a name="stele-meixuexuan-buziqi"></a>
 
 ## 梅雪轩书晦翁不自弃文（刻石）

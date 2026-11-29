@@ -9,8 +9,9 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
 import { formatReport, validateDataset, type ValidationIssue, type ValidationReport } from '../../src/domain/validate';
-import { noteCategories, notePeriods, type KnowledgeArticle, type KnowledgeRelation } from '../../src/domain/knowledge-types';
+import { noteCategories, notePeriods, type KnowledgeArticle, type KnowledgeQuality, type KnowledgeRelation } from '../../src/domain/knowledge-types';
 import type { Dataset, MediaItem } from '../../src/domain/types';
+import { derivePersonLinksFrom } from './person-links';
 import {
   AUTHOR_SCHEMA_VERSION,
   KNOWLEDGE_FORMAT_VERSION,
@@ -50,6 +51,11 @@ export interface CompiledKnowledge {
     noteArticles: number;
     peopleRelations: number;
   };
+  /**
+   * The build-time validator summary. Errors are always zero in a written
+   * interface: `compiledText` refuses to emit a corpus with issues.
+   */
+  quality: KnowledgeQuality;
   works: Dataset['works'];
   objects: Dataset['objects'];
   places: Dataset['places'];
@@ -248,6 +254,15 @@ export function compileKnowledge(root: string = process.cwd(), options: { releas
     }
   }
 
+  // A person's works and witnesses are one relation recorded on the work and
+  // its objects; derive them here so `knowledge/people/*.md` never repeats it.
+  const personLinks = derivePersonLinksFrom({
+    works,
+    objects,
+    guides: guides.map((guide) => ({ id: guide.workId, people: guide.people })),
+    people: personInputs.map((input) => input.id),
+  });
+
   const articles: KnowledgeArticle[] = [];
   const articleInputs: ArticleInput[] = [];
   for (const guide of guides) {
@@ -263,10 +278,11 @@ export function compileKnowledge(root: string = process.cwd(), options: { releas
   for (const input of personInputs) {
     try {
       const person = readPerson(input);
+      const links = personLinks.get(person.id) ?? { works: [], objects: [] };
       articleInputs.push({
         kind: 'people', id: person.id, titleZh: person.titleZh, titleEn: person.titleEn,
         state: person.state, dynastyId: person.dynastyId, dynastySource: person.dynastySource,
-        people: [], works: person.works, objects: person.objects,
+        people: [], works: links.works.map((link) => link.id), objects: links.objects.map((link) => link.id),
         sources: person.sources, zh: person.zh, en: person.en, path: input.path,
       });
     } catch (error) {
@@ -420,6 +436,10 @@ export function compileKnowledge(root: string = process.cwd(), options: { releas
   const dataset: Dataset = { works, objects, places, sources, media };
   const validation = validateDataset(dataset, { releaseMode: options.releaseMode ?? false, knowledgeSources: articles.flatMap((article) => article.sources).concat(relations.flatMap((relation) => relation.sourceRefs)) });
   issues.push(...validation.errors);
+  const warningCodes: Record<string, number> = {};
+  for (const warning of validation.warnings) {
+    warningCodes[warning.code] = (warningCodes[warning.code] ?? 0) + 1;
+  }
 
   const knowledge: CompiledKnowledge = {
     formatVersion: KNOWLEDGE_FORMAT_VERSION,
@@ -435,6 +455,11 @@ export function compileKnowledge(root: string = process.cwd(), options: { releas
       peopleArticles: articles.filter((article) => article.kind === 'people').length,
       noteArticles: articles.filter((article) => article.kind === 'notes').length,
       peopleRelations: relations.length,
+    },
+    quality: {
+      errors: validation.errors.length,
+      warnings: validation.warnings.length,
+      warningCodes,
     },
     works,
     objects,
@@ -474,12 +499,15 @@ export function compiledText(result: CompileResult): string {
   return canonical(result.knowledge);
 }
 
-export function writeCompiledKnowledge(root: string = process.cwd()): CompileResult {
-  const result = compileKnowledge(root, { releaseMode: false });
+export function writeCompiledKnowledge(root: string = process.cwd(), result?: CompileResult): CompileResult {
+  // A caller that already holds a fresh CompileResult (for example the
+  // compile CLI, which prints the report before writing) passes it in so the
+  // corpus is parsed once per invocation instead of twice.
+  const compile = result ?? compileKnowledge(root, { releaseMode: false });
   const target = join(root, COMPILED_PATH);
   mkdirSync(dirname(target), { recursive: true });
-  writeFileSync(target, compiledText(result), 'utf8');
-  return result;
+  writeFileSync(target, compiledText(compile), 'utf8');
+  return compile;
 }
 
 export function readCompiledKnowledge(root: string = process.cwd()): CompiledKnowledge {

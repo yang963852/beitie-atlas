@@ -16,6 +16,8 @@ On Calligraphy
 
 书体：行书
 
+延伸阅读：[董其昌](../people/dong-qichang.md)
+
 <a name="witness-dong-lunshu"></a>
 
 ## 董其昌《行书论书卷》

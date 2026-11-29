@@ -18,6 +18,8 @@ Great Characters Yin Fu Jing
 
 书体：楷书
 
+延伸阅读：[褚遂良](../people/zhu-suiliang.md)
+
 作品待考与说明
 
 - 馆方页面直接访问返回 403，全部字段经搜索引擎快照获取，未人工复核。

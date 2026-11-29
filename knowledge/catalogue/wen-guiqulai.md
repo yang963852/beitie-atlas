@@ -16,6 +16,8 @@ Return Home in Regular Script
 
 书体：楷书
 
+延伸阅读：[文徵明](../people/wen-zhengming.md)
+
 <a name="witness-wen-guiqulai"></a>
 
 ## 文徵明《楷书归去来兮辞页》

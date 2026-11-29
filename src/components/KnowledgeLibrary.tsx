@@ -1,13 +1,18 @@
 import { useLayoutEffect, useState, type ReactNode } from 'react';
+import { enNoteVocab, zhNoteVocab } from '../domain/labels';
 import { useLocale } from '../i18n';
-import { knowledgeRelations, type KnowledgeKind, type NoteCategory, type NotePeriod } from '../domain/knowledge';
+import { useLibraryStrings } from '../i18n/library';
+import { knowledgeRelations, type KnowledgeKind, type NotePeriod } from '../domain/knowledge';
 import { findEntry, libraryEntries, libraryHref, libraryNotes, linkedEntries, matchesQuery, noteDisplayTitle, noteExcerpt, type LibraryEntry } from '../domain/library';
 import { getDataset, getPlace } from '../domain/data';
+import type { Attribution } from '../domain/types';
 import { dynastyLabel } from '../domain/dynasties';
 import { formatAttribution } from '../domain/attribution';
 import { formatDate } from '../domain/dates';
 import { isReleaseBuild } from '../domain/build';
-import { BUILD_LABEL, EDITION_LABEL } from '../domain/version';
+import { href, recordCredit, type Route } from '../domain/route';
+import { useDocumentMetadata } from '../i18n/document';
+import { BUILD_LABEL } from '../domain/version';
 import { SourceList } from './SourceList';
 import { ClaimSection } from './ClaimSection';
 import { KnowledgeProse } from './KnowledgeProse';
@@ -18,15 +23,12 @@ import './knowledge-library.css';
 const github = 'https://github.com/yang963852/beitie-atlas';
 const downloadHref = (import.meta.env.BASE_URL || '/') + 'download/beitie-knowledge.zip';
 const tabs: KnowledgeKind[] = ['works', 'people', 'notes'];
-const tabHref = (kind: KnowledgeKind) => kind === 'works' ? '#/library' : '#/library/' + kind;
+const tabHref = (kind: KnowledgeKind) =>
+  href(kind === 'works' ? { type: 'library' } : { type: 'library', kind });
 const totals = {
   works: libraryEntries.filter((entry) => entry.kind === 'works').length,
   people: libraryEntries.filter((entry) => entry.kind === 'people').length,
   notes: libraryEntries.filter((entry) => entry.kind === 'notes').length,
-};
-const words = {
-  zh: { works: '作品', people: '书家', notes: '读帖笔记', title: '读帖', collection: '实物图录', library: '读帖', beta: EDITION_LABEL.zh, feedback: '反馈', contribute: '补充资料', github: '在 GitHub 阅读', download: '下载完整知识库（ZIP）', search: '搜索作品、书家或笔记', empty: '未找到相关条目。', clear: '清除搜索', objects: '传世实物', objectsHeading: '选择一件实物', objectsHint: '选择一件实物。每件实物只显示自己的履历。', selectedObject: '当前实物', objectMap: '在地图与完整记录中查看', noObjects: '本项目尚未收录可辨实物。', claims: '异说与意见', roles: '关联作品与角色', relations: '人物往来', sources: '参考出处', authored: '作品导读', none: '条目尚未收录', home: '返回读帖', unknownPlace: '收藏地待考' },
-  en: { works: 'Works', people: 'Calligraphers', notes: 'Reading notes', title: 'Reading room', collection: 'Object catalogue', library: 'Reading room', beta: EDITION_LABEL.en, feedback: 'Feedback', contribute: 'Suggest a source', github: 'Read on GitHub', download: 'Download the full library (ZIP)', search: 'Search works, people or notes', empty: 'No matching entries.', clear: 'Clear search', objects: 'Surviving witnesses', objectsHeading: 'Choose a witness', objectsHint: 'Choose a witness. Each witness keeps its own record.', selectedObject: 'Selected witness', objectMap: 'Open the map and full record', noObjects: 'No identifiable witness is catalogued yet.', claims: 'Claims and opinions', roles: 'Works and roles', relations: 'Documented relationships', sources: 'Sources', authored: 'Reading guide', none: 'Entry unavailable', home: 'Back to the reading room', unknownPlace: 'Holding unknown' },
 };
 function EntryLink({ entry }: { entry: LibraryEntry }) {
   const { locale } = useLocale();
@@ -36,29 +38,13 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   return <section className="library-section"><h2>{title}</h2>{children}</section>;
 }
 
-const noteCategoryWords: Record<NoteCategory, { zh: string; en: string }> = {
-  topic: { zh: '时代专题', en: 'Period topics' },
-  path: { zh: '阅读路径', en: 'Reading paths' },
-  'close-reading': { zh: '单篇细读', en: 'Close readings' },
-};
-
-const notePeriodWords: Record<NotePeriod, { zh: string; en: string }> = {
-  'pre-qin': { zh: '先秦', en: 'Pre-Qin' },
-  'qin-han': { zh: '秦汉', en: 'Qin and Han' },
-  'wei-jin': { zh: '魏晋', en: 'Wei and Jin' },
-  'northern-southern': { zh: '南北朝', en: 'Northern and Southern Dynasties' },
-  'sui-tang': { zh: '隋唐', en: 'Sui and Tang' },
-  song: { zh: '宋代', en: 'Song' },
-  'yuan-ming': { zh: '元明', en: 'Yuan and Ming' },
-  'qing-modern': { zh: '清近代', en: 'Qing and modern' },
-  tang: { zh: '唐', en: 'Tang' },
-};
-
-const notePeriodsList = Object.keys(notePeriodWords) as NotePeriod[];
-
 function Index({ kind }: { kind: KnowledgeKind }) {
   const { locale } = useLocale();
-  const t = words[locale];
+  const t = useLibraryStrings();
+  const noteLabels = locale === 'zh' ? zhNoteVocab : enNoteVocab;
+  const noteCategoryLabels = noteLabels.noteCategory;
+  const notePeriodLabels = noteLabels.notePeriod;
+  const notePeriodsList = Object.keys(notePeriodLabels) as NotePeriod[];
   const zh = locale === 'zh';
   const isNotes = kind === 'notes';
   const [query, setQuery] = useState('');
@@ -72,7 +58,7 @@ function Index({ kind }: { kind: KnowledgeKind }) {
   const groups = new Map<string, LibraryEntry[]>();
   for (const entry of entries) {
     const label = isNotes
-      ? (zh ? noteCategoryWords[entry.guide!.category!].zh : noteCategoryWords[entry.guide!.category!].en)
+      ? noteCategoryLabels[entry.guide!.category!]
       : entry.kind === 'people' && entry.guide?.dynastyId
         ? dynastyLabel(entry.guide.dynastyId, locale)
         : entry.work && !searching
@@ -91,13 +77,13 @@ function Index({ kind }: { kind: KnowledgeKind }) {
         : `${totals.works} works · ${totals.people} calligraphers · ${totals.notes} reading notes${kind === 'works' ? ', arranged by period' : isNotes ? ', across period topics, reading paths and close readings' : ''}`}</p>
     </header>
     <div className="library-tools">
-      <nav aria-label={t.library}>{tabs.map((tab) => <a key={tab} href={tabHref(tab)} aria-current={tab === kind ? 'page' : undefined}>{t[tab]}</a>)}</nav>
+      <nav aria-label={t.title}>{tabs.map((tab) => <a key={tab} href={tabHref(tab)} aria-current={tab === kind ? 'page' : undefined}>{t[tab]}</a>)}</nav>
       <div className="library-tools__filters">
         {isNotes && <label className="library-period">
           <span>{zh ? '时代' : 'Period'}</span>
           <select value={period} onChange={(event) => setPeriod(event.target.value as NotePeriod | 'all')}>
             <option value="all">{zh ? '全部时代' : 'All periods'}</option>
-            {notePeriodOptions.map((value) => <option key={value} value={value}>{zh ? notePeriodWords[value].zh : notePeriodWords[value].en}</option>)}
+            {notePeriodOptions.map((value) => <option key={value} value={value}>{notePeriodLabels[value]}</option>)}
           </select>
         </label>}
         <input type="search" aria-label={t.search} placeholder={t.search} value={query} onChange={(event) => setQuery(event.target.value)} />
@@ -112,7 +98,7 @@ function Index({ kind }: { kind: KnowledgeKind }) {
             ? <a href={libraryHref(entry)}>{noteDisplayTitle(locale === 'zh' ? entry.titleZh : entry.titleEn || entry.titleZh)}</a>
             : <EntryLink entry={entry} />}
           {isNotes
-            ? <small>{guide?.period ? notePeriodWords[guide.period][locale] : (zh ? '跨代' : 'Cross-period')}</small>
+            ? <small>{guide?.period ? notePeriodLabels[guide.period] : (zh ? '跨代' : 'Cross-period')}</small>
             : entry.work ? <small>{dynastyLabel(entry.work.dynastyId, locale, entry.work.dynastyQualifier)}</small> : null}
           {isNotes && guide && <p className="library-index__note">{noteExcerpt(locale === 'en' && guide.en ? guide.en : guide.zh, zh ? 96 : 150)}</p>}
         </li>;
@@ -124,7 +110,8 @@ function Index({ kind }: { kind: KnowledgeKind }) {
 
 function Entry({ entry }: { entry: LibraryEntry }) {
   const { locale, strings } = useLocale();
-  const t = words[locale];
+  const t = useLibraryStrings();
+  const noteCategoryLabels = (locale === 'zh' ? zhNoteVocab : enNoteVocab).noteCategory;
   const { guide, work } = entry;
   const [selectedObjectId, setSelectedObjectId] = useState<string | null>(null);
   const people = linkedEntries(entry, 'people');
@@ -137,41 +124,66 @@ function Entry({ entry }: { entry: LibraryEntry }) {
   const sourceName = entry.kind === 'works' ? 'works' : entry.kind === 'people' ? 'people' : 'notes';
   const original = 'knowledge/' + sourceName + '/' + entry.id + '.md';
   const editPath = original;
+  // Both lists come from the compiled article: the compiler derives a person's
+  // works and witnesses from work/object attribution and `guidePeople`.
   const relatedWorks = entry.kind === 'people'
-    ? getDataset().works.filter((candidate) => candidate.attribution.some((credit) => credit.personId === entry.id))
+    ? (entry.guide?.works ?? [])
+      .map((id) => getDataset().works.find((work) => work.id === id))
+      .filter((candidate): candidate is NonNullable<typeof candidate> => Boolean(candidate))
+      .map((candidate) => ({
+        candidate,
+        credits: [
+          ...candidate.attribution.filter((credit) => credit.personId === entry.id),
+          ...getDataset().objects
+            .filter((object) => object.workId === candidate.id)
+            .flatMap((object) => (object.attribution ?? []).filter((credit) => credit.personId === entry.id)),
+        ],
+      }))
     : [];
   const relatedObjects = entry.kind === 'people'
-    ? getDataset().objects.filter((object) => (object.attribution ?? []).some((credit) => credit.personId === entry.id))
+    ? (entry.guide?.objects ?? [])
+      .map((id) => getDataset().objects.find((object) => object.id === id))
+      .filter((object): object is NonNullable<typeof object> => Boolean(object))
+      .map((object) => ({ object, credits: (object.attribution ?? []).filter((credit) => credit.personId === entry.id) }))
+      .filter((item) => item.credits.length > 0)
     : [];
+  // A work and its witness can each credit the same person for the same role;
+  // list the role once and keep any non-default certainty.
+  const roleText = (credits: Attribution[]) => {
+    const byRole = new Map<Attribution['role'], string[]>();
+    for (const credit of credits) {
+      const certainties = byRole.get(credit.role) ?? [];
+      if (credit.certainty !== 'documented' && !certainties.includes(strings.certaintyLabels[credit.certainty])) {
+        certainties.push(strings.certaintyLabels[credit.certainty]);
+      }
+      byRole.set(credit.role, certainties);
+    }
+    return [...byRole].map(([role, certainties]) => [strings.attributionRoleLabels[role], ...certainties].join(' · '))
+      .join(locale === 'zh' ? '、' : ', ');
+  };
   const selectedPlace = selectedObject && selectedObject.currentCollection.locationKind !== 'unknown' ? getPlace(selectedObject.currentCollection.placeId) : undefined;
   const personDynasty = entry.kind === 'people' ? entry.guide?.dynastyId : undefined;
   return <article>
     <header className="library-heading">
-      <p className="library-kicker">{personDynasty ? dynastyLabel(personDynasty, locale) + ' · ' : ''}{entry.kind === 'notes' && guide?.category ? noteCategoryWords[guide.category][locale] + ' · ' : ''}{t[entry.kind]}{(work?.review.state ?? guide?.state) === 'draft' ? ' · ' + strings.reviewDraft : ''}</p>
+      <p className="library-kicker">{personDynasty ? dynastyLabel(personDynasty, locale) + ' · ' : ''}{entry.kind === 'notes' && guide?.category ? noteCategoryLabels[guide.category] + ' · ' : ''}{t[entry.kind]}</p>
       <h1>{locale === 'zh' ? entry.titleZh : entry.titleEn || entry.titleZh}</h1>
       {work && <p className="library-byline">{formatDate(work.compositionDate, locale)}
         {work.compositionDate.meaning ? ' · ' + strings.dateMeaningLabels[work.compositionDate.meaning] : ''}
         {' · '}{formatAttribution(work.attribution, locale, strings.attributionRoleShort)}</p>}
       <a className="library-edit" href={github + '/edit/main/' + editPath}>{locale === 'zh' ? '编辑条目并提交' : 'Edit and submit changes'}</a>
     </header>
-    {guide && work && <p className="library-guide-meta">{t.authored}{guide.state === 'draft' ? ' · ' + strings.reviewDraft : ''}</p>}
+    {guide && work && <p className="library-guide-meta">{t.authored}</p>}
     {guide ? <KnowledgeProse guide={guide} /> : work && <p className="library-intro">{(locale === 'zh' && work.backgroundZh) || work.background}</p>}
     {people.length > 0 && <Section title={t.people}><ul>{people.map((p) => <li key={p.id}><EntryLink entry={p} /></li>)}</ul></Section>}
     {entry.kind === 'people' && (relatedWorks.length > 0 || relatedObjects.length > 0) && <Section title={t.roles}>
       <ul>
-        {relatedWorks.map((candidate) => {
-          const roles = candidate.attribution
-            .filter((credit) => credit.personId === entry.id)
-            .map((credit) => [strings.attributionRoleLabels[credit.role], credit.certainty !== 'documented' ? strings.certaintyLabels[credit.certainty] : undefined].filter(Boolean).join(' · '))
-            .join(locale === 'zh' ? '、' : ', ');
-          return <li key={candidate.id}><a href={'#/work/' + candidate.id}>{locale === 'zh' ? candidate.titles.zh : candidate.titles.en}</a> <small>{roles}</small></li>;
+        {relatedWorks.map(({ candidate, credits }) => {
+          const roles = roleText(credits);
+          return <li key={candidate.id}><a href={href({ type: 'work', id: candidate.id })}>{locale === 'zh' ? candidate.titles.zh : candidate.titles.en}</a>{roles ? <> <small>{roles}</small></> : null}</li>;
         })}
-        {relatedObjects.map((object) => {
-          const roles = (object.attribution ?? [])
-            .filter((credit) => credit.personId === entry.id)
-            .map((credit) => [strings.attributionRoleLabels[credit.role], credit.certainty !== 'documented' ? strings.certaintyLabels[credit.certainty] : undefined].filter(Boolean).join(' · '))
-            .join(locale === 'zh' ? '、' : ', ');
-          return <li key={object.id}><a href={'#/object/' + object.id}>{locale === 'zh' ? object.titles.zh : object.titles.en}</a> <small>{roles}</small></li>;
+        {relatedObjects.map(({ object, credits }) => {
+          const roles = roleText(credits);
+          return <li key={object.id}><a href={href({ type: 'object', id: object.id })}>{locale === 'zh' ? object.titles.zh : object.titles.en}</a> <small>{roles}</small></li>;
         })}
       </ul>
     </Section>}
@@ -185,8 +197,8 @@ function Entry({ entry }: { entry: LibraryEntry }) {
       </div>
       {selectedObject ? <div className="library-object">
         <h3>{selectedObject.titles[locale]}</h3>
-        <p className="section__meta">{selectedObject.review.state === 'draft' ? strings.reviewDraft + ' · ' : ''}{strings.objectTypeLabels[selectedObject.objectType]} · {strings.survivalLabels[selectedObject.survivalStatus]} · {selectedPlace && selectedObject.currentCollection.locationKind === 'last-known' ? strings.lastKnownPlace(selectedPlace.names[locale]) : selectedPlace?.names[locale] ?? t.unknownPlace}</p>
-        <a href={'#/object/' + selectedObject.id}>{t.objectMap}</a>
+        <p className="section__meta">{strings.objectTypeLabels[selectedObject.objectType]} · {strings.survivalLabels[selectedObject.survivalStatus]} · {selectedPlace && selectedObject.currentCollection.locationKind === 'last-known' ? strings.lastKnownPlace(selectedPlace.names[locale]) : selectedPlace?.names[locale] ?? t.unknownPlace}</p>
+        <a href={href({ type: 'object', id: selectedObject.id })}>{t.objectMap}</a>
         <a className="library-edit" href={github + '/edit/main/knowledge/objects/' + selectedObject.id + '.md'}>{locale === 'zh' ? '编辑这件实物的源稿' : 'Edit this object record'}</a>
         <ProvenanceEvents object={selectedObject} />
         <ClaimSection claims={selectedObject.claims} />
@@ -203,7 +215,7 @@ function Entry({ entry }: { entry: LibraryEntry }) {
       const to = findEntry('people', r.to);
       return from && to && <li key={[r.from, r.type, r.to].join('/')}>
         <EntryLink entry={from} /> · {locale === 'zh' ? r.labelZh : r.labelEn} · <EntryLink entry={to} />
-        {r.state === 'draft' ? <small> {strings.reviewDraft}</small> : null}<SourceList ids={r.sourceRefs} compact />
+        <SourceList ids={r.sourceRefs} compact />
       </li>;
     })}</ul></Section>}
     {sourceIds.length > 0 && <Section title={t.sources}><SourceList ids={sourceIds} plain /></Section>}
@@ -213,27 +225,40 @@ function Entry({ entry }: { entry: LibraryEntry }) {
   </article>;
 }
 
-export function KnowledgeLibrary({ hash }: { hash: string }) {
+export function KnowledgeLibrary({ route }: { route: Route }) {
   const { locale } = useLocale();
-  const t = words[locale];
-  const [, route, id] = hash.split('/');
-  const kind = route === 'work' ? 'works' : route === 'person' ? 'people' : 'notes';
-  const entry = route !== 'library' && id ? findEntry(kind, id) : undefined;
-  const indexKind = id === 'people' || id === 'notes' ? id : 'works';
+  const t = useLibraryStrings();
+  const isIndex = route.type === 'library';
+  const kind: KnowledgeKind = route.type === 'work' ? 'works'
+    : route.type === 'person' ? 'people'
+      : route.type === 'note' ? 'notes'
+        : route.type === 'library' && route.kind ? route.kind : 'works';
+  const entry = route.type === 'work' || route.type === 'person' || route.type === 'note'
+    ? findEntry(kind, route.id)
+    : undefined;
+  const indexKind = route.type === 'library' ? (route.kind ?? 'works') : 'works';
+  const record = entry && (route.type === 'work' || route.type === 'person' || route.type === 'note')
+    ? {
+      kind: route.type,
+      title: locale === 'zh' ? entry.titleZh : entry.titleEn || entry.titleZh,
+      credit: route.type === 'work' ? recordCredit(entry.work?.attribution ?? [], locale) : undefined,
+    }
+    : undefined;
+  useDocumentMetadata(route, record);
   useLayoutEffect(() => {
     const heading = document.getElementById('reading-main');
     heading?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
-  }, [hash]);
+  }, [route]);
   return <div className="reading-room">
     <ReaderHeader active="library" />
     <main className="reading-main" id="reading-main" tabIndex={-1}>
-      {route !== 'library' && <nav className="library-back" aria-label={t.library}><a href={tabHref(kind)}>← {t.home}</a></nav>}
-      {route === 'library' ? <Index key={indexKind} kind={indexKind} /> : entry ? <Entry entry={entry} /> : <h1>{t.none}</h1>}
+      {!isIndex && <nav className="library-back" aria-label={t.title}><a href={tabHref(kind)}>← {t.home}</a></nav>}
+      {isIndex ? <Index key={indexKind} kind={indexKind} /> : entry ? <Entry entry={entry} /> : <h1>{t.none}</h1>}
     </main>
-    <footer className="reading-footer">{route === 'library' && <a href={downloadHref} download>{t.download}</a>}<a href={github + '/tree/main/knowledge'}>{t.github}</a>
+    <footer className="reading-footer">{isIndex && <a href={downloadHref} download>{t.download}</a>}<a href={github + '/tree/main/knowledge'}>{t.github}</a>
       <a href={github + '/issues/new?template=knowledge.yml'}>{t.contribute}</a>
       {!isReleaseBuild && <a href={github + '/issues/new?template=beta-feedback.yml'}>{t.beta} · {t.feedback}</a>}
-      <p className="reading-colophon">碑帖之间 · {t.library} · {t.beta} · {BUILD_LABEL[locale]}</p></footer>
+      <p className="reading-colophon">碑帖之间 · {t.title} · {t.beta} · {BUILD_LABEL[locale]}</p></footer>
   </div>;
 }

@@ -4,18 +4,45 @@
  *   npm run knowledge:migrate                rewrite knowledge/**\/*.md in place
  *   npm run knowledge:migrate -- --dry-run   list the files that would change
  *   npm run knowledge:migrate -- --check     exit 1 while any file still needs it
+ *   npm run knowledge:migrate -- --person-links [--out <path>]
+ *                                            print the read-only audit of the
+ *                                            person ↔ work/witness links
  *
  * The transform is idempotent: a second run reports nothing to do.
+ * `--person-links` never writes `knowledge/`; it exists for T6 because the
+ * audit must run against the author corpus before any field is removed, and a
+ * one-off top-level script would not stay runnable on older revisions.
  */
 
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+import { compileKnowledge } from './lib/knowledge-compiler';
 import { migrateSource } from './lib/knowledge-migrate';
+import { renderPersonLinksReport } from './lib/person-links';
 
 const dryRun = process.argv.includes('--dry-run');
 const check = process.argv.includes('--check');
 const root = process.cwd();
 const start = join(root, 'knowledge');
+
+if (process.argv.includes('--person-links')) {
+  const outIndex = process.argv.indexOf('--out');
+  const out = outIndex >= 0 ? process.argv[outIndex + 1] : null;
+  const result = compileKnowledge(root, { releaseMode: false });
+  if (result.issues.length) {
+    console.error('The corpus has errors; fix them before auditing the links:');
+    for (const issue of result.issues) console.error('  [' + issue.code + '] ' + issue.path + ': ' + issue.message);
+    process.exit(1);
+  }
+  const report = renderPersonLinksReport(result.knowledge);
+  if (out) {
+    writeFileSync(join(root, out), report, 'utf8');
+    console.log('Person links report written: ' + out + ' (' + result.knowledge.counts.peopleArticles + ' people).');
+  } else {
+    console.log(report);
+  }
+  process.exit(0);
+}
 
 function walk(dir: string): string[] {
   const found: string[] = [];

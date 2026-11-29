@@ -9,8 +9,28 @@
  */
 
 import type { ProvinceId } from './provinces';
+import type {
+  ATTRIBUTION_ROLES,
+  CLAIM_KINDS,
+  CLAIM_STANCES,
+  COORDINATE_METHODS,
+  COORDINATE_PRECISIONS,
+  COORDINATE_VERIFICATIONS,
+  DATE_CERTAINTIES,
+  DATE_KINDS,
+  DATE_MEANINGS,
+  EVENT_TYPES,
+  LOCATION_KINDS,
+  OBJECT_TYPES,
+  PLACE_KINDS,
+  RELATIONSHIP_TYPES,
+  REVIEW_STATES,
+  SOURCE_KINDS,
+  STUDY_CATEGORIES,
+  SURVIVAL_STATUSES,
+} from './vocab';
 
-export type ReviewState = 'draft' | 'reviewed';
+export type ReviewState = (typeof REVIEW_STATES)[number];
 
 /**
  * Period ids for reading order. The table that defines them, including the
@@ -53,8 +73,8 @@ export interface BilingualTitle {
 }
 
 /** Signed year, no year zero: -44 is 44 BCE, 779 is 779 CE. */
-export type DateKind = 'single' | 'range' | 'approximate' | 'era' | 'unknown';
-export type DateCertainty = 'documented' | 'approximate' | 'disputed' | 'unknown';
+export type DateKind = (typeof DATE_KINDS)[number];
+export type DateCertainty = (typeof DATE_CERTAINTIES)[number];
 
 /**
  * What the date dates. A work's year may be a composition, a publication or a
@@ -62,14 +82,7 @@ export type DateCertainty = 'documented' | 'approximate' | 'disputed' | 'unknown
  * the meaning next to the value prevents 1962 and 1976 from being read as the
  * same kind of event.
  */
-export type DateMeaning =
-  | 'composition'
-  | 'publication'
-  | 'colophon'
-  | 'production'
-  | 'discovery'
-  | 'accession'
-  | 'other';
+export type DateMeaning = (typeof DATE_MEANINGS)[number];
 
 export interface HistoricalDate {
   kind: DateKind;
@@ -86,17 +99,7 @@ export interface HistoricalDate {
   note: string | null;
 }
 
-export type AttributionRole =
-  | 'author-and-calligrapher'
-  | 'author'
-  | 'calligrapher'
-  | 'copyist'
-  | 'colophon-author'
-  | 'engraver'
-  | 'title-writer'
-  | 'compiler'
-  | 'sponsor'
-  | 'unknown';
+export type AttributionRole = (typeof ATTRIBUTION_ROLES)[number];
 
 /**
  * One named person or group credited on a work. `sponsor` records who paid for
@@ -116,8 +119,8 @@ export interface Attribution {
   noteZh?: string | null;
 }
 
-export type ClaimKind = 'source-report' | 'scholarly-opinion' | 'editor-interpretation';
-export type ClaimStance = 'supports' | 'questions' | 'neutral';
+export type ClaimKind = (typeof CLAIM_KINDS)[number];
+export type ClaimStance = (typeof CLAIM_STANCES)[number];
 
 /**
  * A dated, attributed statement: who said what, where. A claim is not a fact.
@@ -150,7 +153,7 @@ export interface VersionAssertion {
   noteZh?: string | null;
 }
 
-export type StudyCategory = 'bei' | 'tie';
+export type StudyCategory = (typeof STUDY_CATEGORIES)[number];
 export type StudyFilter = 'all' | StudyCategory;
 
 export interface Work {
@@ -183,19 +186,11 @@ export interface Work {
   notesZh?: string[];
 }
 
-export type ObjectType =
-  | 'ink-manuscript'
-  | 'manuscript-copy'
-  | 'original-stele'
-  | 'cliff-inscription'
-  | 'bronze-vessel'
-  | 'recarving'
-  | 'rubbing'
-  | 'fragment';
+export type ObjectType = (typeof OBJECT_TYPES)[number];
 
-export type SurvivalStatus = 'surviving' | 'lost' | 'unknown';
+export type SurvivalStatus = (typeof SURVIVAL_STATUSES)[number];
 
-export type RelationshipType = 'rubbing-of' | 'recarving-of' | 'fragment-of';
+export type RelationshipType = (typeof RELATIONSHIP_TYPES)[number];
 
 export interface ObjectRelationship {
   type: RelationshipType;
@@ -204,11 +199,7 @@ export interface ObjectRelationship {
   note: string | null;
 }
 
-export type LocationKind =
-  | 'collection-institution'
-  | 'in-situ'
-  | 'last-known'
-  | 'unknown';
+export type LocationKind = (typeof LOCATION_KINDS)[number];
 
 /**
  * A documented collection assertion. It records what a source says, not where the
@@ -228,16 +219,7 @@ export interface CollectionAssertion {
   noteZh?: string | null;
 }
 
-export type EventType =
-  | 'composition'
-  | 'carving'
-  | 'discovery'
-  | 'relocation'
-  | 'custody'
-  | 'rubbing-taken'
-  | 'accession'
-  | 'documented'
-  | 'other';
+export type EventType = (typeof EVENT_TYPES)[number];
 
 export interface ProvenanceEvent {
   id: string;
@@ -287,20 +269,11 @@ export interface ObjectRecord {
   notesZh?: string[];
 }
 
-export type PlaceKind =
-  | 'institution'
-  | 'historical-site'
-  | 'district'
-  | 'city'
-  | 'region';
+export type PlaceKind = (typeof PLACE_KINDS)[number];
 
-export type CoordinatePrecision = 'site' | 'institution' | 'city' | 'region';
-export type CoordinateMethod =
-  | 'official-publication'
-  | 'secondary-database'
-  | 'geocoder'
-  | 'field-survey';
-export type CoordinateVerification = 'verified' | 'unverified';
+export type CoordinatePrecision = (typeof COORDINATE_PRECISIONS)[number];
+export type CoordinateMethod = (typeof COORDINATE_METHODS)[number];
+export type CoordinateVerification = (typeof COORDINATE_VERIFICATIONS)[number];
 
 export interface Coordinates {
   longitude: number;
@@ -333,6 +306,8 @@ export interface Place {
   notesZh?: string[];
 }
 
+export type SourceKind = (typeof SOURCE_KINDS)[number];
+
 export interface Source {
   id: string;
   /**
@@ -340,7 +315,7 @@ export interface Source {
    * publisher, a year and a page or entry locator instead, because a printed
    * catalogue is citable without pretending it has a link.
    */
-  kind?: 'web' | 'book';
+  kind?: SourceKind;
   title: string;
   publisher: string;
   /** Null only for a printed source. */

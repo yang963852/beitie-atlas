@@ -1,11 +1,12 @@
 import { type MouseEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { isReleaseBuild } from '../domain/build';
 import { getDataset, getObject, getPlace } from '../domain/data';
 import { findEntry, libraryEntries, matchesQuery, type LibraryEntry } from '../domain/library';
 import { knowledgeArticles } from '../domain/knowledge';
 import { DYNASTIES, findDynasty } from '../domain/dynasties';
 import { formatDate } from '../domain/dates';
 import { formatAttribution } from '../domain/attribution';
+import { href, navigate, recordCredit, type Route } from '../domain/route';
+import { useDocumentMetadata } from '../i18n/document';
 import type { ObjectRecord } from '../domain/types';
 import { useLocale, type Locale } from '../i18n';
 import { zhStrings } from '../i18n/zh';
@@ -109,7 +110,7 @@ function ReadingDesk({ entry, ordinal, total, openCard }: {
   entry: LibraryEntry;
   ordinal: number;
   total: number;
-  openCard: (event: MouseEvent<HTMLAnchorElement>) => void;
+  openCard: (id: string, event: MouseEvent<HTMLAnchorElement>) => void;
 }) {
   const { locale, strings } = useLocale();
   const zh = locale === 'zh';
@@ -131,7 +132,7 @@ function ReadingDesk({ entry, ordinal, total, openCard }: {
       <span className="reading-desk__seal" aria-hidden="true">{zh ? '读' : 'R'}</span>
       <div className="reading-desk__body">
         <p className="reading-desk__meta">{metaLine(entry, locale)}</p>
-        <h3><a href={'#/folio/' + entry.id} onClick={openCard}>
+        <h3><a href={href({ type: 'folio', id: entry.id })} onClick={(event) => openCard(entry.id, event)}>
           <span className="reading-desk__title">{title(entry, locale)}</span>
           <span className="reading-desk__open" aria-hidden="true">{zh ? '展读 →' : 'Open →'}</span>
         </a></h3>
@@ -168,10 +169,7 @@ function WorkFolio({ entry, close }: { entry: LibraryEntry; close: () => void })
         objects={witnesses}
         notes={copyingNotesFor(entry.id, knowledgeArticles)}
         people={copyingPeopleFor(entry)}
-        onOpenObject={(objectId) => {
-          window.history.pushState({ fromFolio: entry.id }, '', '#/transmission/' + objectId);
-          window.dispatchEvent(new HashChangeEvent('hashchange'));
-        }}
+        onOpenObject={(objectId) => navigate({ type: 'transmission', id: objectId }, { fromFolio: entry.id })}
       />
       {dataset.media.filter(media => witnesses.some(object => object.id === media.objectId)).map(media => {
         const url = localMedia[media.assetPathOrUrl.replace(/^src\//, '../')];
@@ -182,11 +180,10 @@ function WorkFolio({ entry, close }: { entry: LibraryEntry; close: () => void })
       })}
       <h3>{zh ? '实物与流传' : 'Witnesses and transmission'}</h3>
       {witnesses.length ? <ul className="folio__witnesses">{witnesses.map(o => <li key={o.id}>
-        <a className="folio-witness" href={'#/transmission/'+o.id} onClick={e => {
+        <a className="folio-witness" href={href({ type: 'transmission', id: o.id })} onClick={e => {
           if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
           e.preventDefault();
-          window.history.pushState({fromFolio:entry.id},'',e.currentTarget.hash);
-          window.dispatchEvent(new HashChangeEvent('hashchange'));
+          navigate({ type: 'transmission', id: o.id }, { fromFolio: entry.id });
         }}>
           <strong>{o.titles[locale]}</strong>
           <small>{formatDate(o.productionDate,locale)} · {holding(o,locale)}</small>
@@ -194,9 +191,8 @@ function WorkFolio({ entry, close }: { entry: LibraryEntry; close: () => void })
         </a>
       </li>)}</ul> : <p>{zh ? '本项目尚未收录可定位的具体实物。' : 'No physical witness is catalogued for this work yet.'}</p>}
       {entry.guide ? <KnowledgeProse guide={entry.guide} /> : <p className="folio__prose">{zh ? entry.work?.backgroundZh ?? entry.work?.background : entry.work?.background}</p>}
-      {(entry.guide?.state ?? entry.work?.review.state) === 'draft' ? <p className="folio__status">{strings.reviewDraft}</p> : null}
       <SourceList ids={[...new Set([...(entry.work?.sourceRefs ?? []),...(entry.guide?.sources ?? [])])]} compact />
-      <a href={'#/work/'+entry.id}>{zh ? '阅读完整条目' : 'Read the full entry'}</a>
+      <a href={href({ type: 'work', id: entry.id })}>{zh ? '阅读完整条目' : 'Read the full entry'}</a>
     </div>
   </dialog>;
 }
@@ -210,26 +206,25 @@ function Transmission({ object }: { object: ObjectRecord }) {
   const page = useRef<HTMLElement>(null);
   useLayoutEffect(() => {heading.current?.focus({preventScroll:true}); page.current?.scrollIntoView?.({block:'start'});},[object.id]);
   return <main className="atlas-journey" ref={page}>
-    <a href={'#/folio/'+object.workId} onClick={e => {
+    <a href={href({ type: 'folio', id: object.workId })} onClick={e => {
       if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || window.history.state?.fromFolio !== object.workId) return;
       e.preventDefault(); window.history.back();
     }}>{zh ? '← 返回阅读卡片' : '← Back to reading card'}</a>
     <p className="atlas-kicker">{strings.objectTypeLabels[object.objectType]} · {zh ? '流传' : 'Transmission'}</p>
     <h1 ref={heading} tabIndex={-1}>{object.titles[locale]}</h1>
     <p className="atlas-journey__place">{strings.locationKindLabels[object.currentCollection.locationKind]} · {holding(object,locale)}</p>
-    <a href={'#/object/'+object.id}>{zh ? '查看实物档案' : 'Open witness record'}</a>
+    <a href={href({ type: 'object', id: object.id })}>{zh ? '查看实物档案' : 'Open witness record'}</a>
     <div className="atlas-journey__columns"><div className="atlas-journey__map">
       {markers.length ? <MapPanel markers={markers} objects={objects} originalsOnly={false} selectedPlaceId={markers[0].placeId}
-        onOpenObject={id => {window.location.hash='/object/'+id;}} /> :
+        onOpenObject={id => navigate({ type: 'object', id })} /> :
         <section className="atlas-no-point"><h2>{zh ? '位置待考' : 'Location unresolved'}</h2>
           <p>{zh ? '现有记录不足以标注现藏位置。' : 'The record does not establish a mappable current location.'}</p>
           <SourceList ids={object.currentCollection.sourceRefs} compact /></section>}
-      {object.id === 'yan-qinli-original-stele' && !isReleaseBuild && <a href="#/object/yan-qinli-original-stele/journey">{zh ? '循西安地标读原石流传 →' : 'Follow the stone through Xi’an →'}</a>}
     </div><div className="atlas-journey__story"><HistoryPoints key={object.id} object={object} /><ProvenanceEvents object={object} /><ClaimSection claims={object.claims} /></div></div>
   </main>;
 }
 
-export function AtlasTimeline({ hash }: { hash: string }) {
+export function AtlasTimeline({ route }: { route: Route }) {
   const { locale, strings } = useLocale();
   const zh = locale === 'zh';
   const [query,setQuery] = useState('');
@@ -241,10 +236,20 @@ export function AtlasTimeline({ hash }: { hash: string }) {
   const frame = useRef<HTMLDivElement>(null);
   const main = useRef<HTMLElement>(null);
   const lastCard = useRef<HTMLAnchorElement | null>(null);
-  const selected = /^#\/folio\/([a-z0-9-]+)$/.exec(hash)?.[1];
-  const objectId = /^#\/transmission\/([a-z0-9-]+)$/.exec(hash)?.[1];
+  const selected = route.type === 'folio' ? route.id : undefined;
+  const objectId = route.type === 'transmission' ? route.id : undefined;
   const entry = selected ? findEntry('works',selected) : undefined;
   const object = objectId ? getObject(objectId) : undefined;
+  const record = route.type === 'folio' && entry
+    ? {
+      kind: 'work' as const,
+      title: locale === 'zh' ? entry.titleZh : entry.titleEn || entry.titleZh,
+      credit: recordCredit(entry.work?.attribution ?? [], locale),
+    }
+    : route.type === 'transmission' && object
+      ? { kind: 'object' as const, title: object.titles[locale] }
+      : undefined;
+  useDocumentMetadata(route, record);
   const groups = new Map<string,LibraryEntry[]>();
   for (const item of ordered) {
     if (!matchesQuery(item,query)) continue;
@@ -262,12 +267,12 @@ export function AtlasTimeline({ hash }: { hash: string }) {
   const firstPeriod = groups.keys().next().value ?? '';
   const activeId = activePeriod && groups.has(activePeriod) ? activePeriod : firstPeriod;
   useLayoutEffect(() => {
-    if (hash === '#catalogue') {
+    if (route.type === 'catalogue') {
       if (lastCard.current?.isConnected) lastCard.current.focus();
       else main.current?.focus({preventScroll:true});
     }
-  },[hash]);
-  useEffect(() => { if (hash === '#catalogue' && !lastCard.current) main.current?.scrollIntoView?.({block:'start'}); },[hash]);
+  },[route]);
+  useEffect(() => { if (route.type === 'catalogue' && !lastCard.current) main.current?.scrollIntoView?.({block:'start'}); },[route]);
   useEffect(() => {
     const railElement = rail.current;
     if (!railElement) return;
@@ -299,7 +304,7 @@ export function AtlasTimeline({ hash }: { hash: string }) {
       railElement.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
-  }, [query, hash]);
+  }, [query, route]);
   useEffect(() => {
     const nav = ruler.current;
     if (!nav || !activeId || !nav.scrollTo) return;
@@ -315,21 +320,20 @@ export function AtlasTimeline({ hash }: { hash: string }) {
     setActivePeriod(id);
     document.getElementById('period-'+id)?.scrollIntoView({block:'nearest',inline:'start',behavior:'instant'});
   }
-  function openCard(e: MouseEvent<HTMLAnchorElement>) {
+  function openCard(id: string, e: MouseEvent<HTMLAnchorElement>) {
     if (e.ctrlKey || e.shiftKey || e.altKey || e.metaKey) return;
     e.preventDefault();
     lastCard.current = e.currentTarget;
-    window.history.pushState({fromTimeline:true},'',e.currentTarget.hash);
-    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    navigate({ type: 'folio', id }, { fromTimeline: true });
   }
   function close() {
     if (lastCard.current && window.history.state?.fromTimeline) window.history.back();
-    else window.location.replace('#catalogue');
+    else window.location.replace(href({ type: 'catalogue' }));
   }
   return <div className="atlas-reader">
-  <ReaderHeader active={hash === '#/collections' ? 'collections' : 'catalogue'} />
-  {hash === '#/collections' && <CollectionAtlas />}
-  <main ref={main} id="chronology" tabIndex={-1} hidden={Boolean(object) || hash === '#/collections'} className="atlas-time">
+  <ReaderHeader active={route.type === 'collections' ? 'collections' : 'catalogue'} />
+  {route.type === 'collections' && <CollectionAtlas />}
+  <main ref={main} id="chronology" tabIndex={-1} hidden={Boolean(object) || route.type === 'collections'} className="atlas-time">
     <div className="atlas-time__intro"><div><h1>{zh ? '碑帖长卷' : 'The long scroll of steles and modelbooks'}</h1>
       <p>{zh ? '循年代展开手卷，再随一件原石、拓本或墨迹，读它的流传。' : 'Unroll the works in time, then follow a surviving stone, rubbing or manuscript.'}</p></div>
     </div>
@@ -357,7 +361,7 @@ export function AtlasTimeline({ hash }: { hash: string }) {
           const hand = byline(item, locale, strings.attributionRoleShort);
           const position = visibleIndex.get(item.id) ?? 0;
           return <li key={item.id} data-bank={position % 2 ? 'lower' : 'upper'}>
-            <a href={'#/folio/'+item.id} className="atlas-card" onClick={openCard}
+            <a href={href({ type: 'folio', id: item.id })} className="atlas-card" onClick={(event) => openCard(item.id, event)}
               onMouseEnter={() => setPeek(item.id)} onFocus={() => setPeek(item.id)}
               data-on-desk={deskEntry?.id === item.id ? 'true' : undefined}
               style={{ animationDelay: `${position % 14 * 22}ms` }}>

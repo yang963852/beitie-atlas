@@ -8,18 +8,6 @@ aliases:
   - 王大令
   - 子敬
 state: reviewed
-works:
-  - luoshen-shisanhang
-  - zhongqiu
-  - wansui-tongtian-tie
-  - yatouwan
-  - dongshansong
-objects:
-  - luoshen-yuban-stone
-  - dpm-zhongqiu-026
-  - wansui-tongtian-scroll
-  - yatouwan-scroll
-  - dongshansong-leaf
 sources:
   - src-dpm-dongshansong
   - src-shm-yatouwan

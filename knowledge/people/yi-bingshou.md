@@ -6,8 +6,6 @@ dynastyId: qing
 dynastySource: src-catalogue-yi-wuzi
 aliases: []
 state: reviewed
-works: [yi-wuzi]
-objects: []
 sources: [src-catalogue-yi-wuzi, src-szmus-yi-bingshou, src-thu-yi-bingshou]
 ---
 

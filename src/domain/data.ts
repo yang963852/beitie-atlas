@@ -9,13 +9,11 @@
 
 import compiledFile from '../../data/index/knowledge-v1.json';
 import { currentPlaceId, isCurrentLocation } from './collection';
-import { isReleaseBuild } from './build';
 import { type Dynasty, dynastyOrder, findDynasty } from './dynasties';
 import { findProvince, type Province, type ProvinceId } from './provinces';
 import type { Dataset, MediaItem, ObjectRecord, ObjectType, Place, Source, Work } from './types';
-import { validateDataset, type ValidationReport } from './validate';
+import type { KnowledgeQuality } from './knowledge-types';
 import { knowledgeArticles, knowledgeRelations } from './knowledge';
-import { knowledgeSourceIds } from './knowledge-types';
 
 const compiled = compiledFile as unknown as {
   works: Work[];
@@ -23,6 +21,7 @@ const compiled = compiledFile as unknown as {
   places: Place[];
   sources: Source[];
   media: MediaItem[];
+  quality: KnowledgeQuality;
 };
 
 const OBJECT_TYPE_ORDER: ObjectType[] = [
@@ -109,24 +108,15 @@ function getIndex(): DatasetIndex {
 }
 
 /**
- * The same validator the command-line check runs, evaluated once for the UI.
- *
- * Validation walks every record, so it is memoised like the dataset: the result
- * only changes when the bundled JSON changes, which cannot happen at runtime.
- * Calling it from a component body would otherwise re-validate the whole corpus
- * on every keystroke.
+ * The validator's summary is computed once by the compiler and published with
+ * the interface. The browser reads it here instead of importing `validate.ts`,
+ * which would ship the whole validator to every reader.
  */
-let cachedReport: ValidationReport | null = null;
-let cachedDrafts: boolean | null = null;
-
-export function getValidationReport(): ValidationReport {
-  if (cachedReport) return cachedReport;
-  cachedReport = validateDataset(getDataset(), {
-    releaseMode: isReleaseBuild,
-    knowledgeSources: knowledgeSourceIds(knowledgeArticles, knowledgeRelations),
-  });
-  return cachedReport;
+export function getQuality(): KnowledgeQuality {
+  return compiled.quality;
 }
+
+let cachedDrafts: boolean | null = null;
 
 /**
  * Whether any reader-facing record is still awaiting editorial review.

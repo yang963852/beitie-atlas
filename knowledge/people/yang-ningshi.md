@@ -6,8 +6,6 @@ dynastyId: five-dynasties
 dynastySource: src-wuxi-jiuhua
 aliases: []
 state: reviewed
-works: [jiuhua-tie, xiare]
-objects: [xiare-scroll]
 sources: [src-wuxi-jiuhua, src-wuxi-jiuhua-entry, src-dpm-xiare, src-dpm-zhaomengfu-origins]
 ---
 

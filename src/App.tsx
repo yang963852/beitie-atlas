@@ -1,7 +1,8 @@
-import { Component, lazy, Suspense, useSyncExternalStore, type ErrorInfo, type ReactNode } from 'react';
+import { Component, lazy, Suspense, type ErrorInfo, type ReactNode } from 'react';
 import { OpeningDesk } from './components/OpeningDesk';
 import { ProjectPage, type ProjectPageKind } from './components/ProjectPage';
 import { ReaderHeader } from './components/ReaderHeader';
+import { href, navigate, useRoute, type Route } from './domain/route';
 import { BUILD_STAMP } from './domain/version';
 import { LocaleProvider, useLocale, type Locale } from './i18n';
 
@@ -19,20 +20,12 @@ const KnowledgeLibrary = lazy(() =>
   import('./components/KnowledgeLibrary').then((module) => ({ default: module.KnowledgeLibrary })),
 );
 
-// Kept in step with `isLibraryRoute` in `domain/library.ts`. Importing that
-// module here would pull the whole dataset back into the entry chunk.
-const isLibraryRoute = (hash: string) => /^#\/(?:library|work|person|note)(?:\/|$)/.test(hash);
-
-function isTimelineRoute(hash: string): boolean {
-  return hash === '#catalogue' || hash === '#/collections' || /^#\/(?:folio|transmission)\//.test(hash);
-}
-
-/** Static reading pages: they need no corpus chunk and survive a shared link. */
-function projectPageFromHash(hash: string): ProjectPageKind | null {
-  if (hash === '#/about') return 'about';
-  if (hash === '#/join') return 'join';
-  return null;
-}
+/** Which lazy view owns each route; an unknown hash lands on the workspace. */
+const ROUTE_VIEW: Partial<Record<Route['type'], 'project' | 'home' | 'timeline' | 'library'>> = {
+  home: 'home', about: 'project', join: 'project',
+  collections: 'timeline', catalogue: 'timeline', folio: 'timeline', transmission: 'timeline',
+  library: 'library', work: 'library', person: 'library', note: 'library',
+};
 
 /**
  * Shown while a route chunk is fetched. The masthead, the language control and
@@ -97,34 +90,28 @@ class RouteErrorBoundary extends Component<
   }
 }
 
-function subscribeRoute(notify: () => void) {
-  window.addEventListener('hashchange', notify);
-  return () => window.removeEventListener('hashchange', notify);
-}
-
 function Reader() {
   const { locale } = useLocale();
-  const hash = useSyncExternalStore(subscribeRoute, () => window.location.hash);
-  const projectPage = projectPageFromHash(hash);
-  if (projectPage) return <ProjectPage page={projectPage} />;
-  if (!hash || hash === '#') {
-    function navigate(destination: string) {
-      window.history.pushState(null,'',destination);
-      window.dispatchEvent(new HashChangeEvent('hashchange'));
-    }
+  const route = useRoute();
+  const view = ROUTE_VIEW[route.type] ?? 'workspace';
+  if (view === 'project') return <ProjectPage page={route.type as ProjectPageKind} />;
+  if (view === 'home') {
     return <main>
-      <a className="skip-link" href="#/collections">{locale === 'en' ? 'Skip to the atlas' : '直接进入访碑'}</a>
-      <OpeningDesk enter={() => navigate('#/collections')} openPlate={() => navigate('#/object/witness-lanting')} />
+      <a className="skip-link" href={href({ type: 'collections' })}>{locale === 'en' ? 'Skip to the atlas' : '直接进入访碑'}</a>
+      <OpeningDesk
+        enter={() => navigate({ type: 'collections' })}
+        openPlate={() => navigate({ type: 'object', id: 'witness-lanting' })}
+      />
     </main>;
   }
   return (
     <RouteErrorBoundary locale={locale}>
       <Suspense fallback={<RouteFallback />}>
-        {isTimelineRoute(hash)
-          ? <AtlasTimeline hash={hash} />
-          : isLibraryRoute(hash)
-            ? <KnowledgeLibrary hash={hash} />
-            : <AtlasWorkspace />}
+        {view === 'timeline'
+          ? <AtlasTimeline route={route} />
+          : view === 'library'
+            ? <KnowledgeLibrary route={route} />
+            : <AtlasWorkspace route={route} />}
       </Suspense>
     </RouteErrorBoundary>
   );

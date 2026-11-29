@@ -1,27 +1,26 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ContributionPanel } from './components/ContributionPanel';
-import { JourneyMap } from './components/JourneyMap';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { MapPanel } from './components/MapPanel';
 import { ObjectDetail } from './components/ObjectDetail';
 import { ResultsList } from './components/ResultsList';
 import { isReleaseBuild } from './domain/build';
 import { APP_VERSION, BUILD_DATE, BUILD_REVISION, BUILD_STAMP } from './domain/version';
-import { getDataset, getObject, getValidationReport, hasDraftRecords } from './domain/data';
+import { getDataset, getObject, getQuality } from './domain/data';
+import { currentRoute, href, type Route, type SectionId } from './domain/route';
 import type { StudyFilter } from './domain/types';
 import { filterObjects } from './domain/search';
 import { useLocale } from './i18n';
+import { useDocumentMetadata } from './i18n/document';
 import { ReaderHeader } from './components/ReaderHeader';
 import { buildMarkers } from './map/markers';
 
-const OBJECT_HASH_PATTERN = /^#\/object\/([a-z0-9-]+)$/;
+/** The contribution form is a page-level section, loaded on first use. */
+const ContributionPanel = lazy(() =>
+  import('./components/ContributionPanel').then((module) => ({ default: module.ContributionPanel })),
+);
 
-const JOURNEY_HASH = '#/object/yan-qinli-original-stele/journey';
-function isJourneyLink() {
-  return !isReleaseBuild && window.location.hash === JOURNEY_HASH;
+function objectIdFromRoute(route: Route): string | null {
+  return route.type === 'object' ? route.id : null;
 }
-
-const SECTION_IDS = ['results', 'map', 'detail'] as const;
-type SectionId = (typeof SECTION_IDS)[number];
 
 /**
  * The three responsive tiers of the reading room. Phone shows one exploration
@@ -71,15 +70,6 @@ function revealSection(id: string, animate: boolean) {
   section?.focus({ preventScroll: true });
 }
 
-function readObjectIdFromHash(): string | null {
-  if (isJourneyLink()) return 'yan-qinli-original-stele';
-  return OBJECT_HASH_PATTERN.exec(window.location.hash)?.[1] ?? null;
-}
-
-function isSectionHash(hash: string): boolean {
-  return hash === '#catalogue' || SECTION_IDS.some((id) => hash === `#${id}`);
-}
-
 /**
  * The records workspace: list, map and record pane.
  *
@@ -87,25 +77,32 @@ function isSectionHash(hash: string): boolean {
  * instead of on the opening desk. This module, and everything it imports,
  * lives in the lazy workspace chunk.
  */
-export default function AtlasApp() {
+export default function AtlasApp({ route }: { route: Route }) {
   const dataset = getDataset();
-  const report = getValidationReport();
+  const quality = getQuality();
   const { locale, strings } = useLocale();
 
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<StudyFilter>('all');
-  const [journeyOpen, setJourneyOpen] = useState(isJourneyLink);
   const [originalsOnly, setOriginalsOnly] = useState(false);
-  const [selectedId, setSelectedId] = useState<string | null>(() => readObjectIdFromHash());
+  const [selectedId, setSelectedId] = useState<string | null>(() => objectIdFromRoute(route));
   /** Mobile: which of the two exploration panes is visible. Ignored by CSS above 768px. */
-  const [mobilePane, setMobilePane] = useState<'list' | 'map'>(() => isJourneyLink() ? 'map' : 'list');
+  const [mobilePane, setMobilePane] = useState<'list' | 'map'>('list');
   /** Mobile: a record opened full width. Ignored by CSS above 768px. */
-  const [detailOpen, setDetailOpen] = useState(() => !isJourneyLink() && readObjectIdFromHash() !== null);
+  const [detailOpen, setDetailOpen] = useState(() => objectIdFromRoute(route) !== null);
   /** The contribution form is a page-level section; a null id means "not about one record". */
   const [contribute, setContribute] = useState<{ open: boolean; objectId: string | null }>({
     open: false,
     objectId: null,
   });
+
+  // A selected record can change the hash without notifying the router (the
+  // workspace keeps the map open), so the tab follows the record on screen.
+  const documentObject = getObject(selectedId) ?? getObject(objectIdFromRoute(route));
+  useDocumentMetadata(
+    route,
+    documentObject ? { kind: 'object', title: documentObject.titles[locale] } : undefined,
+  );
 
   const layoutMode = useLayoutMode();
   // Desktop and tablet always show the map pane. On a phone it is one of two
@@ -116,9 +113,9 @@ export default function AtlasApp() {
   const pendingFocus = useRef<'detail' | 'return' | null>(null);
 
   useLayoutEffect(() => {
-    const id = readObjectIdFromHash();
-    if (SECTION_IDS.some(section => '#' + section === window.location.hash)) revealSection(window.location.hash.slice(1), false);
-    if (id && getObject(id)) revealSection(isJourneyLink() ? 'map' : 'detail', false);
+    const id = objectIdFromRoute(route);
+    if (route.type === 'section') revealSection(route.id, false);
+    if (id && getObject(id)) revealSection('detail', false);
   }, []);
 
   useEffect(() => {
@@ -152,17 +149,16 @@ export default function AtlasApp() {
 
   useEffect(() => {
     const handleHashChange = () => {
+      const current = currentRoute();
       // A manually typed section hash must not erase an explicit selection.
-      if (isSectionHash(window.location.hash)) return;
-      const id = readObjectIdFromHash();
+      if (current.type === 'section') return;
+      const id = objectIdFromRoute(current);
       if (id) {
         setCategory('all');
         setQuery('');
       }
       setSelectedId(id);
-      setJourneyOpen(isJourneyLink());
-      if (isJourneyLink()) setMobilePane('map');
-      setDetailOpen(id !== null && !isJourneyLink());
+      setDetailOpen(id !== null);
     };
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
@@ -170,8 +166,7 @@ export default function AtlasApp() {
 
   const selectObject = (id: string) => {
     setSelectedId(id);
-    setJourneyOpen(false);
-    const next = `#/object/${id}`;
+    const next = href({ type: 'object', id });
     if (window.location.hash !== next) {
       // Preserve the share link and Back history without firing the handler
       // that opens detail for external hash navigation.
@@ -235,13 +230,6 @@ export default function AtlasApp() {
   const activeObject = selectedId
     ? (filtered.find((object) => object.id === selectedId) ?? filtered[0] ?? null)
     : (filtered[0] ?? null);
-  const canOpenJourney = !isReleaseBuild && activeObject?.id === 'yan-qinli-original-stele';
-  const showJourney = () => {
-    if (window.location.hash !== JOURNEY_HASH) window.history.pushState(null, '', JOURNEY_HASH);
-    setJourneyOpen(true);
-    goToSection('map');
-    window.requestAnimationFrame(() => revealSection('map', false));
-  };
   const selectedPlaceId = selectedId && activeObject?.id === selectedId
     ? markers.find((marker) => marker.objectIds.includes(selectedId))?.placeId
     : undefined;
@@ -249,7 +237,7 @@ export default function AtlasApp() {
   const sectionLink = (id: SectionId, label: string) => (
     <a
       className="workspace-jumps__link"
-      href={`#${id}`}
+      href={href({ type: 'section', id })}
       onClick={(event) => {
         event.preventDefault();
         goToSection(id);
@@ -263,7 +251,7 @@ export default function AtlasApp() {
     <div className="app">
       <a
         className="skip-link"
-        href="#results"
+        href={href({ type: 'section', id: 'results' })}
         onClick={(event) => {
           event.preventDefault();
           goToSection('results');
@@ -284,20 +272,6 @@ export default function AtlasApp() {
         {sectionLink('map', strings.mapHeading)}
         {sectionLink('detail', strings.detailHeading)}
       </nav>
-
-      {report.ok ? null : (
-        <div className="alert" role="alert">
-          <p className="alert__title">{strings.validationErrorTitle}</p>
-          <p>{strings.validationErrorBody}</p>
-          <ul>
-            {report.errors.slice(0, 6).map((issue) => (
-              <li key={`${issue.code}-${issue.path}`}>
-                <span className="mono">{issue.code}</span> · {issue.path}: {issue.message}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
 
       <div id="catalogue" tabIndex={-1}>
       {/* A record is a pushed view on mobile: the list/map switch belongs to the
@@ -350,7 +324,7 @@ export default function AtlasApp() {
               setDetailOpen(false);
               if (selectedId && !filterObjects(dataset.objects, query, value).some((object) => object.id === selectedId)) {
                 setSelectedId(null);
-                window.history.replaceState(null, '', '#results');
+                window.history.replaceState(null, '', href({ type: 'section', id: 'results' }));
               }
             }}
             query={query}
@@ -359,13 +333,7 @@ export default function AtlasApp() {
           />
         </section>
 
-        {journeyOpen && canOpenJourney && activeObject ? (
-          <JourneyMap object={activeObject} active={mapActive} onClose={() => {
-            selectObject(activeObject.id);
-            window.requestAnimationFrame(() => revealSection('map', false));
-          }} />
-        ) : <MapPanel
-          onJourney={canOpenJourney ? showJourney : undefined}
+        <MapPanel
           markers={markers}
           objects={mapObjects}
           originalsOnly={originalsOnly}
@@ -373,7 +341,7 @@ export default function AtlasApp() {
           onOpenObject={openObject}
           active={mapActive}
           selectedPlaceId={selectedPlaceId}
-        />}
+        />
 
         <section
           className="pane pane--detail"
@@ -384,14 +352,12 @@ export default function AtlasApp() {
           {activeObject ? (
             <ObjectDetail
               object={activeObject}
-              onJourney={canOpenJourney ? showJourney : undefined}
               onBack={() => {
                 pendingFocus.current = 'return';
                 setDetailOpen(false);
               }}
               onShowMap={markers.some((marker) => marker.objectIds.includes(activeObject.id))
                 ? () => {
-                  setJourneyOpen(false);
                   selectObject(activeObject.id);
                   goToSection('map');
                 }
@@ -408,17 +374,18 @@ export default function AtlasApp() {
       </main>
       </div>
 
-      {contribute.open ? <ContributionPanel
-        key={contribute.objectId ?? 'general'}
-        object={contribute.objectId ? (getObject(contribute.objectId) ?? null) : null}
-        onClose={() => setContribute((current) => ({ ...current, open: false }))}
-      /> : null}
+      {contribute.open ? <Suspense fallback={null}>
+        <ContributionPanel
+          key={contribute.objectId ?? 'general'}
+          object={contribute.objectId ? (getObject(contribute.objectId) ?? null) : null}
+          onClose={() => setContribute((current) => ({ ...current, open: false }))}
+        />
+      </Suspense> : null}
 
       <footer className="footer">
-        <a href="#/library">{locale === 'zh' ? '读帖' : 'Reading room'}</a>
+        <a href={href({ type: 'library' })}>{locale === 'zh' ? '读帖' : 'Reading room'}</a>
         <span className="footer__note">{BUILD_STAMP[locale]}</span>
         {!isReleaseBuild && <a href="https://github.com/yang963852/beitie-atlas/issues/new?template=beta-feedback.yml">{locale === 'zh' ? '提交反馈' : 'Feedback'}</a>}
-        {!isReleaseBuild && hasDraftRecords() ? <p className="footer__note">{strings.draftNotice}</p> : null}
         <p className="footer__note">{strings.footerNote}</p>
         <button
           type="button"
@@ -432,9 +399,9 @@ export default function AtlasApp() {
           <p>{strings.buildInfoEdition(APP_VERSION, BUILD_REVISION, BUILD_DATE)}</p>
           <p>
             {strings.buildInfoOk(
-              report.counts.objects,
-              report.counts.events,
-              report.warnings.length,
+              dataset.objects.length,
+              dataset.objects.reduce((sum, object) => sum + object.provenanceEvents.length, 0),
+              quality.warnings,
             )}
           </p>
         </details>

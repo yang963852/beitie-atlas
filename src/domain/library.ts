@@ -1,5 +1,6 @@
 import { getDataset } from './data';
 import { dynastyOrder } from './dynasties';
+import { href } from './route';
 import { knowledgeArticles, type KnowledgeArticle, type KnowledgeKind, type NoteCategory } from './knowledge';
 import { matchesTerms } from './search';
 import type { Work } from './types';
@@ -13,9 +14,8 @@ export interface LibraryEntry {
   work?: Work;
 }
 
-const routes = { works: 'work', people: 'person', notes: 'note' } as const;
-export const libraryHref = (entry: Pick<LibraryEntry, 'kind' | 'id'>) => '#/' + routes[entry.kind] + '/' + entry.id;
-export const isLibraryRoute = (hash: string) => /^#\/(?:library|work|person|note)(?:\/|$)/.test(hash);
+export const libraryHref = ({ kind, id }: Pick<LibraryEntry, 'kind' | 'id'>) =>
+  href(kind === 'works' ? { type: 'work', id } : kind === 'people' ? { type: 'person', id } : { type: 'note', id });
 
 const byKey = new Map<string, LibraryEntry>();
 const dataset = getDataset();

@@ -97,7 +97,7 @@ npm ci
 npm run dev
 ```
 
-`npm run dev` 会先编译知识库、生成总目并打包 ZIP。提交前运行 `npm run check`：类型、数据、接口、隔离、复现、文档、测试与预览构建一次跑完。天地图底图可选，没有密钥时地图退回经纬度示意，配置步骤见[地图设置](docs/map-setup.md)。
+`npm run dev` 会先编译知识库、生成总目并打包 ZIP。提交前运行 `npm run check`：类型、数据、接口、隔离、复现、文档、测试与预览构建一次跑完。改动 `knowledge/` 后请先运行 `npm run knowledge:build` 重新生成总目与下载包；`npm run check` 只校验生成物是否新鲜，不代为生成。天地图底图可选，没有密钥时地图退回经纬度示意，配置步骤见[地图设置](docs/map-setup.md)。
 
 ## 状态与限制
 

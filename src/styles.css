@@ -24,6 +24,9 @@
   --line-soft: #e8decb;
   --line-accent: rgba(143, 47, 34, 0.2);
 
+  --reading-paper: #f7f1e4;
+  --reading-paper-lift: #fcf8ee;
+
   /* Vermilion is reserved for actions, selection and focus — never decoration. */
   --accent: #8f2f22;
   --accent-strong: #7a271b;
@@ -75,6 +78,12 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
+}
+
+/* Keep reader rules scoped so the workspace claims retain their own border. */
+.atlas-reader,
+.reading-room {
+  --rule: var(--line);
 }
 
 *,

@@ -12,10 +12,11 @@
 
 import { spawnSync } from 'node:child_process';
 import { deflateRawSync } from 'node:zlib';
-import { existsSync, mkdirSync, readFileSync, readdirSync, lstatSync, writeFileSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, lstatSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { compileKnowledge } from './lib/knowledge-compiler';
+import { catalogueKnowledge, syncCatalogue } from './knowledge-catalogue';
+import { COMPILED_PATH, writeCompiledKnowledge } from './lib/knowledge-compiler';
 
 const root = process.cwd();
 const outputDir = join(root, 'public', 'download');
@@ -166,6 +167,24 @@ export function buildZipArchive(files: Map<string, Buffer>): Buffer {
   return Buffer.concat([...localParts, centralDirectory, end]);
 }
 
+/**
+ * Publishes the compiled interface under `public/data/`, which Vite copies to
+ * the site root. The URL is stable across builds, unlike the build-hashed
+ * JavaScript chunks, so README and `public/llms.txt` can point downstream tools
+ * at one address. The copy is byte-for-byte the file the browser also consumes.
+ * Both outputs are ignored by Git: the interface is generated, never authored.
+ */
+export function publishCompiledInterface(rootDir: string): string {
+  const source = join(rootDir, COMPILED_PATH);
+  if (!existsSync(source)) {
+    throw new Error(COMPILED_PATH + ' is missing. Run npm run knowledge:compile first.');
+  }
+  const target = join(rootDir, 'public', 'data', 'knowledge-v1.json');
+  mkdirSync(dirname(target), { recursive: true });
+  copyFileSync(source, target);
+  return target;
+}
+
 function pack(): void {
   const sourceState = spawnSync('git', ['status', '--porcelain', '--untracked-files=all', '--',
     'knowledge', 'docs/CONTRIBUTE.zh-CN.md', 'LICENSE', 'NOTICE.md'], { cwd: root, encoding: 'utf8' });
@@ -180,22 +199,12 @@ function pack(): void {
   }
   const appVersion = packageManifest.version;
 
-  const compiled = compileKnowledge(root);
-  if (compiled.issues.length) {
-    console.error('Knowledge compilation failed; refusing to package.');
-    for (const issue of compiled.issues) console.error('  - ' + issue.path + ': ' + issue.message);
-    process.exit(1);
-  }
-  const catalogueCheck = spawnSync(
-    process.execPath,
-    [join(root, 'node_modules', 'tsx', 'dist', 'cli.mjs'), 'scripts/knowledge-catalogue.ts', '--check'],
-    { cwd: root, encoding: 'utf8' },
-  );
-  if (catalogueCheck.status !== 0) {
-    console.error(catalogueCheck.stdout || '');
-    console.error(catalogueCheck.stderr || 'Generated catalogue is stale. Run npm run knowledge:generate before packaging.');
-    process.exit(1);
-  }
+  const fromCompiled = process.argv.includes('--from-compiled');
+  const knowledge = catalogueKnowledge(root, fromCompiled);
+  // A plain package run compiles in memory only, so persist the interface
+  // before publishing it; the copied bytes must be the current corpus.
+  if (!fromCompiled) writeCompiledKnowledge(root);
+  syncCatalogue(root, knowledge, true);
 
   const readme = [
     '# 碑帖之间 · 独立知识库',
@@ -226,7 +235,7 @@ function pack(): void {
     schemaVersion: 1,
     sourceRevision: revision,
     sourceDate: revisionDate,
-    counts: compiled.knowledge.counts,
+    counts: knowledge.counts,
     note: 'Generated from knowledge/ by npm run knowledge:package. The catalogue and README are derived files.',
   };
 
@@ -248,10 +257,17 @@ function pack(): void {
   const archive = buildZipArchive(files);
   mkdirSync(outputDir, { recursive: true });
   writeFileSync(output, archive);
+  const published = publishCompiledInterface(root);
   console.log('Wrote ' + relative(root, output) + ': ' + files.size + ' files, ' + (archive.length / 1024).toFixed(1) + ' KiB, revision ' + (revision ?? 'unrecorded') + '.');
+  console.log('Published ' + relative(root, published) + ' for the static build.');
 }
 
 // Keep the module importable for tests: only the CLI entry point packages.
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
-  pack();
+  try {
+    pack();
+  } catch (error) {
+    console.error((error as Error).message);
+    process.exitCode = 1;
+  }
 }

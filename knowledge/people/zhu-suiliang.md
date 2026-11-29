@@ -8,8 +8,6 @@ aliases:
   - 褚河南
   - 登善
 state: reviewed
-works: [yanta, tongzhou-shengjiao-xu]
-objects: []
 sources: [src-catalogue-yanta, src-beilin-tongzhou, src-thepaper-tongzhou]
 ---
 

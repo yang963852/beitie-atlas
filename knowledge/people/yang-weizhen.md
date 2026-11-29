@@ -10,8 +10,6 @@ aliases:
   - 铁笛道人
   - 抱遗叟
 state: reviewed
-works: [zhenjing-an-muyuan-shu, chengnan-changhe-shi]
-objects: []
 sources: [src-shm-zhenjing, src-dpm-chengnan]
 ---
 

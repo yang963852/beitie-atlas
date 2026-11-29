@@ -6,8 +6,6 @@ dynastyId: sui
 dynastySource: src-dpm-zhiyong-qianziwen
 aliases: [永禅师]
 state: reviewed
-works: [zhiyong-zhencao-qianziwen]
-objects: []
 sources: [src-dpm-zhiyong-qianziwen]
 ---
 

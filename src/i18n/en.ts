@@ -9,6 +9,8 @@
  * data and are never translated away.
  */
 
+import { enVocab } from '../domain/labels';
+
 export const enStrings = {
   siteTitleZh: '碑帖之间',
   siteTitleEn: 'Between Steles',
@@ -16,9 +18,7 @@ export const enStrings = {
   tagline: 'where is it kept today?',
   enterCatalogue: 'Open the atlas',
   studyFilter: 'Filter by work category',
-  studyLabels: { all: 'All', bei: 'Inscriptions', tie: 'Modelbooks' },
-  draftNotice:
-    'This preview includes records still awaiting editorial review. Check each record’s sources.',
+  studyLabels: { all: 'All', ...enVocab.study },
 
   languageLabel: 'Language',
   languageZh: '中文',
@@ -62,12 +62,7 @@ export const enStrings = {
   collectionChecked: (date: string) => `Source checked ${date}`,
   collectionAssertionAsOf: (date: string) => `Source assertion as of ${date}`,
   collectionNotStated: 'No collection assertion is recorded for this object.',
-  locationKindLabels: {
-    'collection-institution': 'Collection institution',
-    'in-situ': 'In situ',
-    'last-known': 'Last known location',
-    unknown: 'Unknown location',
-  },
+  locationKindLabels: enVocab.locationKind,
 
   provenanceHeading: 'Documented movements',
   provenanceIntro:
@@ -121,8 +116,6 @@ export const enStrings = {
     'Opening the issue page sends this text to GitHub to prefill the form. The issue will be public if you post it. Do not include private information.',
   contributeClose: 'Close',
   contributeFooterLink: 'Submit information',
-
-  reviewDraft: 'Draft',
 
   mapHeading: 'Map',
   collectionAtlasTitle: 'Atlas of surviving works',
@@ -196,12 +189,7 @@ export const enStrings = {
   openInMap: 'Show on map',
   objectsAtPlace: (count: number) => `${count} record${count === 1 ? '' : 's'} here`,
 
-  precisionLabels: {
-    site: 'site',
-    institution: 'institution',
-    city: 'city',
-    region: 'region',
-  },
+  precisionLabels: enVocab.precision,
 
   footerNote:
     'Dates, coordinates, and collections are source claims, not live facts. Mainland public-network access has not been tested.',
@@ -214,88 +202,23 @@ export const enStrings = {
     }.`,
   skipToResults: 'Skip to the record list',
 
-  objectTypeLabels: {
-    'ink-manuscript': 'Ink manuscript',
-    'manuscript-copy': 'Manuscript copy',
-    'original-stele': 'Original stele',
-    'cliff-inscription': 'Cliff inscription',
-    'bronze-vessel': 'Bronze vessel',
-    recarving: 'Recarving',
-    rubbing: 'Rubbing',
-    fragment: 'Fragment',
-  },
-  attributionRoleLabels: {
-    'author-and-calligrapher': 'Text and calligraphy',
-    author: 'Text',
-    calligrapher: 'Calligraphy',
-    copyist: 'Copyist',
-    'colophon-author': 'Colophon',
-    engraver: 'Carved by',
-    'title-writer': 'Seal script',
-    compiler: 'Compiled by',
-    sponsor: 'Erected by',
-    unknown: 'Unrecorded',
-  },
-  attributionRoleShort: {
-    'author-and-calligrapher': 'text and script',
-    author: 'text',
-    calligrapher: 'script',
-    copyist: 'copy',
-    'colophon-author': 'colophon',
-    engraver: 'carved',
-    'title-writer': 'seal',
-    compiler: 'compiled',
-    sponsor: 'erected',
-    unknown: 'unrecorded',
-  },
+  objectTypeLabels: enVocab.objectType,
+  attributionRoleLabels: enVocab.attributionRole,
+  attributionRoleShort: enVocab.attributionRoleShort,
   attributionHeading: 'Credited hands',
   objectAttributionHeading: 'Credits on this object',
   claimsHeading: 'Claims and opinions',
-  claimKindLabels: {
-    'source-report': 'Source report',
-    'scholarly-opinion': 'Scholarly opinion',
-    'editor-interpretation': 'Editorial interpretation',
-  },
-  claimStanceLabels: {
-    supports: 'Supports',
-    questions: 'Questions',
-    neutral: 'Reports',
-  },
+  claimKindLabels: enVocab.claimKind,
+  claimStanceLabels: enVocab.claimStance,
   versionHeading: 'Version',
   versionBasisLabel: 'Grouping basis',
-  dateMeaningLabels: {
-    composition: 'Composition',
-    publication: 'Publication',
-    colophon: 'Colophon',
-    production: 'Production',
-    discovery: 'Discovery',
-    accession: 'Accession',
-    other: 'Other',
-  },
+  dateMeaningLabels: enVocab.dateMeaning,
   dynastyUnknown: 'Period not recorded',
   dynastyFactLabel: 'Period',
-  eventTypeLabels: {
-    composition: 'Composition',
-    carving: 'Carving',
-    discovery: 'Discovery',
-    relocation: 'Move',
-    custody: 'Custody',
-    'rubbing-taken': 'Rubbing taken',
-    accession: 'Accession',
-    documented: 'Documented',
-    other: 'Other',
-  },
-  survivalLabels: {
-    surviving: 'Surviving',
-    lost: 'Lost',
-    unknown: 'Unknown',
-  },
-  certaintyLabels: {
-    documented: 'Documented',
-    approximate: 'Approximate',
-    disputed: 'Disputed',
-    unknown: 'Unknown',
-  },
+  eventTypeLabels: enVocab.eventType,
+  survivalLabels: enVocab.survival,
+  certaintyLabels: enVocab.certainty,
+
   crashTitle: 'This page could not be displayed',
   crashBody:
     'Rendering stopped before this record finished. The data is unchanged; return to the catalogue and open another record. If it happens again, quote the message below in an issue.',

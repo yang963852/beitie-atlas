@@ -6,12 +6,6 @@ dynastyId: yuan
 dynastySource: src-jizhi-colophon-bingxu
 aliases: []
 state: reviewed
-works:
-  - jizhi
-  - xianyu-zhaoling
-objects:
-  - witness-jizhi
-  - xianyu-zhaoling-scroll
 sources:
   - src-catalogue-jizhi
   - src-jizhi-colophon-bingxu

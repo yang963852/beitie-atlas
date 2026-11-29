@@ -1,60 +1,21 @@
 import { formatDate, dateSortValue } from '../../src/domain/dates';
 import { dynastyLabel, dynastyOrder } from '../../src/domain/dynasties';
+import { zhVocab } from '../../src/domain/labels';
 import type { KnowledgeArticle } from '../../src/domain/knowledge-types';
 import type { Dataset, HistoricalDate, ReviewState, Work } from '../../src/domain/types';
 
 /**
- * Chinese labels for the GitHub projection. They live here rather than in the
- * web interface dictionary so the catalogue generator has no import path into
- * `src/i18n/`, layout or components.
+ * Chinese labels for the GitHub projection, shared with the web interface
+ * through `src/domain/labels.ts`. That module is pure data with no import
+ * into `src/i18n/`, layout or components, so the isolation rule still holds.
  */
 const labels = {
-  objectTypeLabels: {
-    'ink-manuscript': '墨迹',
-    'manuscript-copy': '墨迹摹本',
-    'original-stele': '原石',
-    'cliff-inscription': '摩崖',
-    'bronze-vessel': '青铜器',
-    recarving: '翻刻',
-    rubbing: '拓本',
-    fragment: '残石',
-  },
-  survivalLabels: { surviving: '存世', lost: '已佚', unknown: '不详' },
-  locationKindLabels: {
-    'collection-institution': '收藏机构',
-    'in-situ': '原址保存',
-    'last-known': '最后已知地点',
-    unknown: '地点不详',
-  },
-  attributionRoleLabels: {
-    'author-and-calligrapher': '撰文并书丹',
-    author: '撰文',
-    calligrapher: '书丹',
-    copyist: '摹写',
-    'colophon-author': '题跋',
-    engraver: '刻字',
-    'title-writer': '篆额',
-    compiler: '集字',
-    sponsor: '立石',
-    unknown: '未署名',
-  },
-  eventTypeLabels: {
-    composition: '撰书',
-    carving: '刻石',
-    discovery: '出土',
-    relocation: '迁移',
-    custody: '保管',
-    'rubbing-taken': '拓制',
-    accession: '入藏',
-    documented: '见于记载',
-    other: '其他',
-  },
-  certaintyLabels: {
-    documented: '有明确记载',
-    approximate: '约略',
-    disputed: '有争议',
-    unknown: '不详',
-  },
+  objectTypeLabels: zhVocab.objectType,
+  survivalLabels: zhVocab.survival,
+  locationKindLabels: zhVocab.locationKind,
+  attributionRoleLabels: zhVocab.attributionRole,
+  eventTypeLabels: zhVocab.eventType,
+  certaintyLabels: zhVocab.certainty,
   provenanceEmpty: '所引资料尚未记下这件实物的递藏经过。',
 };
 
@@ -80,7 +41,7 @@ function renderWork(work: Work, data: Dataset, articles: KnowledgeArticle[]): st
   const issue = correction + '&title=' + encodeURIComponent('【资料勘误】' + work.titles.zh + ' · ' + work.id);
   const lines = [generatedMarker, '', '# ' + work.titles.zh, '', '[返回知识总目](../README.md) · [提交勘误](' + issue + ')', '',
     work.titles.en, '', '**作品**　' + dynastyLabel(work.dynastyId, 'zh', work.dynastyQualifier) + ' · '
-      + date(work.compositionDate) + ' · ' + (work.studyCategory === 'bei' ? '碑' : '帖') + state(work.review.state), '',
+      + date(work.compositionDate) + ' · ' + zhVocab.study[work.studyCategory] + state(work.review.state), '',
     work.backgroundZh || work.background, '', cite(work.sourceRefs), ''];
   for (const a of work.attribution) {
     lines.push('- ' + labels.attributionRoleLabels[a.role] + ' · ' + a.name + '（' + labels.certaintyLabels[a.certainty] + '） '
@@ -112,10 +73,9 @@ function renderWork(work: Work, data: Dataset, articles: KnowledgeArticle[]): st
         + (event.summaryZh || event.summary) + ' ' + cite(event.sourceRefs)
         + (reference ? '　今日参照地标：' + reference.names.zh + '（不是事件发生地）' : ''));
     }
-    const relationNames = { 'rubbing-of': '拓自', 'recarving-of': '翻刻自', 'fragment-of': '残件所属' };
     for (const relation of object.relationships) {
       const target = data.objects.find(o => o.id === relation.targetObjectId)!;
-      lines.push('', relationNames[relation.type] + '：' + link(target.titles.zh, target.workId + '.md#' + target.id)
+      lines.push('', zhVocab.relationship[relation.type] + '：' + link(target.titles.zh, target.workId + '.md#' + target.id)
         + ' ' + cite(relation.sourceRefs));
     }
     if (object.notes.length) lines.push('', '### 实物待考与说明', '', ...(object.notesZh || object.notes).map(text => '- ' + text));

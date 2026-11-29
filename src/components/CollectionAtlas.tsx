@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { getDataset, groupObjectsByProvince, type ProvinceGroup, type ProvinceGroupKey } from '../domain/data';
+import { navigate } from '../domain/route';
 import { useLocale } from '../i18n';
 import { buildMarkers } from '../map/markers';
 import { MapPanel } from './MapPanel';
@@ -44,7 +45,7 @@ export function CollectionAtlas() {
       { ...window.history.state, collectionAtlas: { kind, province: activeProvince, placeId: place } },
       '',
     );
-    window.location.hash = '/transmission/' + id;
+    navigate({ type: 'transmission', id });
   }
 
   return <main ref={main} id="catalogue" tabIndex={-1} className="atlas-journey collection-atlas">

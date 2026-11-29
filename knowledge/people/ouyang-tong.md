@@ -7,8 +7,6 @@ dynastySource: src-beilin-daoyin
 aliases:
   - 小欧
 state: reviewed
-works: [daoyin-fashi-bei]
-objects: []
 sources: [src-beilin-daoyin]
 ---
 

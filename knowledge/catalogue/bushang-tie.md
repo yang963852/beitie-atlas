@@ -22,6 +22,8 @@ Letter on Bu Shang
 
 书体：行书
 
+延伸阅读：[欧阳询](../people/ouyang-xun.md)
+
 作品待考与说明
 
 - 尺寸未见于所引馆方页面，本记录不填。

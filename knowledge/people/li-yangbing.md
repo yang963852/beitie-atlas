@@ -6,8 +6,6 @@ dynastyId: tang
 dynastySource: src-beilin-sanfenji
 aliases: []
 state: reviewed
-works: [sanfen-ji, yan-jiamiao-bei]
-objects: []
 sources: [src-beilin-sanfenji, src-hbrb-sanfenji, src-beilin-yanjiamiao]
 ---
 

@@ -6,8 +6,6 @@ dynastyId: qing
 dynastySource: src-xlys-wuchangshuo
 aliases: []
 state: reviewed
-works: [wuchangshuo-lin-shiguwen]
-objects: []
 sources: [src-xlys-wuchangshuo, src-dpm-wuchangshuo-bayan, src-shm-wuchangshuo-shigu, src-dpm-wuchangshuo]
 ---
 

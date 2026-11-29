@@ -6,8 +6,6 @@ dynastyId: tang
 dynastySource: src-dpm-234567
 aliases: []
 state: reviewed
-works: [jiuchenggong-liquan-ming, huangfu-dan-bei, huadu-si, yugong-gong-bei, zhanghan]
-objects: []
 sources: [src-dpm-234567, src-dpm-yugong-song, src-beilin-huangfudan, src-baoji-jiuchenggong, src-curator-siou]
 ---
 

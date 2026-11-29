@@ -18,6 +18,8 @@ Biography of Ji An
 
 书体：小楷
 
+延伸阅读：[赵孟頫](../people/zhao-mengfu.md)
+
 作品待考与说明
 
 - 永青文库官方藏品页未检索到，馆藏细节缺馆方一手著录。

@@ -16,13 +16,6 @@ aliases:
   - 痴庵
   - 痴仙道人
 state: reviewed
-works:
-  - wangduo-songyou-shi
-  - wangduo-zishu-shi
-  - wangduo-zhangbaoyi
-  - wangduo-dufu-shi
-  - wangduo-linru-tie
-objects: []
 sources:
   - src-dpm-wangduo
   - src-dpm-wangduo-article

@@ -148,15 +148,9 @@
    ========================================================================== */
 
 .atlas-reader {
-  /* Local names kept for the many rules written against them; each one is an
-     alias of a shared token so the reading room cannot drift from the rest
-     of the site. Ink, accent, book and kai come straight from :root. */
   --muted: var(--ink-3);
-  --rule: var(--line);
-  --rule-soft: var(--line-soft);
   --paper: var(--canvas);
   --paper-lift: var(--surface);
-  --seal-wash: var(--accent-wash);
   background-color: var(--paper);
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='0.05'/%3E%3C/svg%3E"),
@@ -577,7 +571,7 @@
   min-height: 44px;
   padding: 0.45rem 0.95rem;
   border: 0;
-  border-right: 1px solid var(--rule-soft);
+  border-right: 1px solid var(--line-soft);
   background: transparent;
   color: var(--ink-3);
   text-align: left;
@@ -654,7 +648,7 @@
     align-self: stretch;
     margin: 0;
     padding: 0 0.35rem 0 0;
-    border-right: 1px solid var(--rule-soft);
+    border-right: 1px solid var(--line-soft);
     color: var(--ink-3);
     font: 600 0.8rem/1.2 var(--kai);
     letter-spacing: 0.22em;
@@ -947,7 +941,7 @@
 .reading-desk__witness {
   margin: 0.55rem 0 0;
   padding-top: 0.45rem;
-  border-top: 1px solid var(--rule-soft);
+  border-top: 1px solid var(--line-soft);
   overflow: hidden;
   color: var(--muted);
   font: 0.76rem/1.5 var(--kai);

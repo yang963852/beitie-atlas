@@ -6,8 +6,6 @@ dynastyId: ming
 dynastySource: src-shm-zhu-yunming
 aliases: [枝山, 枝指生]
 state: reviewed
-works: [zhu-mudan]
-objects: [zhu-mudan-scroll]
 sources: [src-shm-zhu-yunming, src-shm-zhu-mudan]
 ---
 
