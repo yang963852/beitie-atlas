@@ -52,7 +52,7 @@
 .atlas-journey__story .section {margin:0;padding:0;border:0;}
 .atlas-journey__story .timeline__summary {font:1.05rem/1.9 var(--book);}
 .atlas-journey__map>a {display:inline-block;margin-top:1rem;}
-@media(max-width:760px){
+@media(max-width:767px){
   .atlas-mast {align-items:flex-start;flex-wrap:wrap;gap:.35rem .8rem;}
   .atlas-brand small {display:none;}
   .atlas-time__intro {gap:1rem;margin-bottom:1.6rem;}
@@ -75,7 +75,7 @@
 .atlas-toolbar>span {font:1.05rem var(--book);color:var(--muted);}
 .atlas-toolbar b {margin-left:.3em;color:var(--ink);font:1.4rem Georgia,serif;}
 .atlas-journey {scroll-margin-top:4.5rem;}
-@media(max-width:760px) {
+@media(max-width:767px) {
   .atlas-time__intro {align-items:flex-start;}
   .atlas-toolbar {align-items:center;}
 }
@@ -148,7 +148,7 @@
 .atlas-reader .map-overview {background-color:#f4f1e7;background-image:linear-gradient(to right,#a99e802b 1px,transparent 1px),linear-gradient(to bottom,#a99e802b 1px,transparent 1px);}
 .atlas-reader .map-overview__marker {background:#48655b;}
 .atlas-reader .map-overview__marker[aria-pressed=true] {background:#8a4637;outline-color:#8a4637;}
-@media(min-width:761px){.atlas-period li {height:17rem;}}
+@media(min-width:768px){.atlas-period li {height:17rem;}}
 @media(max-width:540px){
   .atlas-time,.atlas-journey {padding-top:1.5rem;}
   .atlas-toolbar {gap:.65rem;}
@@ -591,7 +591,7 @@
    so reset the rail, the banks and the paging controls after every layer.
    ========================================================================== */
 
-@media (max-width: 760px) {
+@media (max-width: 767px) {
   .atlas-rail {
     display: block;
     overflow: visible;
@@ -727,7 +727,7 @@
   border-right: 1px solid var(--rule);
 }
 
-@media (min-width: 761px) {
+@media (min-width: 768px) {
   .atlas-tools label.atlas-tools__jump {
     display: none;
   }
@@ -763,7 +763,7 @@
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 767px) {
   .scroll-ruler {
     display: none;
   }
@@ -883,7 +883,7 @@
   color: var(--accent-deep);
 }
 
-@media (min-width: 761px) {
+@media (min-width: 768px) {
   .scroll-ruler__period {
     position: relative;
     transition: background-color 0.16s ease, color 0.16s ease;
@@ -1072,7 +1072,7 @@
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 767px) {
   .atlas-period ul {
     grid-template-columns: minmax(0, 1fr);
   }

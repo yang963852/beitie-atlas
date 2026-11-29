@@ -23,6 +23,42 @@ function isJourneyLink() {
 const SECTION_IDS = ['results', 'map', 'detail'] as const;
 type SectionId = (typeof SECTION_IDS)[number];
 
+/**
+ * The three responsive tiers of the reading room. Phone shows one exploration
+ * pane at a time, tablet keeps list and map side by side and opens the record
+ * as a floating sheet, desktop shows all three panes. The boundaries mirror
+ * the CSS breakpoints in `styles.css`.
+ */
+type LayoutMode = 'phone' | 'tablet' | 'desktop';
+
+function readLayoutMode(): LayoutMode {
+  // Without `matchMedia` (test environment) assume the desktop layout.
+  if (!window.matchMedia) return 'desktop';
+  if (window.matchMedia('(min-width: 1200px)').matches) return 'desktop';
+  if (window.matchMedia('(min-width: 768px)').matches) return 'tablet';
+  return 'phone';
+}
+
+function useLayoutMode(): LayoutMode {
+  const [mode, setMode] = useState<LayoutMode>(readLayoutMode);
+
+  useEffect(() => {
+    const wide = window.matchMedia?.('(min-width: 768px)');
+    const desktop = window.matchMedia?.('(min-width: 1200px)');
+    if (!wide || !desktop) return;
+    const update = () => setMode(readLayoutMode());
+    update();
+    wide.addEventListener('change', update);
+    desktop.addEventListener('change', update);
+    return () => {
+      wide.removeEventListener('change', update);
+      desktop.removeEventListener('change', update);
+    };
+  }, []);
+
+  return mode;
+}
+
 function revealSection(id: string, animate: boolean) {
   const section = document.getElementById(id);
   const narrow = window.matchMedia?.('(max-width: 767px)')?.matches ?? false;
@@ -42,27 +78,6 @@ function readObjectIdFromHash(): string | null {
 
 function isSectionHash(hash: string): boolean {
   return hash === '#catalogue' || SECTION_IDS.some((id) => hash === `#${id}`);
-}
-
-/**
- * Desktop always shows the map pane. On mobile it is one of two exploration
- * panes, so the provider must not mount into a hidden zero-height container.
- * Without `matchMedia` (test environment) assume the wide layout.
- */
-function useWideLayout(): boolean {
-  const query = '(min-width: 768px)';
-  const [wide, setWide] = useState(() => window.matchMedia?.(query)?.matches ?? true);
-
-  useEffect(() => {
-    const media = window.matchMedia?.(query);
-    if (!media) return;
-    const update = () => setWide(media.matches);
-    update();
-    media.addEventListener('change', update);
-    return () => media.removeEventListener('change', update);
-  }, []);
-
-  return wide;
 }
 
 /**
@@ -92,8 +107,11 @@ export default function AtlasApp() {
     objectId: null,
   });
 
-  const wideLayout = useWideLayout();
-  const mapActive = wideLayout || (!detailOpen && mobilePane === 'map');
+  const layoutMode = useLayoutMode();
+  // Desktop and tablet always show the map pane. On a phone it is one of two
+  // exploration panes, so the provider must not mount into a hidden
+  // zero-height container.
+  const mapActive = layoutMode !== 'phone' || (!detailOpen && mobilePane === 'map');
   const returnFocus = useRef<HTMLElement | null>(null);
   const pendingFocus = useRef<'detail' | 'return' | null>(null);
 
@@ -106,7 +124,10 @@ export default function AtlasApp() {
   useEffect(() => {
     const target = pendingFocus.current;
     pendingFocus.current = null;
-    if (wideLayout || !target) return;
+    // Phone and tablet both push the record into a dedicated view (full-width
+    // pane or floating sheet) and move focus with it; desktop keeps focus
+    // where the reader left it.
+    if (layoutMode === 'desktop' || !target) return;
     if (target === 'detail') {
       document.getElementById('detail')?.focus();
     } else if (returnFocus.current?.getClientRects().length) {
@@ -114,7 +135,7 @@ export default function AtlasApp() {
     } else {
       document.getElementById(mobilePane === 'map' ? 'map' : 'results')?.focus();
     }
-  }, [detailOpen, mobilePane, wideLayout]);
+  }, [detailOpen, mobilePane, layoutMode]);
 
   useEffect(() => {
     const handleHashChange = () => {
@@ -167,8 +188,8 @@ export default function AtlasApp() {
 
     const reveal = () => revealSection(id, true);
     // The mobile pane can be hidden until the navigation update commits.
-    if (wideLayout) reveal();
-    else window.requestAnimationFrame(reveal);
+    if (layoutMode === 'phone') window.requestAnimationFrame(reveal);
+    else reveal();
   };
 
   const handleQueryChange = (value: string) => {
