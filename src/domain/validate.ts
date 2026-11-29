@@ -11,6 +11,7 @@
 import { DYNASTIES, isDynastyId, yearInDynasty } from './dynasties';
 import { PROVINCE_IDS } from './provinces';
 import type { Dataset } from './types';
+import * as VOCAB from './vocab';
 
 export interface ValidationIssue {
   code: string;
@@ -34,50 +35,23 @@ export interface ValidationReport {
 
 type Json = Record<string, unknown>;
 
-const OBJECT_TYPES = new Set([
-  'ink-manuscript',
-  'manuscript-copy',
-  'original-stele',
-  'cliff-inscription',
-  'bronze-vessel',
-  'recarving',
-  'rubbing',
-  'fragment',
-]);
+const OBJECT_TYPES = new Set<string>(VOCAB.OBJECT_TYPES);
 
-const DATE_KINDS = new Set(['single', 'range', 'approximate', 'era', 'unknown']);
-const CERTAINTIES = new Set(['documented', 'approximate', 'disputed', 'unknown']);
-const LOCATION_KINDS = new Set([
-  'collection-institution',
-  'in-situ',
-  'last-known',
-  'unknown',
-]);
-const PLACE_KINDS = new Set(['institution', 'historical-site', 'district', 'city', 'region']);
+const DATE_KINDS = new Set<string>(VOCAB.DATE_KINDS);
+const CERTAINTIES = new Set<string>(VOCAB.DATE_CERTAINTIES);
+const LOCATION_KINDS = new Set<string>(VOCAB.LOCATION_KINDS);
+const PLACE_KINDS = new Set<string>(VOCAB.PLACE_KINDS);
 const PROVINCES = new Set<string>(PROVINCE_IDS);
-const PRECISIONS = new Set(['site', 'institution', 'city', 'region']);
-const METHODS = new Set(['official-publication', 'secondary-database', 'geocoder', 'field-survey']);
-const VERIFICATIONS = new Set(['verified', 'unverified']);
-const RELATIONSHIP_TYPES = new Set(['rubbing-of', 'recarving-of', 'fragment-of']);
-const REVIEW_STATES = new Set(['draft', 'reviewed']);
-const SURVIVAL = new Set(['surviving', 'lost', 'unknown']);
-const ATTRIBUTION_ROLES = new Set([
-  'author-and-calligrapher',
-  'author',
-  'calligrapher',
-  'copyist',
-  'colophon-author',
-  'engraver',
-  'title-writer',
-  'compiler',
-  'sponsor',
-  'unknown',
-]);
-const DATE_MEANINGS = new Set([
-  'composition', 'publication', 'colophon', 'production', 'discovery', 'accession', 'other',
-]);
-const CLAIM_KINDS = new Set(['source-report', 'scholarly-opinion', 'editor-interpretation']);
-const CLAIM_STANCES = new Set(['supports', 'questions', 'neutral']);
+const PRECISIONS = new Set<string>(VOCAB.COORDINATE_PRECISIONS);
+const METHODS = new Set<string>(VOCAB.COORDINATE_METHODS);
+const VERIFICATIONS = new Set<string>(VOCAB.COORDINATE_VERIFICATIONS);
+const RELATIONSHIP_TYPES = new Set<string>(VOCAB.RELATIONSHIP_TYPES);
+const REVIEW_STATES = new Set<string>(VOCAB.REVIEW_STATES);
+const SURVIVAL = new Set<string>(VOCAB.SURVIVAL_STATUSES);
+const ATTRIBUTION_ROLES = new Set<string>(VOCAB.ATTRIBUTION_ROLES);
+const DATE_MEANINGS = new Set<string>(VOCAB.DATE_MEANINGS);
+const CLAIM_KINDS = new Set<string>(VOCAB.CLAIM_KINDS);
+const CLAIM_STANCES = new Set<string>(VOCAB.CLAIM_STANCES);
 /** Ranges that overlap are expected; this only guards against typos in the table. */
 const DYNASTY_IDS = DYNASTIES.map((dynasty) => dynasty.id);
 

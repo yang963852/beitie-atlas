@@ -15,7 +15,7 @@ import { deflateRawSync } from 'node:zlib';
 import { existsSync, mkdirSync, readFileSync, readdirSync, lstatSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { compileKnowledge } from './lib/knowledge-compiler';
+import { catalogueKnowledge, syncCatalogue } from './knowledge-catalogue';
 
 const root = process.cwd();
 const outputDir = join(root, 'public', 'download');
@@ -180,22 +180,8 @@ function pack(): void {
   }
   const appVersion = packageManifest.version;
 
-  const compiled = compileKnowledge(root);
-  if (compiled.issues.length) {
-    console.error('Knowledge compilation failed; refusing to package.');
-    for (const issue of compiled.issues) console.error('  - ' + issue.path + ': ' + issue.message);
-    process.exit(1);
-  }
-  const catalogueCheck = spawnSync(
-    process.execPath,
-    [join(root, 'node_modules', 'tsx', 'dist', 'cli.mjs'), 'scripts/knowledge-catalogue.ts', '--check'],
-    { cwd: root, encoding: 'utf8' },
-  );
-  if (catalogueCheck.status !== 0) {
-    console.error(catalogueCheck.stdout || '');
-    console.error(catalogueCheck.stderr || 'Generated catalogue is stale. Run npm run knowledge:generate before packaging.');
-    process.exit(1);
-  }
+  const knowledge = catalogueKnowledge(root, process.argv.includes('--from-compiled'));
+  syncCatalogue(root, knowledge, true);
 
   const readme = [
     '# 碑帖之间 · 独立知识库',
@@ -226,7 +212,7 @@ function pack(): void {
     schemaVersion: 1,
     sourceRevision: revision,
     sourceDate: revisionDate,
-    counts: compiled.knowledge.counts,
+    counts: knowledge.counts,
     note: 'Generated from knowledge/ by npm run knowledge:package. The catalogue and README are derived files.',
   };
 
@@ -253,5 +239,10 @@ function pack(): void {
 
 // Keep the module importable for tests: only the CLI entry point packages.
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
-  pack();
+  try {
+    pack();
+  } catch (error) {
+    console.error((error as Error).message);
+    process.exitCode = 1;
+  }
 }
