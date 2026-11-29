@@ -18,6 +18,9 @@ const ContributionPanel = lazy(() =>
   import('./components/ContributionPanel').then((module) => ({ default: module.ContributionPanel })),
 );
 
+/** The server render has no layout; fall back to `useEffect` instead of warning. */
+const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
 function objectIdFromRoute(route: Route): string | null {
   return route.type === 'object' ? route.id : null;
 }
@@ -31,8 +34,9 @@ function objectIdFromRoute(route: Route): string | null {
 type LayoutMode = 'phone' | 'tablet' | 'desktop';
 
 function readLayoutMode(): LayoutMode {
-  // Without `matchMedia` (test environment) assume the desktop layout.
-  if (!window.matchMedia) return 'desktop';
+  // Without `matchMedia` (the server render or a test environment) assume the
+  // desktop layout; the effect below corrects it on a real phone.
+  if (typeof window === 'undefined' || !window.matchMedia) return 'desktop';
   if (window.matchMedia('(min-width: 1200px)').matches) return 'desktop';
   if (window.matchMedia('(min-width: 768px)').matches) return 'tablet';
   return 'phone';
@@ -112,7 +116,7 @@ export default function AtlasApp({ route }: { route: Route }) {
   const returnFocus = useRef<HTMLElement | null>(null);
   const pendingFocus = useRef<'detail' | 'return' | null>(null);
 
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const id = objectIdFromRoute(route);
     if (route.type === 'section') revealSection(route.id, false);
     if (id && getObject(id)) revealSection('detail', false);

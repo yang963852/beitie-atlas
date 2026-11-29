@@ -52,6 +52,26 @@ const STATIC: Record<string, Route> = {
   '#/join': { type: 'join' },
 };
 
+/**
+ * Prerendered pages are served at a real path. They mirror the hash shapes the
+ * reader already knows, so `/work/<id>/` and `#/work/<id>` name the same
+ * record; only the four record kinds and the three static pages get a path.
+ */
+const PATH_RECORD = /^\/(object|work|person|note)\/([a-z0-9-]+)$/;
+const PATH_STATIC: Record<string, Route> = {
+  '/library': { type: 'library' },
+  '/about': { type: 'about' },
+  '/join': { type: 'join' },
+};
+
+export function parsePath(pathname: string): Route | null {
+  const value = pathname.replace(/\/+$/, '') || '/';
+  if (value === '/') return { type: 'home' };
+  if (PATH_STATIC[value]) return PATH_STATIC[value];
+  const record = PATH_RECORD.exec(value);
+  return record ? { type: record[1] as IdRouteType, id: record[2] } : null;
+}
+
 export function parseHash(hash: string): Route {
   const value = hash || '#';
   if (STATIC[value]) return STATIC[value];
@@ -92,26 +112,43 @@ export function navigate(route: Route, state?: unknown): void {
   window.dispatchEvent(new HashChangeEvent('hashchange'));
 }
 
-/** Cached snapshot: `useSyncExternalStore` needs a stable object per hash. */
-let snapshotHash: string | null = null;
+/** Cached snapshot: `useSyncExternalStore` needs a stable object per address. */
+let snapshotKey: string | null = null;
 let snapshotRoute: Route = { type: 'home' };
 
+/** Strip the deployment base so `/beitie-atlas/work/…` parses like `/work/…`. */
+function locationPath(): string {
+  const base = ((import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/').replace(/\/$/, '');
+  const path = window.location.pathname;
+  return base && (path === base || path.startsWith(base + '/')) ? path.slice(base.length) : path;
+}
+
 export function currentRoute(): Route {
-  const hash = typeof window === 'undefined' ? '' : window.location.hash;
-  if (hash !== snapshotHash) {
-    snapshotHash = hash;
-    snapshotRoute = parseHash(hash);
+  if (typeof window === 'undefined') return { type: 'home' };
+  // A hash wins when it names something; otherwise the prerendered path does.
+  const hash = window.location.hash;
+  const fromHash = Boolean(hash) && hash !== '#';
+  const key = fromHash ? 'hash:' + hash : 'path:' + window.location.pathname;
+  if (key !== snapshotKey) {
+    snapshotKey = key;
+    snapshotRoute = fromHash ? parseHash(hash) : parsePath(locationPath()) ?? parseHash(hash);
   }
   return snapshotRoute;
 }
 
 function subscribe(notify: () => void): () => void {
   window.addEventListener('hashchange', notify);
-  return () => window.removeEventListener('hashchange', notify);
+  window.addEventListener('popstate', notify);
+  return () => {
+    window.removeEventListener('hashchange', notify);
+    window.removeEventListener('popstate', notify);
+  };
 }
 
 export function useRoute(): Route {
-  return useSyncExternalStore(subscribe, currentRoute);
+  // The third argument is the server snapshot. A prerendered page is hydrated
+  // with the same path route the build wrote, so both snapshots agree.
+  return useSyncExternalStore(subscribe, currentRoute, currentRoute);
 }
 
 /**

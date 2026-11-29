@@ -26,6 +26,7 @@ export function isLocale(value: unknown): value is Locale {
  * English does not get switched back on the next visit.
  */
 export function initialLocale(): Locale {
+  if (typeof window === 'undefined') return 'zh';
   try {
     const stored = window.localStorage?.getItem(STORAGE_KEY);
     if (isLocale(stored)) return stored;
@@ -43,8 +44,15 @@ interface LocaleContextValue {
 
 const LocaleContext = createContext<LocaleContextValue | null>(null);
 
-export function LocaleProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>(initialLocale);
+export function LocaleProvider({
+  children,
+  initialLocale: fixedLocale,
+}: {
+  children: ReactNode;
+  /** The prerender build fixes the served language to Chinese. */
+  initialLocale?: Locale;
+}) {
+  const [locale, setLocaleState] = useState<Locale>(() => fixedLocale ?? initialLocale());
 
   const setLocale = useCallback((next: Locale) => {
     setLocaleState(next);

@@ -387,6 +387,13 @@ a {
   padding: 20px var(--gutter) 30px;
 }
 
+/* A shared object link shows the record alone; the three-pane workspace
+   returns on the first in-app navigation. */
+.workspace--landing {
+  display: block;
+  max-width: 920px;
+}
+
 .pane {
   min-width: 0;
   background: var(--surface);

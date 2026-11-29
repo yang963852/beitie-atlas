@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readCompiledKnowledge } from '../scripts/lib/knowledge-compiler';
-import { href, navigate, parseHash, type Route } from '../src/domain/route';
+import { currentRoute, href, navigate, parseHash, parsePath, type Route } from '../src/domain/route';
 
 const compiled = readCompiledKnowledge(process.cwd());
 
@@ -75,6 +75,48 @@ describe('hash route table', () => {
       }
     } finally {
       window.history.replaceState(null, '', original);
+    }
+  });
+});
+
+describe('prerendered path routes', () => {
+  it('parses the served record and static paths', () => {
+    expect(parsePath('/')).toEqual({ type: 'home' });
+    expect(parsePath('/work/yan-qinli-bei/')).toEqual({ type: 'work', id: 'yan-qinli-bei' });
+    expect(parsePath('/object/witness-jizhi/')).toEqual({ type: 'object', id: 'witness-jizhi' });
+    expect(parsePath('/person/yan-zhenqing/')).toEqual({ type: 'person', id: 'yan-zhenqing' });
+    expect(parsePath('/note/yan-qinli-story/')).toEqual({ type: 'note', id: 'yan-qinli-story' });
+    expect(parsePath('/library/')).toEqual({ type: 'library' });
+    expect(parsePath('/about/')).toEqual({ type: 'about' });
+    expect(parsePath('/join/')).toEqual({ type: 'join' });
+    expect(parsePath('/library/people/')).toBeNull();
+    expect(parsePath('/not-a-route/')).toBeNull();
+  });
+
+  it('round-trips every record id through the path it is served at', () => {
+    const routes: Route[] = [
+      ...compiled.works.map(({ id }) => ({ type: 'work', id } as const)),
+      ...compiled.objects.map(({ id }) => ({ type: 'object', id } as const)),
+      ...compiled.articles.filter((article) => article.kind === 'people')
+        .map(({ id }) => ({ type: 'person', id } as const)),
+      ...compiled.articles.filter((article) => article.kind === 'notes')
+        .map(({ id }) => ({ type: 'note', id } as const)),
+    ];
+    for (const route of routes) {
+      const id = 'id' in route ? route.id : '';
+      expect(parsePath('/' + route.type + '/' + id + '/')).toEqual(route);
+    }
+  });
+
+  it('lets a named hash win over the served path', () => {
+    try {
+      window.history.replaceState(null, '', '/work/yan-qinli-bei/');
+      expect(currentRoute()).toEqual({ type: 'work', id: 'yan-qinli-bei' });
+
+      window.history.replaceState(null, '', '/work/yan-qinli-bei/#/person/yan-zhenqing');
+      expect(currentRoute()).toEqual({ type: 'person', id: 'yan-zhenqing' });
+    } finally {
+      window.history.replaceState(null, '', '/#results');
     }
   });
 });
