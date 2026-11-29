@@ -10,7 +10,7 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 | --- | --- |
 | Works | 169 (169 reviewed / 0 draft) |
 | Objects | 184 (184 reviewed / 0 draft) |
-| Guides | 31 (31 reviewed / 0 draft) |
+| Guides | 33 (33 reviewed / 0 draft) |
 | People pages | 59 |
 | Notes | 24 |
 | Places | 56 (38 with coordinates) |
@@ -69,7 +69,7 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 | [贺捷表](../knowledge/works/hejie-biao.md) | Three Kingdoms | reviewed | — | 1 | 2 | 0 | — | — |
 | [荐季直表](../knowledge/works/jian-jizhi-biao.md) | Three Kingdoms | reviewed | — | 1 | 2 | 0 | — | — |
 | [天发神谶碑](../knowledge/works/tianfa-shenchen-bei.md) | Three Kingdoms | reviewed | — | 0 | 1 | 1 | 1/1 | — |
-| [急就章](../knowledge/works/huang-xiang-jijiuzhang.md) | Three Kingdoms | reviewed | — | 1 | 2 | 2 | 1/2 | — |
+| [急就章](../knowledge/works/huang-xiang-jijiuzhang.md) | Three Kingdoms | reviewed | reviewed | 1 | 2 | 2 | 1/2 | — |
 | [宣示表](../knowledge/works/xuanshi-biao.md) | Three Kingdoms | reviewed | — | 2 | 1 | 1 | 1/1 | — |
 | [走马楼吴简·嘉禾吏民田家莂](../knowledge/works/zoumalou-wujian.md) | Three Kingdoms | reviewed | — | 0 | 1 | 1 | 1/1 | — |
 | [平复帖](../knowledge/works/pingfu-tie.md) | Western Jin | reviewed | — | 1 | 1 | 1 | 1/1 | — |
@@ -108,7 +108,7 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 | [董美人墓志](../knowledge/works/dong-meiren.md) | Sui | reviewed | — | 0 | 2 | 1 | 1/1 | — |
 | [陈叔毅修孔子庙碑](../knowledge/works/chen-shuyi-confucius-stele.md) | Sui | reviewed | — | 0 | 2 | 1 | 1/1 | — |
 | [苏孝慈墓志](../knowledge/works/suxiaoci-muzhi.md) | Sui | reviewed | — | 0 | 3 | 1 | 0/1 | — |
-| [真草千字文](../knowledge/works/zhiyong-zhencao-qianziwen.md) | Sui | reviewed | — | 1 | 4 | 3 | 2/2 | — |
+| [真草千字文](../knowledge/works/zhiyong-zhencao-qianziwen.md) | Sui | reviewed | reviewed | 1 | 4 | 3 | 2/2 | — |
 | [大字阴符经](../knowledge/works/dazi-yinfujing.md) | Tang | reviewed | — | 1 | 1 | 1 | 0/1 | — |
 | [孔子庙堂碑](../knowledge/works/kongzi-miaotang-bei.md) | Tang | reviewed | — | 1 | 2 | 1 | 1/1 | — |
 | [九成宫醴泉铭](../knowledge/works/jiuchenggong-liquan-ming.md) | Tang | reviewed | reviewed | 1 | 2 | 1 | 0/1 | — |
