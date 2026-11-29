@@ -8,16 +8,16 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 
 | Measure | Value |
 | --- | --- |
-| Works | 166 (166 reviewed / 0 draft) |
-| Objects | 179 (179 reviewed / 0 draft) |
+| Works | 169 (168 reviewed / 1 draft) |
+| Objects | 184 (183 reviewed / 1 draft) |
 | Guides | 14 (14 reviewed / 0 draft) |
 | People pages | 59 |
 | Notes | 24 |
-| Places | 55 (38 with coordinates) |
-| Sources | 356 (0 uncited) |
+| Places | 56 (38 with coordinates) |
+| Sources | 361 (0 uncited) |
 | Events | 128 (75 objects with events) |
-| Attribution entries linked to a person | 107 / 228 |
-| Work sources (0 / 1 / 2+) | 0 / 89 / 77 |
+| Attribution entries linked to a person | 110 / 231 |
+| Work sources (0 / 1 / 2+) | 0 / 90 / 79 |
 | Reviewed works with one source | 89 |
 | Dates without source wording | 32 |
 
@@ -69,6 +69,7 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 | [贺捷表](../knowledge/works/hejie-biao.md) | Three Kingdoms | reviewed | — | 1 | 2 | 0 | — | — |
 | [荐季直表](../knowledge/works/jian-jizhi-biao.md) | Three Kingdoms | reviewed | — | 1 | 2 | 0 | — | — |
 | [天发神谶碑](../knowledge/works/tianfa-shenchen-bei.md) | Three Kingdoms | reviewed | — | 0 | 1 | 1 | 1/1 | — |
+| [急就章](../knowledge/works/huang-xiang-jijiuzhang.md) | Three Kingdoms | reviewed | — | 1 | 2 | 2 | 1/2 | — |
 | [宣示表](../knowledge/works/xuanshi-biao.md) | Three Kingdoms | reviewed | — | 2 | 1 | 1 | 1/1 | — |
 | [走马楼吴简·嘉禾吏民田家莂](../knowledge/works/zoumalou-wujian.md) | Three Kingdoms | reviewed | — | 0 | 1 | 1 | 1/1 | — |
 | [平复帖](../knowledge/works/pingfu-tie.md) | Western Jin | reviewed | — | 1 | 1 | 1 | 1/1 | — |
@@ -174,6 +175,7 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 | [赵子昂游天冠山诗](../knowledge/works/tianguanshan-poems.md) | Yuan | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [行书杜工部行次昭陵诗卷](../knowledge/works/xianyu-zhaoling.md) | Yuan | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [洛神赋](../knowledge/works/zhao-luoshen.md) | Yuan | reviewed | — | 1 | 2 | 1 | 1/1 | 2 |
+| [道德经](../knowledge/works/zhao-mengfu-daodejing.md) | Yuan | reviewed | — | 1 | 3 | 2 | 1/1 | — |
 | [真镜庵募缘疏卷](../knowledge/works/zhenjing-an-muyuan-shu.md) | Yuan | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [急就章](../knowledge/works/song-jijiuzhang.md) | Ming | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [游包山集](../knowledge/works/you-baoshan-ji.md) | Ming | reviewed | — | 1 | 1 | 1 | 1/1 | — |
@@ -186,6 +188,7 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 | [牡丹赋](../knowledge/works/zhu-mudan.md) | Ming | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [三体杂书诗卷](../knowledge/works/zhu-santi.md) | Ming | reviewed | — | 1 | 1 | 1 | 1/1 | 1 |
 | [三希堂法帖](../knowledge/works/sanxitang-fatie.md) | Qing | reviewed | — | 0 | 3 | 1 | 1/1 | — |
+| [白氏草堂记](../knowledge/works/deng-shiru-baishicaotangji.md) | Qing | draft | — | 1 | 1 | 1 | — | — |
 | [隶书五字横幅](../knowledge/works/yi-wuzi.md) | Qing | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [林则徐游华山诗并序](../knowledge/works/lin-zexu-huashan.md) | Qing | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [楷书诗轴](../knowledge/works/deng-kaishu.md) | Qing | reviewed | — | 1 | 1 | 1 | 1/1 | 1 |
