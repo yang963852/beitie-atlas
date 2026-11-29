@@ -3,6 +3,7 @@
  *
  *   npm run check:version            # package.json, package-lock.json, CHANGELOG
  *   npm run check:tag -- vX.Y.Z      # the same, plus the formal Git tag
+ *   npm run check:tag -- vX.Y.Z --at <commit>  # pin the tag to the recorded release commit
  *
  * `check:version` runs in the ordinary quality gate. `check:tag` runs only for
  * an authorised formal release, so a normal development commit never needs a
@@ -18,6 +19,9 @@ const tagWithValue = args.find((arg) => arg.startsWith('--tag='));
 const tagFlag = args.includes('--tag') || Boolean(tagWithValue);
 const tagSeparate = args.includes('--tag') ? args[args.indexOf('--tag') + 1] : undefined;
 const tag = tagWithValue ? tagWithValue.slice('--tag='.length) : tagSeparate;
+const atWithValue = args.find((arg) => arg.startsWith('--at='));
+const atSeparate = args.includes('--at') ? args[args.indexOf('--at') + 1] : undefined;
+const expectedCommit = atWithValue ? atWithValue.slice('--at='.length) : atSeparate;
 
 const metadata = checkReleaseMetadata(root);
 if (metadata.version) {
@@ -32,7 +36,7 @@ console.log('[version] package.json, package-lock.json and CHANGELOG agree.');
 
 if (!tagFlag) process.exit(0);
 
-const report = checkReleaseTag(root, tag);
+const report = checkReleaseTag(root, tag, expectedCommit);
 for (const note of report.notes) console.log(`[version] ${note}`);
 if (!report.ok) {
   for (const problem of report.problems) console.error(`[version] - ${problem}`);
