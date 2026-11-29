@@ -5,6 +5,7 @@
  * 年代、坐标与收藏属于来源陈述，措辞上不能写成今日的确凿事实。
  */
 
+import { zhVocab } from '../domain/labels';
 import type { Strings } from './en';
 
 export const zhStrings: Strings = {
@@ -14,7 +15,7 @@ export const zhStrings: Strings = {
   tagline: '如今藏在何处',
   enterCatalogue: '打开访碑图',
   studyFilter: '按作品类别筛选',
-  studyLabels: { all: '全部', bei: '碑', tie: '帖' },
+  studyLabels: { all: '全部', ...zhVocab.study },
   draftNotice: '此预览版包含仍待审核的记录。请以每条记录的引证为准。',
 
   languageLabel: '语言',
@@ -57,12 +58,7 @@ export const zhStrings: Strings = {
   collectionChecked: (date: string) => `来源查阅于 ${date}`,
   collectionAssertionAsOf: (date: string) => `来源所述时间：${date}`,
   collectionNotStated: '现藏何处，尚待访考。',
-  locationKindLabels: {
-    'collection-institution': '收藏机构',
-    'in-situ': '原址保存',
-    'last-known': '最后已知地点',
-    unknown: '地点不详',
-  },
+  locationKindLabels: zhVocab.locationKind,
 
   provenanceHeading: '递藏与流传',
   provenanceIntro: '循著录与题跋，看这件实物曾在何人手中、何处停留。其间缺环，留待考证。',
@@ -182,12 +178,7 @@ export const zhStrings: Strings = {
   openInMap: '在地图上查看',
   objectsAtPlace: (count: number) => `${count} 条记录在此`,
 
-  precisionLabels: {
-    site: '具体地点',
-    institution: '机构',
-    city: '城市',
-    region: '区域',
-  },
+  precisionLabels: zhVocab.precision,
 
   footerNote:
     '年代、坐标与收藏信息都是来源的陈述，不是实时事实。中国大陆的公网访问尚未测试。',
@@ -200,88 +191,22 @@ export const zhStrings: Strings = {
     }。`,
   skipToResults: '跳到记录列表',
 
-  objectTypeLabels: {
-    'ink-manuscript': '墨迹',
-    'manuscript-copy': '墨迹摹本',
-    'original-stele': '原石',
-    'cliff-inscription': '摩崖',
-    'bronze-vessel': '青铜器',
-    recarving: '翻刻',
-    rubbing: '拓本',
-    fragment: '残石',
-  },
-  attributionRoleLabels: {
-    'author-and-calligrapher': '撰文并书丹',
-    author: '撰文',
-    calligrapher: '书丹',
-    copyist: '摹写',
-    'colophon-author': '题跋',
-    engraver: '刻字',
-    'title-writer': '篆额',
-    compiler: '集字',
-    sponsor: '立石',
-    unknown: '未署名',
-  },
-  attributionRoleShort: {
-    'author-and-calligrapher': '撰并书',
-    author: '撰',
-    calligrapher: '书',
-    copyist: '摹',
-    'colophon-author': '跋',
-    engraver: '刻',
-    'title-writer': '篆额',
-    compiler: '集',
-    sponsor: '立石',
-    unknown: '未署名',
-  },
+  objectTypeLabels: zhVocab.objectType,
+  attributionRoleLabels: zhVocab.attributionRole,
+  attributionRoleShort: zhVocab.attributionRoleShort,
   attributionHeading: '署名',
   objectAttributionHeading: '此件署名',
   claimsHeading: '异说与意见',
-  claimKindLabels: {
-    'source-report': '来源记载',
-    'scholarly-opinion': '学术意见',
-    'editor-interpretation': '编辑解释',
-  },
-  claimStanceLabels: {
-    supports: '支持',
-    questions: '质疑',
-    neutral: '陈述',
-  },
+  claimKindLabels: zhVocab.claimKind,
+  claimStanceLabels: zhVocab.claimStance,
   versionHeading: '版本',
   versionBasisLabel: '归组依据',
-  dateMeaningLabels: {
-    composition: '创作',
-    publication: '刊行',
-    colophon: '题跋',
-    production: '制作',
-    discovery: '出土',
-    accession: '入藏',
-    other: '其他',
-  },
+  dateMeaningLabels: zhVocab.dateMeaning,
   dynastyUnknown: '朝代未记',
   dynastyFactLabel: '朝代',
-  eventTypeLabels: {
-    composition: '撰书',
-    carving: '刻石',
-    discovery: '出土',
-    relocation: '迁移',
-    custody: '保管',
-    'rubbing-taken': '拓制',
-    accession: '入藏',
-    documented: '见于记载',
-    other: '其他',
-  },
-  survivalLabels: {
-    surviving: '存世',
-    lost: '已佚',
-    unknown: '不详',
-  },
-  certaintyLabels: {
-    documented: '有明确记载',
-    approximate: '约略',
-    disputed: '有争议',
-    unknown: '不详',
-  },
+  eventTypeLabels: zhVocab.eventType,
+  survivalLabels: zhVocab.survival,
+  certaintyLabels: zhVocab.certainty,
   crashTitle: '页面未能显示',
   crashBody:
     '这次渲染在记录显示完成前中断了。数据没有变动，可以返回图录另开一条记录；若反复出现，请把下面的报错附在 issue 里。',
