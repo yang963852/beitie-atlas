@@ -9,7 +9,8 @@ import { dynastyLabel } from '../domain/dynasties';
 import { formatAttribution } from '../domain/attribution';
 import { formatDate } from '../domain/dates';
 import { isReleaseBuild } from '../domain/build';
-import { href, type Route } from '../domain/route';
+import { href, recordCredit, type Route } from '../domain/route';
+import { useDocumentMetadata } from '../i18n/document';
 import { BUILD_LABEL } from '../domain/version';
 import { SourceList } from './SourceList';
 import { ClaimSection } from './ClaimSection';
@@ -210,6 +211,14 @@ export function KnowledgeLibrary({ route }: { route: Route }) {
     ? findEntry(kind, route.id)
     : undefined;
   const indexKind = route.type === 'library' ? (route.kind ?? 'works') : 'works';
+  const record = entry && (route.type === 'work' || route.type === 'person' || route.type === 'note')
+    ? {
+      kind: route.type,
+      title: locale === 'zh' ? entry.titleZh : entry.titleEn || entry.titleZh,
+      credit: route.type === 'work' ? recordCredit(entry.work?.attribution ?? [], locale) : undefined,
+    }
+    : undefined;
+  useDocumentMetadata(route, record);
   useLayoutEffect(() => {
     const heading = document.getElementById('reading-main');
     heading?.focus({ preventScroll: true });
