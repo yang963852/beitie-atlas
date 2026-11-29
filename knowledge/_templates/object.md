@@ -4,17 +4,13 @@ work: work-id
 objectType: original-stele
 titleZh: 实物题名
 titleEn: Object title
-# 制作、出土、入藏等日期含义写清楚；不确定就留空并说明。
+# 制作、出土、入藏等日期含义写清楚。single 只写 dateStart（需要月份时写 dateMonth），
+# 不再重复写 dateEnd/dateEndMonth；不确定就留空并说明。
 dateKind: single
 dateStart: 779
-dateMonth: null
-dateEnd: 779
-dateEndMonth: null
-dateEra: null
 dateOriginal: 来源原文
 dateCertainty: documented
 dateMeaning: production
-dateNote: null
 catalogNumber: null
 # 可选：有尺寸记录时写 dimensionsRaw（来源原文）与 dimensionsNote；没有就不写这两项。
 survival: surviving
@@ -32,14 +28,9 @@ events:
     type: discovery
     dateKind: single
     dateStart: 1922
-    dateMonth: null
-    dateEnd: 1922
-    dateEndMonth: null
-    dateEra: null
     dateOriginal: 1922年
     dateCertainty: documented
     dateMeaning: discovery
-    dateNote: null
     place: null
     placeWording: 来源写的地点
     summary: What happened, in English.

@@ -271,12 +271,20 @@ export function readDate(fields: Record<string, unknown>, prefix: string, at = '
   if (meaning != null && (typeof meaning !== 'string' || !DATE_MEANINGS.has(meaning as DateMeaning))) {
     throw new Error(key('meaning') + ' is invalid');
   }
+  const startYear = integer(fields[flatKey(prefix, 'start')], key('start'));
+  const startMonth = integer(fields[flatKey(prefix, 'month')], key('month'));
+  const written = (name: string) => Object.prototype.hasOwnProperty.call(fields, flatKey(prefix, name));
+  // A single date names one moment, so authors only write the start. An omitted
+  // end is that same moment; an explicit null stays null so validation can
+  // reject it instead of an end being invented.
+  const endYear = written('end') ? integer(fields[flatKey(prefix, 'end')], key('end')) : kind === 'single' ? startYear : null;
+  const endMonth = written('endMonth') ? integer(fields[flatKey(prefix, 'endMonth')], key('endMonth')) : kind === 'single' ? startMonth : null;
   return {
     kind: kind as DateKind,
-    startYear: integer(fields[flatKey(prefix, 'start')], key('start')),
-    startMonth: integer(fields[flatKey(prefix, 'month')], key('month')),
-    endYear: integer(fields[flatKey(prefix, 'end')], key('end')),
-    endMonth: integer(fields[flatKey(prefix, 'endMonth')], key('endMonth')),
+    startYear,
+    startMonth,
+    endYear,
+    endMonth,
     eraLabel: optionalText(fields[flatKey(prefix, 'era')], key('era')),
     original: optionalText(fields[flatKey(prefix, 'original')], key('original')),
     certainty: certainty as DateCertainty,

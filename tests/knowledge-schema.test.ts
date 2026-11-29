@@ -205,3 +205,48 @@ describe('derived person links', () => {
     expect(() => compileKnowledge(root)).toThrow(/unknown frontmatter field "works"/);
   });
 });
+
+describe('date defaults', () => {
+  const source = 'schemaVersion: 2\nkind: web\ntitle: 来源\npublisher: 出版者\nurl: https://example.org/record\naccessedAt: 2026-11-28\n';
+  const workBody = '# 示例\n\n## 背景\n\n### 中文\n\n示例。\n';
+  const compile = (date: string) => {
+    const root = tempRoot();
+    writeRecord(root, 'sources', 'src-one', source);
+    writeRecord(root, 'works', 'demo-work', [
+      'schemaVersion: 2', 'titleZh: 示例', 'titleEn: Example', 'studyCategory: bei', 'dynastyId: tang', date,
+      'attribution:', '  - role: calligrapher', '    name: 某甲', '    certainty: documented', '    sources: [src-one]',
+      'sources: [src-one]', 'reviewState: reviewed',
+    ].join('\n'), workBody);
+    return compileKnowledge(root);
+  };
+
+  it('fills an omitted end from the start of a single date', () => {
+    const result = compile('dateKind: single\ndateStart: 779\ndateMonth: 6\ndateCertainty: documented');
+    expect(result.issues.filter((issue) => issue.code === 'INVALID_DATE')).toEqual([]);
+    expect(result.knowledge.works[0].compositionDate).toMatchObject({
+      kind: 'single', startYear: 779, startMonth: 6, endYear: 779, endMonth: 6,
+      eraLabel: null, original: null, certainty: 'documented', note: null,
+    });
+  });
+
+  it('keeps an explicit null end, so an unequal or incomplete single still fails', () => {
+    const explicitNull = compile('dateKind: single\ndateStart: 779\ndateEnd: null\ndateCertainty: documented');
+    expect(explicitNull.knowledge.works[0].compositionDate.endYear).toBeNull();
+    expect(explicitNull.issues.some((issue) => issue.code === 'INVALID_DATE' && /single date/.test(issue.message))).toBe(true);
+
+    const unequal = compile('dateKind: single\ndateStart: 779\ndateEnd: 780\ndateCertainty: documented');
+    expect(unequal.issues.some((issue) => issue.code === 'INVALID_DATE' && /single date/.test(issue.message))).toBe(true);
+  });
+
+  it('keeps an explicitly null end month instead of filling it', () => {
+    const explicit = compile('dateKind: single\ndateStart: 779\ndateMonth: 6\ndateEndMonth: null\ndateCertainty: documented');
+    expect(explicit.knowledge.works[0].compositionDate.endMonth).toBeNull();
+  });
+
+  it('leaves optional date fields at their documented defaults', () => {
+    const result = compile('dateKind: range\ndateStart: 700\ndateEnd: 750');
+    const date = result.knowledge.works[0].compositionDate;
+    expect(date).toMatchObject({ startMonth: null, endMonth: null, eraLabel: null, original: null, certainty: 'documented', note: null });
+    expect(date.meaning).toBeUndefined();
+  });
+});
