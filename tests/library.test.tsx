@@ -116,14 +116,14 @@ describe('reading notes index', () => {
     window.history.replaceState(null, '', '#/library/notes');
     const { container } = render(<App />);
     expect(screen.getByRole('link', { name: '读帖笔记' })).toHaveAttribute('aria-current', 'page');
-    expect(container.querySelectorAll('.library-index--notes > li')).toHaveLength(24);
+    expect(container.querySelectorAll('.library-index--notes > li')).toHaveLength(28);
     const titles = Array.from(container.querySelectorAll('.library-index--notes a'), (link) => link.textContent);
     expect(titles.slice(0, 3)).toEqual(['先秦——青铜、石鼓与竹简', '秦汉——统一文字与隶书登场', '魏晋——名家、信札与复制']);
     expect(titles.slice(8, 10)).toEqual(['隶变——从青铜到汉碑', '楷化——从钟繇到唐楷']);
-    expect(titles.at(-1)).toBe('上、下碑分别读：郑文公碑的「高气逸」');
+    expect(titles.at(-1)).toBe('读《灵飞经》四十三行本，先把“传钟绍京”与可见字迹分开');
     expect(titles.every((title) => !/^\d+｜/.test(title ?? ''))).toBe(true);
     const shelves = Array.from(container.querySelectorAll('.library-shelf h2'), (heading) => heading.textContent?.trim());
-    expect(shelves).toEqual(['时代专题 8', '阅读路径 6', '单篇细读 10']);
+    expect(shelves).toEqual(['时代专题 8', '阅读路径 6', '单篇细读 14']);
   });
 
   it('filters notes by period and clears the filter from the empty state', () => {
@@ -136,7 +136,7 @@ describe('reading notes index', () => {
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: '不存在的笔记' } });
     expect(screen.getByText('没有符合条件的笔记。')).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: '查看全部笔记' }));
-    expect(container.querySelectorAll('.library-index--notes > li')).toHaveLength(24);
+    expect(container.querySelectorAll('.library-index--notes > li')).toHaveLength(28);
     expect(screen.getByRole('searchbox')).toHaveValue('');
     expect(screen.getByRole('combobox')).toHaveValue('all');
   });
@@ -168,8 +168,8 @@ describe('reading notes index', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Reading notes');
     expect(screen.getByRole('link', { name: 'Pre-Qin — Bronzes, Stone Drums and Bamboo Slips' })).toBeVisible();
     const shelves = Array.from(document.querySelectorAll('.library-shelf h2'), (heading) => heading.textContent?.trim());
-    expect(shelves).toEqual(['Period topics 8', 'Reading paths 6', 'Close readings 10']);
-    expect(document.querySelectorAll('.library-index--notes .library-index__note')).toHaveLength(24);
+    expect(shelves).toEqual(['Period topics 8', 'Reading paths 6', 'Close readings 14']);
+    expect(document.querySelectorAll('.library-index--notes .library-index__note')).toHaveLength(28);
   });
 });
 

@@ -12,7 +12,7 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 | Objects | 188 (188 reviewed / 0 draft) |
 | Guides | 33 (33 reviewed / 0 draft) |
 | People pages | 59 |
-| Notes | 24 |
+| Notes | 28 |
 | Places | 56 (38 with coordinates) |
 | Sources | 373 (0 uncited) |
 | Events | 128 (75 objects with events) |

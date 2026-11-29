@@ -18,7 +18,7 @@ Classic of Spiritual Flight
 
 书体：小楷
 
-延伸阅读：[灵飞经](../works/lingfei-jing.md)
+延伸阅读：[灵飞经](../works/lingfei-jing.md) · [读《灵飞经》四十三行本，先把“传钟绍京”与可见字迹分开](../notes/lingfei-column-reading.md)
 
 作品待考与说明
 
