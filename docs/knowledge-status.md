@@ -10,7 +10,7 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 | --- | --- |
 | Works | 169 (169 reviewed / 0 draft) |
 | Objects | 184 (184 reviewed / 0 draft) |
-| Guides | 20 (20 reviewed / 0 draft) |
+| Guides | 23 (23 reviewed / 0 draft) |
 | People pages | 59 |
 | Notes | 24 |
 | Places | 56 (38 with coordinates) |
@@ -111,12 +111,12 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 | [真草千字文](../knowledge/works/zhiyong-zhencao-qianziwen.md) | Sui | reviewed | — | 1 | 4 | 3 | 2/2 | — |
 | [大字阴符经](../knowledge/works/dazi-yinfujing.md) | Tang | reviewed | — | 1 | 1 | 1 | 0/1 | — |
 | [孔子庙堂碑](../knowledge/works/kongzi-miaotang-bei.md) | Tang | reviewed | — | 1 | 2 | 1 | 1/1 | — |
-| [九成宫醴泉铭](../knowledge/works/jiuchenggong-liquan-ming.md) | Tang | reviewed | — | 1 | 2 | 1 | 0/1 | — |
+| [九成宫醴泉铭](../knowledge/works/jiuchenggong-liquan-ming.md) | Tang | reviewed | reviewed | 1 | 2 | 1 | 0/1 | — |
 | [汝南公主墓志铭](../knowledge/works/runan-gongzhu-muzhi.md) | Tang | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [虞恭公碑](../knowledge/works/yugong-gong-bei.md) | Tang | reviewed | reviewed | 1 | 3 | 2 | 1/2 | — |
 | [晋祠之铭并序](../knowledge/works/jinci-zhi-ming.md) | Tang | reviewed | — | 1 | 1 | 2 | 1/1 | — |
 | [温泉铭](../knowledge/works/wen-quan-ming.md) | Tang | reviewed | — | 1 | 2 | 1 | 1/1 | — |
-| [雁塔圣教序](../knowledge/works/yanta.md) | Tang | reviewed | — | 1 | 2 | 1 | 1/1 | — |
+| [雁塔圣教序](../knowledge/works/yanta.md) | Tang | reviewed | reviewed | 1 | 2 | 1 | 1/1 | — |
 | [王居士砖塔铭](../knowledge/works/wangjushizhuan-taming.md) | Tang | reviewed | — | 0 | 1 | 1 | 1/1 | — |
 | [道因法师碑](../knowledge/works/daoyin-fashi-bei.md) | Tang | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [同州圣教序](../knowledge/works/tongzhou-shengjiao-xu.md) | Tang | reviewed | — | 1 | 2 | 1 | 1/1 | — |
@@ -142,7 +142,7 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 | [迴元观钟楼铭](../knowledge/works/huiyuan-guan-zhonglou-ming.md) | Tang | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [开成石经](../knowledge/works/kaicheng-shijing.md) | Tang | reviewed | — | 0 | 1 | 1 | 1/1 | — |
 | [玄秘塔碑](../knowledge/works/xuanmi-ta-bei.md) | Tang | reviewed | reviewed | 1 | 2 | 2 | 2/2 | 1 |
-| [神策军碑](../knowledge/works/shen-ce-jun-bei.md) | Tang | reviewed | — | 1 | 2 | 1 | 1/1 | — |
+| [神策军碑](../knowledge/works/shen-ce-jun-bei.md) | Tang | reviewed | reviewed | 1 | 2 | 1 | 1/1 | — |
 | [圭峰定慧禅师碑](../knowledge/works/guifeng.md) | Tang | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [卜商帖](../knowledge/works/bushang-tie.md) | Tang | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [古诗四帖](../knowledge/works/gushi-sitie.md) | Tang | reviewed | — | 1 | 2 | 1 | 1/1 | — |
