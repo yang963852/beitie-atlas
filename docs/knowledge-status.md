@@ -152,7 +152,7 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 | [蒙诏帖](../knowledge/works/mengzhao.md) | Tang | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [张翰帖](../knowledge/works/zhanghan.md) | Tang | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [韭花帖](../knowledge/works/jiuhua-tie.md) | Five Dynasties and Ten Kingdoms | reviewed | — | 1 | 2 | 1 | 1/1 | — |
-| [夏热帖](../knowledge/works/xiare.md) | Five Dynasties and Ten Kingdoms | reviewed | — | 1 | 1 | 1 | 1/1 | — |
+| [夏热帖](../knowledge/works/xiare.md) | Five Dynasties and Ten Kingdoms | reviewed | — | 2 | 1 | 1 | 1/1 | — |
 | [篆书千字文碑](../knowledge/works/mengying-thousand-character-stele.md) | Northern Song | reviewed | — | 0 | 1 | 1 | 1/1 | — |
 | [淳化阁帖](../knowledge/works/chunhua-getie.md) | Northern Song | reviewed | — | 0 | 1 | 1 | 1/1 | — |
 | [黄州寒食诗帖](../knowledge/works/hanshi.md) | Northern Song | reviewed | reviewed | 3 | 2 | 1 | 1/1 | 1 |

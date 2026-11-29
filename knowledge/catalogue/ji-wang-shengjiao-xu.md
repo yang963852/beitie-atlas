@@ -16,7 +16,7 @@ Preface to the Sacred Teaching, assembled from Wang Xizhi
 
 书体：行书（集字）
 
-延伸阅读：[大唐三藏圣教序碑](../works/ji-wang-shengjiao-xu.md) · [从“蓋聞二儀”读《集王圣教序》的集字与行款](../notes/jiwang-opening-columns.md)
+延伸阅读：[大唐三藏圣教序碑](../works/ji-wang-shengjiao-xu.md) · [王羲之](../people/wang-xizhi.md) · [从“蓋聞二儀”读《集王圣教序》的集字与行款](../notes/jiwang-opening-columns.md)
 
 作品待考与说明
 
