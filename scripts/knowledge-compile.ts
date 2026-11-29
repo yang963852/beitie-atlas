@@ -1,7 +1,7 @@
 /**
  * Compile the Markdown knowledge library into the versioned web interface.
  *
- *   npm run knowledge:compile            write data/index/knowledge-v1.json
+ *   npm run knowledge:compile            write the record and article interfaces
  *   npm run knowledge:compile -- --if-missing   write only when absent
  *   npm run check:interface            verify the local copy is current
  *   npm run check:release              strict draft gate
@@ -11,6 +11,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { formatReport } from '../src/domain/validate';
 import {
+  ARTICLES_PATH,
   COMPILED_PATH,
   checkCompiledKnowledge,
   compileKnowledge,
@@ -36,7 +37,7 @@ if (check) {
 // exist, not to be current. Currency is guarded by `npm run check:interface`
 // inside `npm run check`, so a pre-hook that rebuilds unconditionally would
 // only add a full corpus parse to every type check.
-if (!release && ifMissing && existsSync(join(root, COMPILED_PATH))) {
+if (!release && ifMissing && existsSync(join(root, COMPILED_PATH)) && existsSync(join(root, ARTICLES_PATH))) {
   console.log('Compiled interface is present; nothing to do.');
   process.exit(0);
 }
@@ -53,5 +54,5 @@ console.log('Knowledge:', result.knowledge.counts.workArticles, 'work guides,',
   result.knowledge.counts.peopleRelations, 'relationships.');
 if (!release) {
   writeCompiledKnowledge(root, result);
-  console.log('Wrote data/index/knowledge-v1.json');
+  console.log('Wrote data/index/knowledge-v1.json and data/index/knowledge-articles-v1.json');
 }

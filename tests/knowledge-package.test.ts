@@ -69,23 +69,50 @@ describe('published compiled interface', () => {
     }
   });
 
-  it('copies the compiled interface under public/data byte for byte', () => {
+  const records = {
+    formatVersion: 'beitie-knowledge/1',
+    schemaVersion: 2,
+    counts: {},
+    quality: {},
+    works: [],
+    objects: [],
+    places: [],
+    sources: [],
+    media: [],
+    relations: [],
+  };
+  const articles = { formatVersion: 'beitie-knowledge/1', schemaVersion: 2, articles: [] };
+
+  it('publishes the full pre-split interface under public/data', () => {
     const root = mkdtempSync(join(tmpdir(), 'beitie-publish-'));
     created.push(root);
     mkdirSync(join(root, 'data', 'index'), { recursive: true });
-    const bytes = Buffer.from('{"formatVersion":"beitie-knowledge/1"}\n', 'utf8');
-    writeFileSync(join(root, 'data', 'index', 'knowledge-v1.json'), bytes);
+    writeFileSync(join(root, 'data', 'index', 'knowledge-v1.json'), JSON.stringify(records), 'utf8');
+    writeFileSync(join(root, 'data', 'index', 'knowledge-articles-v1.json'), JSON.stringify(articles), 'utf8');
 
     const published = publishCompiledInterface(root);
 
     expect(published).toBe(join(root, 'public', 'data', 'knowledge-v1.json'));
-    expect(readFileSync(published).equals(bytes)).toBe(true);
+    const parsed = JSON.parse(readFileSync(published, 'utf8'));
+    expect(parsed.articles).toEqual([]);
+    expect(Object.keys(parsed)).toEqual([
+      'formatVersion', 'schemaVersion', 'counts', 'quality', 'works', 'objects',
+      'places', 'sources', 'media', 'articles', 'relations',
+    ]);
   });
 
   it('refuses to publish when the interface has not been compiled', () => {
     const root = mkdtempSync(join(tmpdir(), 'beitie-publish-'));
     created.push(root);
     expect(() => publishCompiledInterface(root)).toThrow(/knowledge-v1\.json is missing/);
+  });
+
+  it('refuses to publish when the articles file is missing', () => {
+    const root = mkdtempSync(join(tmpdir(), 'beitie-publish-'));
+    created.push(root);
+    mkdirSync(join(root, 'data', 'index'), { recursive: true });
+    writeFileSync(join(root, 'data', 'index', 'knowledge-v1.json'), JSON.stringify(records), 'utf8');
+    expect(() => publishCompiledInterface(root)).toThrow(/knowledge-articles-v1\.json is missing/);
   });
 });
 
