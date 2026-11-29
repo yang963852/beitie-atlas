@@ -2851,6 +2851,73 @@ html[lang='zh-Hans'] .folio__prose {
   }
 }
 
+/* Tablet: list and map share the screen and stay put; the record opens as a
+   floating leaf over the map instead of a third cramped column. The leaf is
+   the pushed detail pane repositioned, so its content, back link and focus
+   behaviour are unchanged. */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .workspace {
+    grid-template-columns: 302px minmax(0, 1fr);
+    grid-template-areas: 'results map';
+  }
+
+  .pane--map {
+    position: sticky;
+    top: calc(var(--masthead-height) + 14px);
+    height: calc(100dvh - var(--masthead-height) - 30px);
+    min-height: 430px;
+    overflow: hidden;
+  }
+
+  .map {
+    height: auto;
+    min-height: 300px;
+    flex: 1 1 auto;
+  }
+
+  .map--fallback {
+    flex: 0 0 auto;
+    height: auto;
+    min-height: 220px;
+  }
+
+  .pane--detail {
+    display: none;
+    position: fixed;
+    top: calc(var(--masthead-height) + var(--safe-top) + 12px);
+    right: calc(12px + var(--safe-right));
+    bottom: calc(12px + var(--safe-bottom));
+    width: min(460px, calc(100vw - 24px));
+    overflow-y: auto;
+    border: 1px solid var(--line);
+    border-bottom: 3px double var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    z-index: 45;
+  }
+
+  .workspace[data-detail-open] .pane--detail {
+    display: block;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1199px) and (prefers-reduced-motion: no-preference) {
+  .workspace[data-detail-open] .pane--detail {
+    animation: detail-sheet-enter 200ms var(--ease) both;
+  }
+}
+
+@keyframes detail-sheet-enter {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @media (min-width: 1200px) {
   .workspace {
     grid-template-columns: 322px minmax(0, 1fr) minmax(390px, 448px);

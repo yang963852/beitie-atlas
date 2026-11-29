@@ -138,6 +138,19 @@ export default function AtlasApp() {
   }, [detailOpen, mobilePane, layoutMode]);
 
   useEffect(() => {
+    // On a tablet the record opens as a floating sheet over the map; Escape
+    // returns to the exploration panes the same way the back link does.
+    if (layoutMode !== 'tablet' || !detailOpen) return;
+    const closeSheet = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      pendingFocus.current = 'return';
+      setDetailOpen(false);
+    };
+    window.addEventListener('keydown', closeSheet);
+    return () => window.removeEventListener('keydown', closeSheet);
+  }, [layoutMode, detailOpen]);
+
+  useEffect(() => {
     const handleHashChange = () => {
       // A manually typed section hash must not erase an explicit selection.
       if (isSectionHash(window.location.hash)) return;
@@ -316,7 +329,11 @@ export default function AtlasApp() {
         </div>
       )}
 
-      <main className="workspace" data-mobile-view={detailOpen ? 'detail' : mobilePane}>
+      <main
+        className="workspace"
+        data-mobile-view={detailOpen ? 'detail' : mobilePane}
+        data-detail-open={detailOpen || undefined}
+      >
         <section
           className="pane pane--results"
           id="results"
