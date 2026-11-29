@@ -222,6 +222,7 @@ export const enStrings = {
   eventTypeLabels: enVocab.eventType,
   survivalLabels: enVocab.survival,
   certaintyLabels: enVocab.certainty,
+
   crashTitle: 'This page could not be displayed',
   crashBody:
     'Rendering stopped before this record finished. The data is unchanged; return to the catalogue and open another record. If it happens again, quote the message below in an issue.',

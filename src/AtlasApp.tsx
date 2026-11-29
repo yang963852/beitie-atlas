@@ -7,21 +7,23 @@ import { ResultsList } from './components/ResultsList';
 import { isReleaseBuild } from './domain/build';
 import { APP_VERSION, BUILD_DATE, BUILD_REVISION, BUILD_STAMP } from './domain/version';
 import { getDataset, getObject, getValidationReport, hasDraftRecords } from './domain/data';
+import { currentRoute, href, type Route, type SectionId } from './domain/route';
 import type { StudyFilter } from './domain/types';
 import { filterObjects } from './domain/search';
 import { useLocale } from './i18n';
 import { ReaderHeader } from './components/ReaderHeader';
 import { buildMarkers } from './map/markers';
 
-const OBJECT_HASH_PATTERN = /^#\/object\/([a-z0-9-]+)$/;
+const JOURNEY_OBJECT_ID = 'yan-qinli-original-stele';
 
-const JOURNEY_HASH = '#/object/yan-qinli-original-stele/journey';
-function isJourneyLink() {
-  return !isReleaseBuild && window.location.hash === JOURNEY_HASH;
+function isJourney(route: Route): boolean {
+  return !isReleaseBuild && route.type === 'journey' && route.id === JOURNEY_OBJECT_ID;
 }
 
-const SECTION_IDS = ['results', 'map', 'detail'] as const;
-type SectionId = (typeof SECTION_IDS)[number];
+function objectIdFromRoute(route: Route): string | null {
+  if (isJourney(route)) return JOURNEY_OBJECT_ID;
+  return route.type === 'object' ? route.id : null;
+}
 
 /**
  * The three responsive tiers of the reading room. Phone shows one exploration
@@ -71,15 +73,6 @@ function revealSection(id: string, animate: boolean) {
   section?.focus({ preventScroll: true });
 }
 
-function readObjectIdFromHash(): string | null {
-  if (isJourneyLink()) return 'yan-qinli-original-stele';
-  return OBJECT_HASH_PATTERN.exec(window.location.hash)?.[1] ?? null;
-}
-
-function isSectionHash(hash: string): boolean {
-  return hash === '#catalogue' || SECTION_IDS.some((id) => hash === `#${id}`);
-}
-
 /**
  * The records workspace: list, map and record pane.
  *
@@ -87,20 +80,20 @@ function isSectionHash(hash: string): boolean {
  * instead of on the opening desk. This module, and everything it imports,
  * lives in the lazy workspace chunk.
  */
-export default function AtlasApp() {
+export default function AtlasApp({ route }: { route: Route }) {
   const dataset = getDataset();
   const report = getValidationReport();
   const { locale, strings } = useLocale();
 
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<StudyFilter>('all');
-  const [journeyOpen, setJourneyOpen] = useState(isJourneyLink);
+  const [journeyOpen, setJourneyOpen] = useState(() => isJourney(route));
   const [originalsOnly, setOriginalsOnly] = useState(false);
-  const [selectedId, setSelectedId] = useState<string | null>(() => readObjectIdFromHash());
+  const [selectedId, setSelectedId] = useState<string | null>(() => objectIdFromRoute(route));
   /** Mobile: which of the two exploration panes is visible. Ignored by CSS above 768px. */
-  const [mobilePane, setMobilePane] = useState<'list' | 'map'>(() => isJourneyLink() ? 'map' : 'list');
+  const [mobilePane, setMobilePane] = useState<'list' | 'map'>(() => isJourney(route) ? 'map' : 'list');
   /** Mobile: a record opened full width. Ignored by CSS above 768px. */
-  const [detailOpen, setDetailOpen] = useState(() => !isJourneyLink() && readObjectIdFromHash() !== null);
+  const [detailOpen, setDetailOpen] = useState(() => !isJourney(route) && objectIdFromRoute(route) !== null);
   /** The contribution form is a page-level section; a null id means "not about one record". */
   const [contribute, setContribute] = useState<{ open: boolean; objectId: string | null }>({
     open: false,
@@ -116,9 +109,9 @@ export default function AtlasApp() {
   const pendingFocus = useRef<'detail' | 'return' | null>(null);
 
   useLayoutEffect(() => {
-    const id = readObjectIdFromHash();
-    if (SECTION_IDS.some(section => '#' + section === window.location.hash)) revealSection(window.location.hash.slice(1), false);
-    if (id && getObject(id)) revealSection(isJourneyLink() ? 'map' : 'detail', false);
+    const id = objectIdFromRoute(route);
+    if (route.type === 'section') revealSection(route.id, false);
+    if (id && getObject(id)) revealSection(isJourney(route) ? 'map' : 'detail', false);
   }, []);
 
   useEffect(() => {
@@ -152,17 +145,18 @@ export default function AtlasApp() {
 
   useEffect(() => {
     const handleHashChange = () => {
+      const current = currentRoute();
       // A manually typed section hash must not erase an explicit selection.
-      if (isSectionHash(window.location.hash)) return;
-      const id = readObjectIdFromHash();
+      if (current.type === 'section') return;
+      const id = objectIdFromRoute(current);
       if (id) {
         setCategory('all');
         setQuery('');
       }
       setSelectedId(id);
-      setJourneyOpen(isJourneyLink());
-      if (isJourneyLink()) setMobilePane('map');
-      setDetailOpen(id !== null && !isJourneyLink());
+      setJourneyOpen(isJourney(current));
+      if (isJourney(current)) setMobilePane('map');
+      setDetailOpen(id !== null && !isJourney(current));
     };
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
@@ -171,7 +165,7 @@ export default function AtlasApp() {
   const selectObject = (id: string) => {
     setSelectedId(id);
     setJourneyOpen(false);
-    const next = `#/object/${id}`;
+    const next = href({ type: 'object', id });
     if (window.location.hash !== next) {
       // Preserve the share link and Back history without firing the handler
       // that opens detail for external hash navigation.
@@ -235,9 +229,10 @@ export default function AtlasApp() {
   const activeObject = selectedId
     ? (filtered.find((object) => object.id === selectedId) ?? filtered[0] ?? null)
     : (filtered[0] ?? null);
-  const canOpenJourney = !isReleaseBuild && activeObject?.id === 'yan-qinli-original-stele';
+  const canOpenJourney = !isReleaseBuild && activeObject?.id === JOURNEY_OBJECT_ID;
   const showJourney = () => {
-    if (window.location.hash !== JOURNEY_HASH) window.history.pushState(null, '', JOURNEY_HASH);
+    const journeyHref = href({ type: 'journey', id: JOURNEY_OBJECT_ID });
+    if (window.location.hash !== journeyHref) window.history.pushState(null, '', journeyHref);
     setJourneyOpen(true);
     goToSection('map');
     window.requestAnimationFrame(() => revealSection('map', false));
@@ -249,7 +244,7 @@ export default function AtlasApp() {
   const sectionLink = (id: SectionId, label: string) => (
     <a
       className="workspace-jumps__link"
-      href={`#${id}`}
+      href={href({ type: 'section', id })}
       onClick={(event) => {
         event.preventDefault();
         goToSection(id);
@@ -263,7 +258,7 @@ export default function AtlasApp() {
     <div className="app">
       <a
         className="skip-link"
-        href="#results"
+        href={href({ type: 'section', id: 'results' })}
         onClick={(event) => {
           event.preventDefault();
           goToSection('results');
@@ -350,7 +345,7 @@ export default function AtlasApp() {
               setDetailOpen(false);
               if (selectedId && !filterObjects(dataset.objects, query, value).some((object) => object.id === selectedId)) {
                 setSelectedId(null);
-                window.history.replaceState(null, '', '#results');
+                window.history.replaceState(null, '', href({ type: 'section', id: 'results' }));
               }
             }}
             query={query}
@@ -415,7 +410,7 @@ export default function AtlasApp() {
       /> : null}
 
       <footer className="footer">
-        <a href="#/library">{locale === 'zh' ? '读帖' : 'Reading room'}</a>
+        <a href={href({ type: 'library' })}>{locale === 'zh' ? '读帖' : 'Reading room'}</a>
         <span className="footer__note">{BUILD_STAMP[locale]}</span>
         {!isReleaseBuild && <a href="https://github.com/yang963852/beitie-atlas/issues/new?template=beta-feedback.yml">{locale === 'zh' ? '提交反馈' : 'Feedback'}</a>}
         {!isReleaseBuild && hasDraftRecords() ? <p className="footer__note">{strings.draftNotice}</p> : null}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { enVocab, zhVocab } from '../src/domain/labels';
+import { enNoteVocab, enVocab, zhNoteVocab, zhVocab } from '../src/domain/labels';
 import * as VOCAB from '../src/domain/vocab';
 
 /**
@@ -25,18 +25,29 @@ const LABELLED: Array<[keyof typeof zhVocab, readonly string[]]> = [
   ['relationship', VOCAB.RELATIONSHIP_TYPES],
 ];
 
+const NOTE_LABELLED: Array<[keyof typeof zhNoteVocab, readonly string[]]> = [
+  ['noteCategory', VOCAB.NOTE_CATEGORIES],
+  ['notePeriod', VOCAB.NOTE_PERIODS],
+];
+
 const sorted = (values: readonly string[]) => [...values].sort();
+
+function expectComplete(zh: Record<string, string>, en: Record<string, string>, values: readonly string[]) {
+  expect(Object.keys(zh).sort()).toEqual(sorted(values));
+  expect(Object.keys(en).sort()).toEqual(sorted(values));
+  for (const value of values) {
+    expect(zh[value]?.trim()).toBeTruthy();
+    expect(en[value]?.trim()).toBeTruthy();
+  }
+}
 
 describe('vocabulary label tables', () => {
   it.each(LABELLED)('labels every %s key in Chinese and English', (group, values) => {
-    const zh = zhVocab[group] as Record<string, string>;
-    const en = enVocab[group] as Record<string, string>;
-    expect(Object.keys(zh).sort()).toEqual(sorted(values));
-    expect(Object.keys(en).sort()).toEqual(sorted(values));
-    for (const value of values) {
-      expect(zh[value]?.trim()).toBeTruthy();
-      expect(en[value]?.trim()).toBeTruthy();
-    }
+    expectComplete(zhVocab[group], enVocab[group], values);
+  });
+
+  it.each(NOTE_LABELLED)('labels every %s note key in Chinese and English', (group, values) => {
+    expectComplete(zhNoteVocab[group], enNoteVocab[group], values);
   });
 
   it('keeps every vocabulary non-empty and duplicate-free', () => {

@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type MouseEvent, type ReactNode } from 'react';
+import { href, navigate, parseHash } from '../domain/route';
 import { enStrings } from '../i18n/en';
 import { zhStrings } from '../i18n/zh';
 
@@ -29,7 +30,7 @@ export class RootErrorBoundary extends Component<Props, State> {
   private returnToCatalogue = (event: MouseEvent<HTMLAnchorElement>): void => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
     event.preventDefault();
-    window.location.hash = event.currentTarget.hash;
+    navigate(parseHash(event.currentTarget.hash));
     this.setState({ error: null });
   };
 
@@ -47,7 +48,7 @@ export class RootErrorBoundary extends Component<Props, State> {
           <p>{strings.crashBody}</p>
           <p className="mono">{error.message}</p>
           <p>
-            <a className="footer__link" href="#catalogue" onClick={this.returnToCatalogue}>
+            <a className="footer__link" href={href({ type: 'catalogue' })} onClick={this.returnToCatalogue}>
               {strings.crashBack}
             </a>
           </p>
