@@ -109,4 +109,3 @@ function subscribe(notify: () => void): () => void {
 export function useRoute(): Route {
   return useSyncExternalStore(subscribe, currentRoute);
 }
-
