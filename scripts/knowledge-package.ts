@@ -12,11 +12,17 @@
 
 import { spawnSync } from 'node:child_process';
 import { deflateRawSync } from 'node:zlib';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, lstatSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, lstatSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { catalogueKnowledge, syncCatalogue } from './knowledge-catalogue';
-import { COMPILED_PATH, writeCompiledKnowledge } from './lib/knowledge-compiler';
+import {
+  ARTICLES_PATH,
+  COMPILED_PATH,
+  compiledFullText,
+  readCompiledKnowledge,
+  writeCompiledKnowledge,
+} from './lib/knowledge-compiler';
 
 const root = process.cwd();
 const outputDir = join(root, 'public', 'download');
@@ -168,20 +174,23 @@ export function buildZipArchive(files: Map<string, Buffer>): Buffer {
 }
 
 /**
- * Publishes the compiled interface under `public/data/`, which Vite copies to
- * the site root. The URL is stable across builds, unlike the build-hashed
+ * Publishes the full compiled interface under `public/data/`, which Vite copies
+ * to the site root. The URL is stable across builds, unlike the build-hashed
  * JavaScript chunks, so README and `public/llms.txt` can point downstream tools
- * at one address. The copy is byte-for-byte the file the browser also consumes.
- * Both outputs are ignored by Git: the interface is generated, never authored.
+ * at one address. The browser consumes the split record and article files; this
+ * public copy keeps the pre-split shape, records plus articles, so the published
+ * contract does not change. Both outputs are ignored by Git: the interface is
+ * generated, never authored.
  */
 export function publishCompiledInterface(rootDir: string): string {
-  const source = join(rootDir, COMPILED_PATH);
-  if (!existsSync(source)) {
-    throw new Error(COMPILED_PATH + ' is missing. Run npm run knowledge:compile first.');
+  for (const file of [COMPILED_PATH, ARTICLES_PATH]) {
+    if (!existsSync(join(rootDir, file))) {
+      throw new Error(file + ' is missing. Run npm run knowledge:compile first.');
+    }
   }
   const target = join(rootDir, 'public', 'data', 'knowledge-v1.json');
   mkdirSync(dirname(target), { recursive: true });
-  copyFileSync(source, target);
+  writeFileSync(target, compiledFullText(readCompiledKnowledge(rootDir)), 'utf8');
   return target;
 }
 

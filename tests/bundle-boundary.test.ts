@@ -2,12 +2,12 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 /**
- * Regression guard for the initial bundle.
+ * Regression guard for the initial bundle and the split interface.
  *
- * `data/index/knowledge-v1.json` is about 1.25 MB. It reaches the browser
- * through `domain/data` (and `domain/knowledge`/`domain/library`), so a static
- * import of any of them from the entry router puts the whole corpus back in the
- * first paint. The opening desk must not pay for it.
+ * The compiled records and articles reach the browser through `domain/data`
+ * and `domain/knowledge`. A static import of either from the entry router puts
+ * the corpus back in the first paint; `domain/data` importing
+ * `domain/knowledge` would put the article text back on the reading workspace.
  */
 describe('entry bundle boundary', () => {
   const entry = readFileSync('src/App.tsx', 'utf8');
@@ -23,5 +23,15 @@ describe('entry bundle boundary', () => {
     expect(entry).toMatch(/import\(['"]\.\/AtlasApp['"]\)/);
     expect(entry).toMatch(/import\(['"]\.\/components\/AtlasTimeline['"]\)/);
     expect(entry).toMatch(/import\(['"]\.\/components\/KnowledgeLibrary['"]\)/);
+  });
+
+  it('keeps the reading workspace off the article interface', () => {
+    const data = readFileSync('src/domain/data.ts', 'utf8');
+    expect(data).not.toMatch(/from\s+['"]\.\/knowledge['"]/);
+    expect(data).not.toMatch(/knowledge-articles-v1\.json/);
+
+    const knowledge = readFileSync('src/domain/knowledge.ts', 'utf8');
+    expect(knowledge).toMatch(/knowledge-articles-v1\.json/);
+    expect(knowledge).toMatch(/from\s+['"]\.\/data['"]/);
   });
 });
