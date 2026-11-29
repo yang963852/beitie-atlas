@@ -18,7 +18,7 @@
 
 书体：小楷
 
-延伸阅读：[赵孟頫](../people/zhao-mengfu.md)
+延伸阅读：[道德经](../works/zhao-mengfu-daodejing.md) · [赵孟頫](../people/zhao-mengfu.md)
 
 作品待考与说明
 
