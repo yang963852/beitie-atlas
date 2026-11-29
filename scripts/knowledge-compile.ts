@@ -1,13 +1,17 @@
 /**
  * Compile the Markdown knowledge library into the versioned web interface.
  *
- *   npm run knowledge:compile          write data/index/knowledge-v1.json
+ *   npm run knowledge:compile            write data/index/knowledge-v1.json
+ *   npm run knowledge:compile -- --if-missing   write only when absent
  *   npm run check:interface            verify the local copy is current
  *   npm run check:release              strict draft gate
  */
 
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { formatReport } from '../src/domain/validate';
 import {
+  COMPILED_PATH,
   checkCompiledKnowledge,
   compileKnowledge,
   compiledText,
@@ -16,6 +20,7 @@ import {
 
 const check = process.argv.includes('--check');
 const release = process.argv.includes('--release');
+const ifMissing = process.argv.includes('--if-missing');
 const root = process.cwd();
 
 if (check) {
@@ -25,6 +30,15 @@ if (check) {
     process.exit(1);
   }
   console.log(result.message);
+  process.exit(0);
+}
+
+// `pretypecheck` uses this mode: the type check needs the interface file to
+// exist, not to be current. Currency is guarded by `npm run check:interface`
+// inside `npm run check`, so a pre-hook that rebuilds unconditionally would
+// only add a full corpus parse to every type check.
+if (ifMissing && existsSync(join(root, COMPILED_PATH))) {
+  console.log('Compiled interface is present; nothing to do.');
   process.exit(0);
 }
 
@@ -39,7 +53,7 @@ console.log('Knowledge:', result.knowledge.counts.workArticles, 'work guides,',
   result.knowledge.counts.peopleArticles, 'people,', result.knowledge.counts.noteArticles, 'notes,',
   result.knowledge.counts.peopleRelations, 'relationships.');
 if (!check && !release) {
-  writeCompiledKnowledge(root);
+  writeCompiledKnowledge(root, result);
   console.log('Wrote data/index/knowledge-v1.json');
 } else {
   // In check mode the bytes are already compared; keep the call explicit.

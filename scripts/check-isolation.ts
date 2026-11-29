@@ -31,7 +31,6 @@ const forbiddenInWeb = [
 ];
 const forbiddenInCompiler = [
   /src\/(?:components|i18n|App|styles|map)(?:[/.]|$)/,
-  /virtual:beitie-knowledge/,
 ];
 
 for (const file of walk(join(root, 'src'), /\.(?:ts|tsx|css)$/)) {

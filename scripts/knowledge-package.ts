@@ -8,6 +8,12 @@
  * Chinese contribution guide, rights notices and a manifest naming the source
  * revision. The ZIP uses a fixed timestamp so two runs on the same revision
  * produce identical bytes.
+ *
+ * The manifest counts come from the compiled interface. Inside
+ * `npm run check`, `npm run build` and `npm run release` the interface was
+ * compiled earlier in the same chain; when this script is run standalone,
+ * run `npm run knowledge:build` first so the counts describe the files that
+ * are actually packaged.
  */
 
 import { spawnSync } from 'node:child_process';
@@ -15,7 +21,7 @@ import { deflateRawSync } from 'node:zlib';
 import { existsSync, mkdirSync, readFileSync, readdirSync, lstatSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { compileKnowledge } from './lib/knowledge-compiler';
+import { COMPILED_PATH, readCompiledKnowledge } from './lib/knowledge-compiler';
 
 const root = process.cwd();
 const outputDir = join(root, 'public', 'download');
@@ -180,12 +186,11 @@ function pack(): void {
   }
   const appVersion = packageManifest.version;
 
-  const compiled = compileKnowledge(root);
-  if (compiled.issues.length) {
-    console.error('Knowledge compilation failed; refusing to package.');
-    for (const issue of compiled.issues) console.error('  - ' + issue.path + ': ' + issue.message);
+  if (!existsSync(join(root, COMPILED_PATH))) {
+    console.error(COMPILED_PATH + ' is missing. Run npm run knowledge:build first; the manifest records the compiled counts.');
     process.exit(1);
   }
+  const knowledge = readCompiledKnowledge(root);
   const catalogueCheck = spawnSync(
     process.execPath,
     [join(root, 'node_modules', 'tsx', 'dist', 'cli.mjs'), 'scripts/knowledge-catalogue.ts', '--check'],
@@ -226,7 +231,7 @@ function pack(): void {
     schemaVersion: 1,
     sourceRevision: revision,
     sourceDate: revisionDate,
-    counts: compiled.knowledge.counts,
+    counts: knowledge.counts,
     note: 'Generated from knowledge/ by npm run knowledge:package. The catalogue and README are derived files.',
   };
 
