@@ -36,19 +36,10 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   return <section className="library-section"><h2>{title}</h2>{children}</section>;
 }
 
-const noteCategoryWords: Record<NoteCategory, { zh: string; en: string; descriptionZh: string; descriptionEn: string }> = {
-  topic: {
-    zh: '时代专题', en: 'Period topics',
-    descriptionZh: '从先秦到清近代，循时代认识代表作品。', descriptionEn: 'Meet representative works from pre-Qin to the modern era.',
-  },
-  path: {
-    zh: '阅读路径', en: 'Reading paths',
-    descriptionZh: '沿书体、碑帖与实物关系，串起一组作品。', descriptionEn: 'Follow scripts, modelbooks and material connections across works.',
-  },
-  'close-reading': {
-    zh: '单篇细读', en: 'Close readings',
-    descriptionZh: '从一处题额、字口或残笔进入具体作品。', descriptionEn: 'Enter a work through a heading, a stroke or a broken edge.',
-  },
+const noteCategoryWords: Record<NoteCategory, { zh: string; en: string }> = {
+  topic: { zh: '时代专题', en: 'Period topics' },
+  path: { zh: '阅读路径', en: 'Reading paths' },
+  'close-reading': { zh: '单篇细读', en: 'Close readings' },
 };
 
 const notePeriodWords: Record<NotePeriod, { zh: string; en: string }> = {
@@ -63,127 +54,71 @@ const notePeriodWords: Record<NotePeriod, { zh: string; en: string }> = {
   tang: { zh: '唐', en: 'Tang' },
 };
 
-const noteCategories: NoteCategory[] = ['topic', 'path', 'close-reading'];
-
-function NoteIndex() {
-  const { locale, strings } = useLocale();
-  const zh = locale === 'zh';
-  const [query, setQuery] = useState('');
-  const [category, setCategory] = useState<NoteCategory | 'all'>('all');
-  const [period, setPeriod] = useState<NotePeriod | 'all'>('all');
-  const categoryNotes = libraryNotes.filter((entry) => category === 'all' || entry.guide?.category === category);
-  const periods = notePeriodsList.filter((value) => categoryNotes.some((entry) => entry.guide?.period === value));
-  const entries = categoryNotes.filter((entry) =>
-    (period === 'all' || entry.guide?.period === period) && matchesQuery(entry, query));
-  const activeCategory = category === 'all' ? null : noteCategoryWords[category];
-  const reset = () => { setQuery(''); setCategory('all'); setPeriod('all'); };
-  return <div className="notes-index">
-    <header className="library-head notes-head">
-      <p className="notes-eyebrow">{zh ? '沿时代读书，循问题读帖' : 'Read by period. Follow a question.'}</p>
-      <h1>{zh ? '读帖笔记' : 'Reading notes'}</h1>
-      <p className="library-lede">{zh
-        ? `${totals.notes} 篇笔记，分为时代专题、阅读路径与单篇细读。先选一条入口，再回到作品与实物。`
-        : `${totals.notes} notes across period topics, reading paths and close readings. Choose a way in, then return to the works and witnesses.`}</p>
-    </header>
-    <div className="note-categories" role="group" aria-label={zh ? '笔记分类' : 'Note categories'}>
-      {noteCategories.map((value) => {
-        const words = noteCategoryWords[value];
-        const count = libraryNotes.filter((entry) => entry.guide?.category === value).length;
-        return <button type="button" key={value} aria-pressed={category === value}
-          onClick={() => { setCategory(category === value ? 'all' : value); setPeriod('all'); }}>
-          <span className="note-category__name">{zh ? words.zh : words.en}</span>
-          <span className="note-category__count">{count}</span>
-          <span className="note-category__description">{zh ? words.descriptionZh : words.descriptionEn}</span>
-        </button>;
-      })}
-    </div>
-    <div className="notes-tools">
-      <label className="notes-search">
-        <span className="visually-hidden">{zh ? '搜索读帖笔记' : 'Search reading notes'}</span>
-        <input type="search" value={query} onChange={(event) => setQuery(event.target.value)}
-          placeholder={zh ? '搜索笔记、作品或书家' : 'Search notes, works or calligraphers'} />
-      </label>
-      <label className="notes-period">
-        <span>{zh ? '时代' : 'Period'}</span>
-        <select value={period} onChange={(event) => setPeriod(event.target.value as NotePeriod | 'all')}>
-          <option value="all">{zh ? '全部时代' : 'All periods'}</option>
-          {periods.map((value) => <option key={value} value={value}>{zh ? notePeriodWords[value].zh : notePeriodWords[value].en}</option>)}
-        </select>
-      </label>
-    </div>
-    <section className="notes-results" aria-labelledby="notes-results-title">
-      <div className="notes-results__head">
-        <h2 id="notes-results-title">{activeCategory ? (zh ? activeCategory.zh : activeCategory.en) : (zh ? '全部笔记' : 'All notes')}</h2>
-        <span role="status">{zh ? `${entries.length} 篇` : `${entries.length} ${entries.length === 1 ? 'note' : 'notes'}`}</span>
-      </div>
-      {(category !== 'all' || period !== 'all' || query) && <button type="button" className="notes-reset" onClick={reset}>
-        {zh ? '清除筛选' : 'Clear filters'}
-      </button>}
-      {entries.length ? <ul className="note-grid">
-        {entries.map((entry) => {
-          const guide = entry.guide!;
-          const words = noteCategoryWords[guide.category!];
-          const body = locale === 'en' && guide.en ? guide.en : guide.zh;
-          return <li key={entry.id}>
-            <article className="note-card">
-              <div className="note-card__tags">
-                <span>{zh ? words.zh : words.en}</span>
-                {guide.period && <span>{zh ? notePeriodWords[guide.period].zh : notePeriodWords[guide.period].en}</span>}
-                {guide.state === 'draft' && <span className="note-card__draft">{strings.reviewDraft}</span>}
-              </div>
-              <h3><a href={libraryHref(entry)}>{noteDisplayTitle(zh ? entry.titleZh : entry.titleEn || entry.titleZh)}</a></h3>
-              <p className="note-card__excerpt">{noteExcerpt(body, zh ? 96 : 150)}</p>
-              <p className="note-card__meta">{zh ? `涉及 ${guide.works.length} 篇作品` : `${guide.works.length} ${guide.works.length === 1 ? 'work' : 'works'}`}</p>
-            </article>
-          </li>;
-        })}
-      </ul> : <div className="notes-empty" role="status">
-        <p>{zh ? '没有符合条件的笔记。' : 'No notes match these filters.'}</p>
-        <button type="button" onClick={reset}>{zh ? '查看全部笔记' : 'View all notes'}</button>
-      </div>}
-    </section>
-  </div>;
-}
-
 const notePeriodsList = Object.keys(notePeriodWords) as NotePeriod[];
 
 function Index({ kind }: { kind: KnowledgeKind }) {
-  if (kind === 'notes') return <NoteIndex />;
   const { locale } = useLocale();
   const t = words[locale];
+  const zh = locale === 'zh';
+  const isNotes = kind === 'notes';
   const [query, setQuery] = useState('');
+  const [period, setPeriod] = useState<NotePeriod | 'all'>('all');
   const searching = Boolean(query.trim());
-  const entries = libraryEntries.filter((entry) => entry.kind === kind && (!searching || matchesQuery(entry, query)));
+  const notePeriodOptions = notePeriodsList.filter((value) =>
+    libraryNotes.some((entry) => entry.guide?.period === value));
+  const entries = (isNotes ? libraryNotes : libraryEntries.filter((entry) => entry.kind === kind))
+    .filter((entry) => (!searching || matchesQuery(entry, query))
+      && (!isNotes || period === 'all' || entry.guide?.period === period));
   const groups = new Map<string, LibraryEntry[]>();
   for (const entry of entries) {
-    const label = entry.kind === 'people' && entry.guide?.dynastyId
-      ? dynastyLabel(entry.guide.dynastyId, locale)
-      : entry.work && !searching
-        ? dynastyLabel(entry.work.dynastyId, locale)
-        : t[entry.kind];
+    const label = isNotes
+      ? (zh ? noteCategoryWords[entry.guide!.category!].zh : noteCategoryWords[entry.guide!.category!].en)
+      : entry.kind === 'people' && entry.guide?.dynastyId
+        ? dynastyLabel(entry.guide.dynastyId, locale)
+        : entry.work && !searching
+          ? dynastyLabel(entry.work.dynastyId, locale)
+          : t[entry.kind];
     const group = groups.get(label) ?? [];
     group.push(entry);
     groups.set(label, group);
   }
+  const reset = () => { setQuery(''); setPeriod('all'); };
   return <>
     <header className="library-head">
-      <h1>{kind === 'works' ? t.title : t[kind]}</h1>
+      <h1>{isNotes ? t.notes : kind === 'works' ? t.title : t[kind]}</h1>
       <p className="library-lede">{locale === 'zh'
-        ? `共 ${totals.works} 部作品 · ${totals.people} 位书家 · ${totals.notes} 篇读帖笔记${kind === 'works' ? '，依时代编次' : ''}`
-        : `${totals.works} works · ${totals.people} calligraphers · ${totals.notes} reading notes${kind === 'works' ? ', arranged by period' : ''}`}</p>
+        ? `共 ${totals.works} 部作品 · ${totals.people} 位书家 · ${totals.notes} 篇读帖笔记${kind === 'works' ? '，依时代编次' : isNotes ? '，分时代专题、阅读路径与单篇细读' : ''}`
+        : `${totals.works} works · ${totals.people} calligraphers · ${totals.notes} reading notes${kind === 'works' ? ', arranged by period' : isNotes ? ', across period topics, reading paths and close readings' : ''}`}</p>
     </header>
     <div className="library-tools">
       <nav aria-label={t.library}>{tabs.map((tab) => <a key={tab} href={tabHref(tab)} aria-current={tab === kind ? 'page' : undefined}>{t[tab]}</a>)}</nav>
-      <input type="search" aria-label={t.search} placeholder={t.search} value={query} onChange={(event) => setQuery(event.target.value)} />
+      <div className="library-tools__filters">
+        {isNotes && <label className="library-period">
+          <span>{zh ? '时代' : 'Period'}</span>
+          <select value={period} onChange={(event) => setPeriod(event.target.value as NotePeriod | 'all')}>
+            <option value="all">{zh ? '全部时代' : 'All periods'}</option>
+            {notePeriodOptions.map((value) => <option key={value} value={value}>{zh ? notePeriodWords[value].zh : notePeriodWords[value].en}</option>)}
+          </select>
+        </label>}
+        <input type="search" aria-label={t.search} placeholder={t.search} value={query} onChange={(event) => setQuery(event.target.value)} />
+      </div>
     </div>
     {Array.from(groups, ([label, group]) => <section className="library-shelf" key={label}>
       <h2>{label} <small>{group.length}</small></h2>
-      <ul className="library-index">{group.map(entry => <li key={entry.id}>
-        <EntryLink entry={entry} />
-        {entry.work ? <small>{dynastyLabel(entry.work.dynastyId, locale, entry.work.dynastyQualifier)}</small> : null}
-      </li>)}</ul>
+      <ul className={'library-index' + (isNotes ? ' library-index--notes' : '')}>{group.map(entry => {
+        const guide = entry.guide;
+        return <li key={entry.id}>
+          {isNotes
+            ? <a href={libraryHref(entry)}>{noteDisplayTitle(locale === 'zh' ? entry.titleZh : entry.titleEn || entry.titleZh)}</a>
+            : <EntryLink entry={entry} />}
+          {isNotes
+            ? <small>{guide?.period ? notePeriodWords[guide.period][locale] : (zh ? '跨代' : 'Cross-period')}</small>
+            : entry.work ? <small>{dynastyLabel(entry.work.dynastyId, locale, entry.work.dynastyQualifier)}</small> : null}
+          {isNotes && guide && <p className="library-index__note">{noteExcerpt(locale === 'en' && guide.en ? guide.en : guide.zh, zh ? 96 : 150)}</p>}
+        </li>;
+      })}</ul>
     </section>)}
-    {!entries.length && <p role="status">{t.empty} <button onClick={() => setQuery('')}>{t.clear}</button></p>}
+    {!entries.length && <p role="status">{isNotes ? (zh ? '没有符合条件的笔记。' : 'No notes match these filters.') : t.empty} <button onClick={reset}>{isNotes ? (zh ? '查看全部笔记' : 'View all notes') : t.clear}</button></p>}
   </>;
 }
 

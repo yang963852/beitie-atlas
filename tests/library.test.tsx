@@ -115,29 +115,28 @@ describe('reading notes index', () => {
   it('groups all notes into the three reading categories in editorial order', () => {
     window.history.replaceState(null, '', '#/library/notes');
     const { container } = render(<App />);
-    expect(container.querySelectorAll('.note-card')).toHaveLength(28);
-    const titles = Array.from(container.querySelectorAll('.note-card h3'), (heading) => heading.textContent);
+    expect(screen.getByRole('link', { name: '读帖笔记' })).toHaveAttribute('aria-current', 'page');
+    expect(container.querySelectorAll('.library-index--notes > li')).toHaveLength(28);
+    const titles = Array.from(container.querySelectorAll('.library-index--notes a'), (link) => link.textContent);
     expect(titles.slice(0, 3)).toEqual(['先秦——青铜、石鼓与竹简', '秦汉——统一文字与隶书登场', '魏晋——名家、信札与复制']);
     expect(titles.slice(8, 10)).toEqual(['隶变——从青铜到汉碑', '楷化——从钟繇到唐楷']);
     expect(titles.at(-1)).toBe('读《灵飞经》四十三行本，先把“传钟绍京”与可见字迹分开');
     expect(titles.every((title) => !/^\d+｜/.test(title ?? ''))).toBe(true);
-    expect(screen.getByRole('button', { name: /时代专题/ })).toHaveTextContent('8');
-    expect(screen.getByRole('button', { name: /阅读路径/ })).toHaveTextContent('6');
-    expect(screen.getByRole('button', { name: /单篇细读/ })).toHaveTextContent('14');
+    const shelves = Array.from(container.querySelectorAll('.library-shelf h2'), (heading) => heading.textContent?.trim());
+    expect(shelves).toEqual(['时代专题 8', '阅读路径 6', '单篇细读 14']);
   });
 
-  it('combines category and period filters and clears them from the empty state', () => {
+  it('filters notes by period and clears the filter from the empty state', () => {
     window.history.replaceState(null, '', '#/library/notes');
     const { container } = render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /时代专题/ }));
-    expect(container.querySelectorAll('.note-card')).toHaveLength(8);
     fireEvent.change(screen.getByRole('combobox'), { target: { value: 'song' } });
-    expect(container.querySelectorAll('.note-card')).toHaveLength(1);
+    expect(container.querySelectorAll('.library-index--notes > li')).toHaveLength(1);
+    expect(container.querySelectorAll('.library-shelf')).toHaveLength(1);
     expect(screen.getByRole('link', { name: '宋代——刻帖、墨迹与士人书' })).toBeVisible();
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: '不存在的笔记' } });
     expect(screen.getByText('没有符合条件的笔记。')).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: '查看全部笔记' }));
-    expect(container.querySelectorAll('.note-card')).toHaveLength(28);
+    expect(container.querySelectorAll('.library-index--notes > li')).toHaveLength(28);
     expect(screen.getByRole('searchbox')).toHaveValue('');
     expect(screen.getByRole('combobox')).toHaveValue('all');
   });
@@ -146,7 +145,7 @@ describe('reading notes index', () => {
     window.history.replaceState(null, '', '#/library/notes');
     const { container } = render(<App />);
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: '沈尹默' } });
-    expect(container.querySelectorAll('.note-card')).toHaveLength(2);
+    expect(container.querySelectorAll('.library-index--notes > li')).toHaveLength(2);
     expect(screen.getByRole('link', { name: '帖学——刻帖的谱系' })).toHaveAttribute('href', '#/note/path-05-modelbook');
     expect(screen.getByRole('link', { name: '清近代——碑学与日常书写' })).toHaveAttribute('href', '#/note/essay-08-qing-modern');
     expect(container.querySelector('a[href^="#/work/"]')).toBeNull();
@@ -156,19 +155,21 @@ describe('reading notes index', () => {
   it('keeps cross-period reading paths out of a single-period filter', () => {
     window.history.replaceState(null, '', '#/library/notes');
     const { container } = render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /阅读路径/ }));
-    expect(container.querySelectorAll('.note-card')).toHaveLength(6);
-    expect(screen.getByRole('combobox').querySelectorAll('option')).toHaveLength(1);
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'pre-qin' } });
+    expect(container.querySelectorAll('.library-index--notes > li')).toHaveLength(1);
+    const shelves = Array.from(container.querySelectorAll('.library-shelf h2'), (heading) => heading.textContent?.trim());
+    expect(shelves).toEqual(['时代专题 1']);
   });
 
-  it('switches note labels, titles and excerpts to English', () => {
+  it('switches note labels, titles and glosses to English', () => {
     window.history.replaceState(null, '', '#/library/notes');
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'EN' }));
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Reading notes');
     expect(screen.getByRole('link', { name: 'Pre-Qin — Bronzes, Stone Drums and Bamboo Slips' })).toBeVisible();
-    expect(screen.getByRole('button', { name: /Close readings/ })).toHaveTextContent('14');
-    expect(screen.getAllByText('1 work')).toHaveLength(14);
+    const shelves = Array.from(document.querySelectorAll('.library-shelf h2'), (heading) => heading.textContent?.trim());
+    expect(shelves).toEqual(['Period topics 8', 'Reading paths 6', 'Close readings 14']);
+    expect(document.querySelectorAll('.library-index--notes .library-index__note')).toHaveLength(28);
   });
 });
 
