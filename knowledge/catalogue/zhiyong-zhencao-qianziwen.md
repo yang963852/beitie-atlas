@@ -19,7 +19,7 @@ Thousand Character Classic in Regular and Cursive Script
 
 书体：真书、草书
 
-延伸阅读：[智永](../people/zhi-yong.md)
+延伸阅读：[真草千字文](../works/zhiyong-zhencao-qianziwen.md) · [智永](../people/zhi-yong.md)
 
 作品待考与说明
 

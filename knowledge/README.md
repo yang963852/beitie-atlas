@@ -13,6 +13,7 @@
 - [大盂鼎](works/dayu-ding.md)
 - [多宝塔感应碑](works/duobao-ta-bei.md)
 - [黄州寒食诗帖](works/hanshi.md)
+- [急就章](works/huang-xiang-jijiuzhang.md)
 - [大唐三藏圣教序碑](works/ji-wang-shengjiao-xu.md)
 - [九成宫醴泉铭](works/jiuchenggong-liquan-ming.md)
 - [祭侄文稿](works/jizhi.md)
@@ -39,6 +40,7 @@
 - [道德经](works/zhao-mengfu-daodejing.md)
 - [行书跋沈尹默论书札卷](works/zhao-puchu-shen-colophon.md)
 - [郑文公碑](works/zheng-wengong.md)
+- [真草千字文](works/zhiyong-zhencao-qianziwen.md)
 
 ## 书家
 

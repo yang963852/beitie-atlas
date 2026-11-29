@@ -20,7 +20,7 @@
 
 书体：章草
 
-延伸阅读：[皇象](../people/huang-xiang.md)
+延伸阅读：[急就章](../works/huang-xiang-jijiuzhang.md) · [皇象](../people/huang-xiang.md)
 
 作品待考与说明
 
