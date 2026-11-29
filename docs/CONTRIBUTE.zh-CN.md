@@ -72,7 +72,7 @@
 
 第三方图片可给原始链接；申请收录图片时附作者、来源、许可和署名方式。
 
-想新写一篇，可以在 [作品](../knowledge/works)、[书家](../knowledge/people)、[读帖笔记](../knowledge/notes)或[实物](../knowledge/objects)目录点 **Add file → Create new file**，用小写英文字母、数字与短横线起一个便于引用的文件名，以 `.md` 结尾。在本地检出中，`npm run contrib:new -- work yan-qinli-bei`（类型可为 `work`、`object`、`person`、`note`、`place`、`source`）会按模板建好文件并校验文件名；已存在的记录不会被覆盖。先复制对应的[中文模板](../knowledge/_templates/)，把 `schemaVersion: 2` 保留在顶部。作品与实物的日期、署名、出处和审核状态写在 YAML；背景、待考和导读写进正文。参考[现有作品](../knowledge/works/yan-qinli-bei.md)，正文用下列结构：
+想新写一篇，可以在 [作品](../knowledge/works)、[书家](../knowledge/people)、[读帖笔记](../knowledge/notes)或[实物](../knowledge/objects)目录点 **Add file → Create new file**，用小写英文字母、数字与短横线起一个便于引用的文件名，以 `.md` 结尾。在本地检出中，`npm run contrib:new -- work yan-qinli-bei`（类型可为 `work`、`object`、`person`、`note`、`place`、`source`）会按模板建好文件并校验文件名；已存在的记录不会被覆盖。先复制对应的[中文模板](../knowledge/_templates/)，把 `schemaVersion: 2` 保留在顶部。作品与实物的日期、署名、出处和审核状态写在 YAML；背景、待考和导读写进正文。人物页不填写 `works`、`objects`：编译器按作品与实物的署名、作品导读的 `guidePeople` 以及实物所属作品自动推导。参考[现有作品](../knowledge/works/yan-qinli-bei.md)，正文用下列结构：
 
 ```markdown
 ---
