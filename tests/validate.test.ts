@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getDataset, getValidationReport } from '../src/domain/data';
+import { getDataset } from '../src/domain/data';
 import { validateDataset } from '../src/domain/validate';
 
 type Mutable = {
@@ -343,10 +343,6 @@ describe('data validation', () => {
     );
     expect(backlog).toHaveLength(1);
     expect(backlog[0].message).toContain('2 record(s)');
-  });
-
-  it('walks the bundled corpus once and reuses that report', () => {
-    expect(getValidationReport()).toBe(getValidationReport());
   });
 
   it('accepts a printed catalogue cited by page instead of by URL', () => {

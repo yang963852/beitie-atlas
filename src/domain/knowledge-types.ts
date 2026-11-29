@@ -42,6 +42,17 @@ export interface KnowledgeRelation {
   state: ReviewState;
 }
 
+/**
+ * The validator's summary, computed once at build time and published with the
+ * compiled interface. A reader can show the warning count without importing the
+ * validator; the validator itself stays on the build side.
+ */
+export interface KnowledgeQuality {
+  errors: number;
+  warnings: number;
+  warningCodes: Record<string, number>;
+}
+
 export function knowledgeSourceIds(articles: KnowledgeArticle[], relations: KnowledgeRelation[]): string[] {
   return [...articles.flatMap(article => article.sources), ...relations.flatMap(relation => relation.sourceRefs)];
 }

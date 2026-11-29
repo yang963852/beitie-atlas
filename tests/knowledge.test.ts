@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { cataloguePages } from '../scripts/lib/catalogue';
 import { compileKnowledge } from '../scripts/lib/knowledge-compiler';
 import { splitFrontmatter } from '../scripts/lib/knowledge-schema';
+import { getQuality } from '../src/domain/data';
 
 const compiled = compileKnowledge(process.cwd());
 
@@ -27,6 +28,21 @@ describe('knowledge authoring format', () => {
     expect(compiled.issues).toEqual([]);
     expect(compiled.knowledge.counts.works).toBe(173);
     expect(compiled.knowledge.counts.objects).toBe(188);
+  });
+
+  it('publishes the validator summary with the interface', () => {
+    const warningCodes: Record<string, number> = {};
+    for (const warning of compiled.validation.warnings) {
+      warningCodes[warning.code] = (warningCodes[warning.code] ?? 0) + 1;
+    }
+    expect(compiled.knowledge.quality).toEqual({
+      errors: 0,
+      warnings: compiled.validation.warnings.length,
+      warningCodes,
+    });
+    // The browser reads the same summary from the compiled file instead of
+    // re-running the validator.
+    expect(getQuality()).toEqual(compiled.knowledge.quality);
   });
 
   it('generates catalogue pages with witness anchors and source links', () => {
