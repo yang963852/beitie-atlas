@@ -20,7 +20,7 @@ collectionKind: collection-institution
 collectionPlace: place-songjiang-museum
 collectionSources:
   - src-shm-jijiu-zhang
-collectionAccessedAt: 2026-11-28
+collectionAccessedAt: 2026-11-29
 collectionAsOf: null
 collectionNoteZh: 上海博物馆页面称重刻碑石今在松江博物馆；未记藏品号、展室或入藏日期。
 events: []

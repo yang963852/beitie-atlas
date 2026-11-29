@@ -20,7 +20,7 @@ collectionKind: unknown
 collectionPlace: null
 collectionSources:
   - src-anhuinews-deng-baishicaotangji
-collectionAccessedAt: 2026-11-28
+collectionAccessedAt: 2026-11-29
 collectionAsOf: null
 collectionNoteZh: 所引报道未给机构藏所；二手材料关于日本收藏的说法不作为当前收藏地证据。
 events: []

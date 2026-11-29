@@ -22,7 +22,7 @@ collectionKind: collection-institution
 collectionPlace: place-palace-museum
 collectionSources:
   - src-dpm-zhao-daodejing-forgery
-collectionAccessedAt: 2026-11-28
+collectionAccessedAt: 2026-11-29
 collectionAsOf: null
 collectionNoteZh: 故宫博物院页面明记“故宫博物院藏”；未给藏品号、展室或入藏日期。
 events: []

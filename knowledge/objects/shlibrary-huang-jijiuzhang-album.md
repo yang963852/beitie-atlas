@@ -20,7 +20,7 @@ collectionKind: collection-institution
 collectionPlace: place-shanghai-library
 collectionSources:
   - src-shm-jijiu-zhang
-collectionAccessedAt: 2026-11-28
+collectionAccessedAt: 2026-11-29
 collectionAsOf: null
 collectionNoteZh: 上海博物馆展览页记藏所为上海图书馆。CI00005325是展览页标识，本记录不据此编写藏品号。
 events: []
