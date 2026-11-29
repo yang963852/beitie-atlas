@@ -207,6 +207,7 @@ export const zhStrings: Strings = {
   eventTypeLabels: zhVocab.eventType,
   survivalLabels: zhVocab.survival,
   certaintyLabels: zhVocab.certainty,
+
   crashTitle: '页面未能显示',
   crashBody:
     '这次渲染在记录显示完成前中断了。数据没有变动，可以返回图录另开一条记录；若反复出现，请把下面的报错附在 issue 里。',

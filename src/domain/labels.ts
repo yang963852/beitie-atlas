@@ -22,6 +22,8 @@ import type {
   DATE_MEANINGS,
   EVENT_TYPES,
   LOCATION_KINDS,
+  NOTE_CATEGORIES,
+  NOTE_PERIODS,
   OBJECT_TYPES,
   RELATIONSHIP_TYPES,
   STUDY_CATEGORIES,
@@ -202,4 +204,40 @@ export const enVocab: VocabLabels = {
   },
   precision: { site: 'site', institution: 'institution', city: 'city', region: 'region' },
   relationship: { 'rubbing-of': 'Rubbing of', 'recarving-of': 'Recarving of', 'fragment-of': 'Fragment of' },
+};
+
+/** Reading-note vocabularies, used only by the lazy library route. */
+export interface NoteVocabLabels {
+  noteCategory: Keys<typeof NOTE_CATEGORIES>;
+  notePeriod: Keys<typeof NOTE_PERIODS>;
+}
+
+export const zhNoteVocab: NoteVocabLabels = {
+  noteCategory: { topic: '时代专题', path: '阅读路径', 'close-reading': '单篇细读' },
+  notePeriod: {
+    'pre-qin': '先秦',
+    'qin-han': '秦汉',
+    'wei-jin': '魏晋',
+    'northern-southern': '南北朝',
+    'sui-tang': '隋唐',
+    song: '宋代',
+    'yuan-ming': '元明',
+    'qing-modern': '清近代',
+    tang: '唐',
+  },
+};
+
+export const enNoteVocab: NoteVocabLabels = {
+  noteCategory: { topic: 'Period topics', path: 'Reading paths', 'close-reading': 'Close readings' },
+  notePeriod: {
+    'pre-qin': 'Pre-Qin',
+    'qin-han': 'Qin and Han',
+    'wei-jin': 'Wei and Jin',
+    'northern-southern': 'Northern and Southern Dynasties',
+    'sui-tang': 'Sui and Tang',
+    song: 'Song',
+    'yuan-ming': 'Yuan and Ming',
+    'qing-modern': 'Qing and modern',
+    tang: 'Tang',
+  },
 };

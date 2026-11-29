@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { useLocale } from '../i18n';
 import { isReleaseBuild } from '../domain/build';
+import { href } from '../domain/route';
 import { EDITION_LABEL } from '../domain/version';
 import type { createClassroom } from './classroom-scene';
 import { LocaleSwitch } from './LocaleSwitch';
@@ -96,11 +97,11 @@ export function OpeningDesk({ enter, openPlate }: { enter: () => void; openPlate
       <nav className="desk__library" aria-label={locale === 'zh' ? '项目入口' : 'Project links'}>
         {!isReleaseBuild && <span>{EDITION_LABEL[locale]}</span>}
         <LocaleSwitch className="langswitch langswitch--desk" />
-        <a href="#/about">{strings.navAbout}</a>
-        <a href="#/join">{strings.navJoin}</a>
-        <a href="#/library"><span className="desk__seal" aria-hidden="true">碑</span>{locale === 'zh' ? '读帖' : 'Reading room'}</a>
+        <a href={href({ type: 'about' })}>{strings.navAbout}</a>
+        <a href={href({ type: 'join' })}>{strings.navJoin}</a>
+        <a href={href({ type: 'library' })}><span className="desk__seal" aria-hidden="true">碑</span>{locale === 'zh' ? '读帖' : 'Reading room'}</a>
       </nav>
-      <a className="desk__credit" href="#/object/witness-lanting" onClick={event => {
+      <a className="desk__credit" href={href({ type: 'object', id: 'witness-lanting' })} onClick={event => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         openPlate();
@@ -108,7 +109,7 @@ export function OpeningDesk({ enter, openPlate }: { enter: () => void; openPlate
         {locale === 'zh' ? '帖影 · 兰亭序神龙本（局部）' : 'Plate · Shenlong copy (detail)'}
       </a>
       <h1 id="opening-title">
-        <a className="desk__paper" href="#catalogue" onClick={open}>
+        <a className="desk__paper" href={href({ type: 'catalogue' })} onClick={open}>
           <span className="desk__words"><span>{strings.taglineLead}</span><span>{strings.tagline}</span></span>
           <span className="visually-hidden">{strings.enterCatalogue}</span>
         </a>
