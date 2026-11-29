@@ -10,11 +10,13 @@ Mao Gong Ding, the Cauldron of Duke Mao
 
 西周宣王时，毛公作鼎记宣王册命与赏赐，腹内壁铭三十二行、近五百字，是现存铭文最长的青铜器。铭文庄重饱满、结体谨严，篇幅足以呈现西周晚期金文的完整面貌，是金文学习中常被指定为范本的一件。
 
-[出处 1](#ref-src-npm-maogong)
+[出处 1](#ref-src-npm-maogong)、[出处 2](#ref-src-dpm-maogong-rubbing)
 
 - 未署名 · 未署名（有明确记载） 铭文记宣王册命毛公、毛公作鼎，书手未署名。 [出处 1](#ref-src-npm-maogong)
 
 书体：金文
+
+延伸阅读：[毛公鼎](../works/maogong-ding.md)
 
 作品待考与说明
 
@@ -53,5 +55,9 @@ Mao Gong Ding
 <a name="ref-src-npm-maogong"></a>
 
 1. 國立故宮博物院 National Palace Museum · [毛公鼎](<https://digitalarchive.npm.gov.tw/Antique/Content?uid=1438&Dept=U>)。定位：器名、時代與腹內紀事銘文全文；館方著錄為西周晚期，銘文三十餘行。查阅于 2026-11-25。
+
+<a name="ref-src-dpm-maogong-rubbing"></a>
+
+2. 故宫博物院 The Palace Museum · [拓毛公鼎轴](<https://www.dpm.org.cn/collection/impres/259354.html>)。定位：藏品号“新00157109”；“简介”（纸本、陈介祺、纵174厘米横84厘米、全形拓并铭文靴形拓“二纸32行行17字”、毛公鼎1843年岐山出土、499字说、1852年陈介祺购得）；页面主图。查阅于 2026-11-29。
 
 [作品源稿](../../knowledge/works/maogong-ding.md) · [返回知识总目](../README.md)
