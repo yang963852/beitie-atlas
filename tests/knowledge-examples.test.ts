@@ -57,8 +57,27 @@ describe('five worked examples', () => {
     expect(work('shen-yinmo-dakai-jia').compositionDate.meaning).toBe('publication');
     expect(work('zhao-puchu-shen-colophon').compositionDate.startYear).toBe(1976);
     expect(work('zhao-puchu-shen-colophon').compositionDate.meaning).toBe('colophon');
-    expect(compiled.works).toHaveLength(166);
-    expect(compiled.objects).toHaveLength(179);
+    expect(compiled.works).toHaveLength(169);
+    expect(compiled.objects).toHaveLength(184);
+  });
+  it('keeps teaching-classics objects, attributions and unknowns separate', () => {
+    expect(work('huang-xiang-jijiuzhang').id).not.toBe(work('song-jijiuzhang').id);
+    const huangObjects = compiled.objects.filter((item) => item.workId === 'huang-xiang-jijiuzhang');
+    expect(huangObjects.map((item) => item.objectType).sort()).toEqual(['original-stele', 'rubbing']);
+    expect(object('huang-jijiuzhang-songjiang-stele').productionDate.startYear).toBe(1439);
+    expect(object('shlibrary-huang-jijiuzhang-album').productionDate.startYear).toBeNull();
+    expect(object('shlibrary-huang-jijiuzhang-album').currentCollection.placeId).toBe('place-shanghai-library');
+    expect(object('shlibrary-huang-jijiuzhang-album').version).toBeUndefined();
+
+    expect(object('dpm-zhao-daodejing-1316').productionDate.startYear).toBe(1316);
+    expect(object('dpm-zhao-daodejing-forgery').productionDate.startYear).toBeNull();
+    expect(object('dpm-zhao-daodejing-forgery').claims?.some((claim) => claim.stance === 'questions')).toBe(true);
+    expect(object('dpm-zhao-daodejing-forgery').dimensions?.raw).not.toContain('618.6');
+
+    expect(object('deng-baishicaotangji-six-panels').currentCollection.locationKind).toBe('unknown');
+    expect(object('deng-baishicaotangji-six-panels').currentCollection.placeId).toBeNull();
+    expect(work('deng-shiru-baishicaotangji').claims?.some((claim) => claim.noteZh === '报道转述，非馆藏著录。')).toBe(true);
+    expect(compiled.articles.some((article) => article.kind === 'works' && article.id === 'deng-shiru-baishicaotangji')).toBe(false);
   });
 });
 
