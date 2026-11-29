@@ -169,6 +169,7 @@
 - [贺捷表](catalogue/hejie-biao.md) · 0 件实物
 - [荐季直表](catalogue/jian-jizhi-biao.md) · 0 件实物
 - [天发神谶碑](catalogue/tianfa-shenchen-bei.md) · 1 件实物
+- [急就章](catalogue/huang-xiang-jijiuzhang.md) · 2 件实物
 - [宣示表](catalogue/xuanshi-biao.md) · 1 件实物
 - [走马楼吴简·嘉禾吏民田家莂](catalogue/zoumalou-wujian.md) · 1 件实物
 
@@ -301,6 +302,7 @@
 - [赵子昂游天冠山诗](catalogue/tianguanshan-poems.md) · 1 件实物
 - [行书杜工部行次昭陵诗卷](catalogue/xianyu-zhaoling.md) · 1 件实物
 - [洛神赋](catalogue/zhao-luoshen.md) · 1 件实物
+- [道德经](catalogue/zhao-mengfu-daodejing.md) · 2 件实物
 - [真镜庵募缘疏卷](catalogue/zhenjing-an-muyuan-shu.md) · 1 件实物
 
 ### 明
@@ -319,6 +321,7 @@
 ### 清
 
 - [三希堂法帖](catalogue/sanxitang-fatie.md) · 1 件实物
+- [白氏草堂记](catalogue/deng-shiru-baishicaotangji.md) · 1 件实物
 - [隶书五字横幅](catalogue/yi-wuzi.md) · 1 件实物
 - [林则徐游华山诗并序](catalogue/lin-zexu-huashan.md) · 1 件实物
 - [楷书诗轴](catalogue/deng-kaishu.md) · 1 件实物

@@ -6,9 +6,9 @@ dynastyId: qing
 dynastySource: src-dpm-deng-shiru-libo
 aliases: []
 state: reviewed
-works: [deng-kaishu, deng-xinzhou-shi]
-objects: []
-sources: [src-dpm-deng-shiru-libo, src-shm-deng-qianggua]
+works: [deng-kaishu, deng-xinzhou-shi, deng-shiru-baishicaotangji]
+objects: [deng-baishicaotangji-six-panels]
+sources: [src-dpm-deng-shiru-libo, src-shm-deng-qianggua, src-anhuinews-deng-baishicaotangji]
 ---
 
 # 邓石如
@@ -27,11 +27,14 @@ sources: [src-dpm-deng-shiru-libo, src-shm-deng-qianggua]
 
 本库所收[《楷书诗轴》](../works/deng-kaishu.md)为纸本墨迹；故宫另藏[《隶书新洲诗》轴](../works/deng-xinzhou-shi.md)，纸本，纵 134.7 厘米、横 62.6 厘米，款署「完白山人邓石如初稿」，故宫记其隶书「以汉人为宗，汲取篆书笔意，再将魏碑方整厚重的特点融入隶书当中」。[故宫博物院，邓琰隶书新洲诗轴](https://www.dpm.org.cn/collection/handwriting/228210.html) 上博另藏《篆书谦卦轴》，书于乾隆四十六年（1781），时年三十九，洪福楣捐赠。[上海博物馆，清邓石如篆书谦卦轴](https://www.shanghaimuseum.net/mu/frontend/pg/article/id/CI00005003)
 
+[《白氏草堂记》](../works/deng-shiru-baishicaotangji.md)目前依中安在线杨剑2016年报道收录为嘉庆九年（1804）六条屏。报道的“习篆优秀范本之一”是作者评价，非馆藏著录；当前藏所、尺寸与藏品号仍待机构来源，不据二手说法补写。[中安在线报道](https://ls.anhuinews.com/lsdczb/yw/201607/t20160720_4480440.html)
+
 
 ### 可临之作
 
 - [《楷书诗轴》](../works/deng-kaishu.md)：清邓石如的楷书诗轴；作品页未记诗名与尺寸。
 - [《隶书新洲诗》轴](../works/deng-xinzhou-shi.md)：故宫藏隶书立轴；馆方未记具体书写年份，只标朝代并推为晚年所作。
+- [《白氏草堂记》](../works/deng-shiru-baishicaotangji.md)：报道记1804年篆书六条屏；学习评价为报道转述，藏所与尺寸待考。
 
 ## English
 

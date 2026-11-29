@@ -25,8 +25,8 @@ describe('knowledge authoring format', () => {
 
   it('reports a clean compiled corpus and keeps stable work/object counts', () => {
     expect(compiled.issues).toEqual([]);
-    expect(compiled.knowledge.counts.works).toBe(166);
-    expect(compiled.knowledge.counts.objects).toBe(179);
+    expect(compiled.knowledge.counts.works).toBe(169);
+    expect(compiled.knowledge.counts.objects).toBe(184);
   });
 
   it('generates catalogue pages with witness anchors and source links', () => {
