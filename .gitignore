@@ -21,6 +21,10 @@ claude任务.md
 .obsidian/hotkeys.json
 .obsidian/plugins/
 /public/download/*.zip
+# The compiled interface is published at data/knowledge-v1.json by
+# `npm run knowledge:package`; Vite copies it into the build. Generated, never
+# authored: a fork rebuilds it from knowledge/.
+/public/data/
 
 # The compiled knowledge interface is a build artefact. `npm run knowledge:build`
 # rebuilds it before dev, build and check; a fork never carries it.

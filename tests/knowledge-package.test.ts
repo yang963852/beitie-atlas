@@ -1,9 +1,9 @@
 import { spawnSync } from 'node:child_process';
-import { chmodSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { buildZipArchive, packageKnowledgeFiles } from '../scripts/knowledge-package';
+import { buildZipArchive, packageKnowledgeFiles, publishCompiledInterface } from '../scripts/knowledge-package';
 
 /** Reads the entry names from the ZIP central directory, in stored order. */
 function entryNames(archive: Buffer): string[] {
@@ -56,6 +56,36 @@ describe('knowledge download package', () => {
     const forward = buildZipArchive(new Map(entries));
     const reversed = buildZipArchive(new Map([...entries].reverse()));
     expect(reversed.equals(forward)).toBe(true);
+  });
+});
+
+describe('published compiled interface', () => {
+  const created: string[] = [];
+
+  afterEach(() => {
+    while (created.length > 0) {
+      const root = created.pop();
+      if (root) rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('copies the compiled interface under public/data byte for byte', () => {
+    const root = mkdtempSync(join(tmpdir(), 'beitie-publish-'));
+    created.push(root);
+    mkdirSync(join(root, 'data', 'index'), { recursive: true });
+    const bytes = Buffer.from('{"formatVersion":"beitie-knowledge/1"}\n', 'utf8');
+    writeFileSync(join(root, 'data', 'index', 'knowledge-v1.json'), bytes);
+
+    const published = publishCompiledInterface(root);
+
+    expect(published).toBe(join(root, 'public', 'data', 'knowledge-v1.json'));
+    expect(readFileSync(published).equals(bytes)).toBe(true);
+  });
+
+  it('refuses to publish when the interface has not been compiled', () => {
+    const root = mkdtempSync(join(tmpdir(), 'beitie-publish-'));
+    created.push(root);
+    expect(() => publishCompiledInterface(root)).toThrow(/knowledge-v1\.json is missing/);
   });
 });
 

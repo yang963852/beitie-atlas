@@ -12,10 +12,11 @@
 
 import { spawnSync } from 'node:child_process';
 import { deflateRawSync } from 'node:zlib';
-import { existsSync, mkdirSync, readFileSync, readdirSync, lstatSync, writeFileSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, lstatSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { catalogueKnowledge, syncCatalogue } from './knowledge-catalogue';
+import { COMPILED_PATH, writeCompiledKnowledge } from './lib/knowledge-compiler';
 
 const root = process.cwd();
 const outputDir = join(root, 'public', 'download');
@@ -166,6 +167,24 @@ export function buildZipArchive(files: Map<string, Buffer>): Buffer {
   return Buffer.concat([...localParts, centralDirectory, end]);
 }
 
+/**
+ * Publishes the compiled interface under `public/data/`, which Vite copies to
+ * the site root. The URL is stable across builds, unlike the build-hashed
+ * JavaScript chunks, so README and `public/llms.txt` can point downstream tools
+ * at one address. The copy is byte-for-byte the file the browser also consumes.
+ * Both outputs are ignored by Git: the interface is generated, never authored.
+ */
+export function publishCompiledInterface(rootDir: string): string {
+  const source = join(rootDir, COMPILED_PATH);
+  if (!existsSync(source)) {
+    throw new Error(COMPILED_PATH + ' is missing. Run npm run knowledge:compile first.');
+  }
+  const target = join(rootDir, 'public', 'data', 'knowledge-v1.json');
+  mkdirSync(dirname(target), { recursive: true });
+  copyFileSync(source, target);
+  return target;
+}
+
 function pack(): void {
   const sourceState = spawnSync('git', ['status', '--porcelain', '--untracked-files=all', '--',
     'knowledge', 'docs/CONTRIBUTE.zh-CN.md', 'LICENSE', 'NOTICE.md'], { cwd: root, encoding: 'utf8' });
@@ -180,7 +199,11 @@ function pack(): void {
   }
   const appVersion = packageManifest.version;
 
-  const knowledge = catalogueKnowledge(root, process.argv.includes('--from-compiled'));
+  const fromCompiled = process.argv.includes('--from-compiled');
+  const knowledge = catalogueKnowledge(root, fromCompiled);
+  // A plain package run compiles in memory only, so persist the interface
+  // before publishing it; the copied bytes must be the current corpus.
+  if (!fromCompiled) writeCompiledKnowledge(root);
   syncCatalogue(root, knowledge, true);
 
   const readme = [
@@ -234,7 +257,9 @@ function pack(): void {
   const archive = buildZipArchive(files);
   mkdirSync(outputDir, { recursive: true });
   writeFileSync(output, archive);
+  const published = publishCompiledInterface(root);
   console.log('Wrote ' + relative(root, output) + ': ' + files.size + ' files, ' + (archive.length / 1024).toFixed(1) + ' KiB, revision ' + (revision ?? 'unrecorded') + '.');
+  console.log('Published ' + relative(root, published) + ' for the static build.');
 }
 
 // Keep the module importable for tests: only the CLI entry point packages.
