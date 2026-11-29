@@ -165,14 +165,14 @@ function Entry({ entry }: { entry: LibraryEntry }) {
   const personDynasty = entry.kind === 'people' ? entry.guide?.dynastyId : undefined;
   return <article>
     <header className="library-heading">
-      <p className="library-kicker">{personDynasty ? dynastyLabel(personDynasty, locale) + ' · ' : ''}{entry.kind === 'notes' && guide?.category ? noteCategoryLabels[guide.category] + ' · ' : ''}{t[entry.kind]}{(work?.review.state ?? guide?.state) === 'draft' ? ' · ' + strings.reviewDraft : ''}</p>
+      <p className="library-kicker">{personDynasty ? dynastyLabel(personDynasty, locale) + ' · ' : ''}{entry.kind === 'notes' && guide?.category ? noteCategoryLabels[guide.category] + ' · ' : ''}{t[entry.kind]}</p>
       <h1>{locale === 'zh' ? entry.titleZh : entry.titleEn || entry.titleZh}</h1>
       {work && <p className="library-byline">{formatDate(work.compositionDate, locale)}
         {work.compositionDate.meaning ? ' · ' + strings.dateMeaningLabels[work.compositionDate.meaning] : ''}
         {' · '}{formatAttribution(work.attribution, locale, strings.attributionRoleShort)}</p>}
       <a className="library-edit" href={github + '/edit/main/' + editPath}>{locale === 'zh' ? '编辑条目并提交' : 'Edit and submit changes'}</a>
     </header>
-    {guide && work && <p className="library-guide-meta">{t.authored}{guide.state === 'draft' ? ' · ' + strings.reviewDraft : ''}</p>}
+    {guide && work && <p className="library-guide-meta">{t.authored}</p>}
     {guide ? <KnowledgeProse guide={guide} /> : work && <p className="library-intro">{(locale === 'zh' && work.backgroundZh) || work.background}</p>}
     {people.length > 0 && <Section title={t.people}><ul>{people.map((p) => <li key={p.id}><EntryLink entry={p} /></li>)}</ul></Section>}
     {entry.kind === 'people' && (relatedWorks.length > 0 || relatedObjects.length > 0) && <Section title={t.roles}>
@@ -197,7 +197,7 @@ function Entry({ entry }: { entry: LibraryEntry }) {
       </div>
       {selectedObject ? <div className="library-object">
         <h3>{selectedObject.titles[locale]}</h3>
-        <p className="section__meta">{selectedObject.review.state === 'draft' ? strings.reviewDraft + ' · ' : ''}{strings.objectTypeLabels[selectedObject.objectType]} · {strings.survivalLabels[selectedObject.survivalStatus]} · {selectedPlace && selectedObject.currentCollection.locationKind === 'last-known' ? strings.lastKnownPlace(selectedPlace.names[locale]) : selectedPlace?.names[locale] ?? t.unknownPlace}</p>
+        <p className="section__meta">{strings.objectTypeLabels[selectedObject.objectType]} · {strings.survivalLabels[selectedObject.survivalStatus]} · {selectedPlace && selectedObject.currentCollection.locationKind === 'last-known' ? strings.lastKnownPlace(selectedPlace.names[locale]) : selectedPlace?.names[locale] ?? t.unknownPlace}</p>
         <a href={href({ type: 'object', id: selectedObject.id })}>{t.objectMap}</a>
         <a className="library-edit" href={github + '/edit/main/knowledge/objects/' + selectedObject.id + '.md'}>{locale === 'zh' ? '编辑这件实物的源稿' : 'Edit this object record'}</a>
         <ProvenanceEvents object={selectedObject} />
@@ -215,7 +215,7 @@ function Entry({ entry }: { entry: LibraryEntry }) {
       const to = findEntry('people', r.to);
       return from && to && <li key={[r.from, r.type, r.to].join('/')}>
         <EntryLink entry={from} /> · {locale === 'zh' ? r.labelZh : r.labelEn} · <EntryLink entry={to} />
-        {r.state === 'draft' ? <small> {strings.reviewDraft}</small> : null}<SourceList ids={r.sourceRefs} compact />
+        <SourceList ids={r.sourceRefs} compact />
       </li>;
     })}</ul></Section>}
     {sourceIds.length > 0 && <Section title={t.sources}><SourceList ids={sourceIds} plain /></Section>}

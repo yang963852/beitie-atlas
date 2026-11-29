@@ -292,7 +292,7 @@ Three properties decided the shape, not fashion:
 | --- | --- | --- |
 | 浏览器只导入编译后的 `data/index/knowledge-v1.json`；命令行、生成目录和正式检查从 `knowledge/` 源稿重新编译同一套字段。[浏览器边界](../src/domain/data.ts) · [编译器](../scripts/lib/knowledge-compiler.ts) · [严格检查](../scripts/lib/release-gate.ts) | 数据形状是跨层契约，耦合高。接口让网页不依赖作者文件；新增字段须同时改 schema、编译器、校验和消费方。 | 用同一件实物核对命令行、生成目录和网页；改一篇 Markdown 后确认所有引用处同步。记录首访传输字节及打开详情耗时。 |
 | 作品阅读、实物检索、年代页共享档案，却各自处理搜索范围、网址和界面状态。[实物搜索](../src/domain/search.ts) · [知识库搜索](../src/domain/library.ts) · [年代页](../src/components/AtlasTimeline.tsx) | 页面间通过网址和稳定编号协作，耦合中等。改名、修改筛选或返回逻辑可能影响旧链接；两个搜索的查找对象不同。 | 从书家到作品，再到实物；复制链接刷新，浏览器后退，用键盘回到原处。分别用书家名与实物馆藏名检查预期结果。 |
-| 地图面板借适配器调用天地图；颜勤礼专题从同一组实物事件读取 `referencePlace`，不再读取专用 JSON。[普通地图](../src/components/MapPanel.tsx) · [专题](../src/components/JourneyMap.tsx) · [历史点位](../src/components/HistoryPoints.tsx) | 地点规则与地图服务之间耦合较低；专题与事件、参照地标共享字段，重复维护风险已降低。 | 对同一个地点检查无键、脚本失败、瓦片失败和文字入口；新增专题时先确认事件已有 `referencePlace` 和可引用坐标。 |
+| 地图面板借适配器调用天地图；历史点位与实物事件共用参照地点字段，不另设专用 JSON。[普通地图](../src/components/MapPanel.tsx) · [历史点位](../src/components/HistoryPoints.tsx) | 地点规则与地图服务之间耦合较低；事件与参照地标共享字段，重复维护风险已降低。 | 对同一个地点检查无键、脚本失败、瓦片失败和文字入口；新增地图视图时先确认事件已有 `referencePlace` 和可引用坐标。 |
 | 作品署名、实物级摹写/题跋署名、文章中的人物编号、人物间具名关系与 claim 各有来源；生成目录与网页共读编译接口。[资料类型](../src/domain/types.ts) · [作者格式](../scripts/lib/knowledge-schema.ts) | 姓名与人物身份之间存在编辑判断。仅按同名自动连线会把不同人混在一起；claim 让意见与事实分开，但增加录入成本。 | 需要合并身份时列出受影响的引用与旧链接，人工核对角色及来源。生成目录与网页都应能追到同一证据。 |
 | 动画场景延迟加载，页面仍依赖书桌入口完成跳转。[书桌](../src/components/OpeningDesk.tsx) | 动画资源与正文分开加载，耦合较低；开场若拖慢进入目录，读者仍会承担体验成本。 | 分别测直接打开作品和从首页进入目录；检查减少动态效果、设备缺少图形能力时的入口。 |
 

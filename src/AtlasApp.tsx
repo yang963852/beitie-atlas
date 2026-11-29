@@ -1,12 +1,10 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ContributionPanel } from './components/ContributionPanel';
-import { JourneyMap } from './components/JourneyMap';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { MapPanel } from './components/MapPanel';
 import { ObjectDetail } from './components/ObjectDetail';
 import { ResultsList } from './components/ResultsList';
 import { isReleaseBuild } from './domain/build';
 import { APP_VERSION, BUILD_DATE, BUILD_REVISION, BUILD_STAMP } from './domain/version';
-import { getDataset, getObject, getQuality, hasDraftRecords } from './domain/data';
+import { getDataset, getObject, getQuality } from './domain/data';
 import { currentRoute, href, type Route, type SectionId } from './domain/route';
 import type { StudyFilter } from './domain/types';
 import { filterObjects } from './domain/search';
@@ -15,14 +13,12 @@ import { useDocumentMetadata } from './i18n/document';
 import { ReaderHeader } from './components/ReaderHeader';
 import { buildMarkers } from './map/markers';
 
-const JOURNEY_OBJECT_ID = 'yan-qinli-original-stele';
-
-function isJourney(route: Route): boolean {
-  return !isReleaseBuild && route.type === 'journey' && route.id === JOURNEY_OBJECT_ID;
-}
+/** The contribution form is a page-level section, loaded on first use. */
+const ContributionPanel = lazy(() =>
+  import('./components/ContributionPanel').then((module) => ({ default: module.ContributionPanel })),
+);
 
 function objectIdFromRoute(route: Route): string | null {
-  if (isJourney(route)) return JOURNEY_OBJECT_ID;
   return route.type === 'object' ? route.id : null;
 }
 
@@ -88,13 +84,12 @@ export default function AtlasApp({ route }: { route: Route }) {
 
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<StudyFilter>('all');
-  const [journeyOpen, setJourneyOpen] = useState(() => isJourney(route));
   const [originalsOnly, setOriginalsOnly] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(() => objectIdFromRoute(route));
   /** Mobile: which of the two exploration panes is visible. Ignored by CSS above 768px. */
-  const [mobilePane, setMobilePane] = useState<'list' | 'map'>(() => isJourney(route) ? 'map' : 'list');
+  const [mobilePane, setMobilePane] = useState<'list' | 'map'>('list');
   /** Mobile: a record opened full width. Ignored by CSS above 768px. */
-  const [detailOpen, setDetailOpen] = useState(() => !isJourney(route) && objectIdFromRoute(route) !== null);
+  const [detailOpen, setDetailOpen] = useState(() => objectIdFromRoute(route) !== null);
   /** The contribution form is a page-level section; a null id means "not about one record". */
   const [contribute, setContribute] = useState<{ open: boolean; objectId: string | null }>({
     open: false,
@@ -120,7 +115,7 @@ export default function AtlasApp({ route }: { route: Route }) {
   useLayoutEffect(() => {
     const id = objectIdFromRoute(route);
     if (route.type === 'section') revealSection(route.id, false);
-    if (id && getObject(id)) revealSection(isJourney(route) ? 'map' : 'detail', false);
+    if (id && getObject(id)) revealSection('detail', false);
   }, []);
 
   useEffect(() => {
@@ -163,9 +158,7 @@ export default function AtlasApp({ route }: { route: Route }) {
         setQuery('');
       }
       setSelectedId(id);
-      setJourneyOpen(isJourney(current));
-      if (isJourney(current)) setMobilePane('map');
-      setDetailOpen(id !== null && !isJourney(current));
+      setDetailOpen(id !== null);
     };
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
@@ -173,7 +166,6 @@ export default function AtlasApp({ route }: { route: Route }) {
 
   const selectObject = (id: string) => {
     setSelectedId(id);
-    setJourneyOpen(false);
     const next = href({ type: 'object', id });
     if (window.location.hash !== next) {
       // Preserve the share link and Back history without firing the handler
@@ -238,14 +230,6 @@ export default function AtlasApp({ route }: { route: Route }) {
   const activeObject = selectedId
     ? (filtered.find((object) => object.id === selectedId) ?? filtered[0] ?? null)
     : (filtered[0] ?? null);
-  const canOpenJourney = !isReleaseBuild && activeObject?.id === JOURNEY_OBJECT_ID;
-  const showJourney = () => {
-    const journeyHref = href({ type: 'journey', id: JOURNEY_OBJECT_ID });
-    if (window.location.hash !== journeyHref) window.history.pushState(null, '', journeyHref);
-    setJourneyOpen(true);
-    goToSection('map');
-    window.requestAnimationFrame(() => revealSection('map', false));
-  };
   const selectedPlaceId = selectedId && activeObject?.id === selectedId
     ? markers.find((marker) => marker.objectIds.includes(selectedId))?.placeId
     : undefined;
@@ -349,13 +333,7 @@ export default function AtlasApp({ route }: { route: Route }) {
           />
         </section>
 
-        {journeyOpen && canOpenJourney && activeObject ? (
-          <JourneyMap object={activeObject} active={mapActive} onClose={() => {
-            selectObject(activeObject.id);
-            window.requestAnimationFrame(() => revealSection('map', false));
-          }} />
-        ) : <MapPanel
-          onJourney={canOpenJourney ? showJourney : undefined}
+        <MapPanel
           markers={markers}
           objects={mapObjects}
           originalsOnly={originalsOnly}
@@ -363,7 +341,7 @@ export default function AtlasApp({ route }: { route: Route }) {
           onOpenObject={openObject}
           active={mapActive}
           selectedPlaceId={selectedPlaceId}
-        />}
+        />
 
         <section
           className="pane pane--detail"
@@ -374,14 +352,12 @@ export default function AtlasApp({ route }: { route: Route }) {
           {activeObject ? (
             <ObjectDetail
               object={activeObject}
-              onJourney={canOpenJourney ? showJourney : undefined}
               onBack={() => {
                 pendingFocus.current = 'return';
                 setDetailOpen(false);
               }}
               onShowMap={markers.some((marker) => marker.objectIds.includes(activeObject.id))
                 ? () => {
-                  setJourneyOpen(false);
                   selectObject(activeObject.id);
                   goToSection('map');
                 }
@@ -398,17 +374,18 @@ export default function AtlasApp({ route }: { route: Route }) {
       </main>
       </div>
 
-      {contribute.open ? <ContributionPanel
-        key={contribute.objectId ?? 'general'}
-        object={contribute.objectId ? (getObject(contribute.objectId) ?? null) : null}
-        onClose={() => setContribute((current) => ({ ...current, open: false }))}
-      /> : null}
+      {contribute.open ? <Suspense fallback={null}>
+        <ContributionPanel
+          key={contribute.objectId ?? 'general'}
+          object={contribute.objectId ? (getObject(contribute.objectId) ?? null) : null}
+          onClose={() => setContribute((current) => ({ ...current, open: false }))}
+        />
+      </Suspense> : null}
 
       <footer className="footer">
         <a href={href({ type: 'library' })}>{locale === 'zh' ? '读帖' : 'Reading room'}</a>
         <span className="footer__note">{BUILD_STAMP[locale]}</span>
         {!isReleaseBuild && <a href="https://github.com/yang963852/beitie-atlas/issues/new?template=beta-feedback.yml">{locale === 'zh' ? '提交反馈' : 'Feedback'}</a>}
-        {!isReleaseBuild && hasDraftRecords() ? <p className="footer__note">{strings.draftNotice}</p> : null}
         <p className="footer__note">{strings.footerNote}</p>
         <button
           type="button"

@@ -19,8 +19,6 @@ export const enStrings = {
   enterCatalogue: 'Open the atlas',
   studyFilter: 'Filter by work category',
   studyLabels: { all: 'All', ...enVocab.study },
-  draftNotice:
-    'This preview includes records still awaiting editorial review. Check each record’s sources.',
 
   languageLabel: 'Language',
   languageZh: '中文',
@@ -118,8 +116,6 @@ export const enStrings = {
     'Opening the issue page sends this text to GitHub to prefill the form. The issue will be public if you post it. Do not include private information.',
   contributeClose: 'Close',
   contributeFooterLink: 'Submit information',
-
-  reviewDraft: 'Draft',
 
   mapHeading: 'Map',
   collectionAtlasTitle: 'Atlas of surviving works',

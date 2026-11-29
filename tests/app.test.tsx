@@ -67,6 +67,16 @@ describe('application shell', () => {
     expect(within(screen.getByRole('article')).getAllByText(/至元癸未（1283）/).length).toBeGreaterThan(0);
   });
 
+  it('opens the Yan Qinli record from the retired journey address, before and after a reload', () => {
+    window.history.replaceState(null, '', '#/object/yan-qinli-original-stele/journey');
+    const first = renderApp();
+    expect(within(screen.getByRole('article')).getByRole('heading', { name: '颜勤礼碑（原石）' })).toBeVisible();
+    expect(document.querySelector('.journey')).toBeNull();
+    first.unmount();
+    renderApp();
+    expect(within(screen.getByRole('article')).getByRole('heading', { name: '颜勤礼碑（原石）' })).toBeVisible();
+  });
+
   it('lists every object record and opens the first one', () => {
     renderApp();
 
@@ -387,12 +397,13 @@ describe('application shell', () => {
     expect(within(detail).queryByText(/魏徵在九成宫撰铭/)).toBeNull();
   });
 
-  it('composes a contribution with its caveat and a prefilled public issue link', () => {
+  it('composes a contribution with its caveat and a prefilled public issue link', async () => {
     renderApp();
     fireEvent.click(within(resultsList()).getByText('颜勤礼碑（原石）'));
     fireEvent.click(screen.getByRole('button', { name: '补充或纠正这条记录' }));
 
-    const preview = screen.getByLabelText('将要提交的文字') as HTMLTextAreaElement;
+    // The contribution form is a lazy chunk; wait for it after the click.
+    const preview = await screen.findByLabelText('将要提交的文字', {}, { timeout: 15000 }) as HTMLTextAreaElement;
     expect(preview.value).toContain('颜勤礼碑（原石）');
     expect(preview.value).toContain('#/object/yan-qinli-original-stele');
     expect(preview.value).toContain('不是已核实的结论');

@@ -10,7 +10,6 @@ const shapes: Array<[string, Route]> = [
   ['#/collections', { type: 'collections' }],
   ['#catalogue', { type: 'catalogue' }],
   ['#/object/witness-lanting', { type: 'object', id: 'witness-lanting' }],
-  ['#/object/yan-qinli-original-stele/journey', { type: 'journey', id: 'yan-qinli-original-stele' }],
   ['#/folio/lanting', { type: 'folio', id: 'lanting' }],
   ['#/transmission/witness-jizhi', { type: 'transmission', id: 'witness-jizhi' }],
   ['#/library', { type: 'library' }],
@@ -34,6 +33,11 @@ describe('hash route table', () => {
 
   it('sends an unknown prefix to the reading workspace', () => {
     expect(parseHash('#/not-a-route')).toEqual({ type: 'section', id: 'results' });
+  });
+
+  it('resolves the retired journey link to its object record', () => {
+    expect(parseHash('#/object/yan-qinli-original-stele/journey'))
+      .toEqual({ type: 'object', id: 'yan-qinli-original-stele' });
   });
 
   it('round-trips every record id in the current compiled corpus', () => {
