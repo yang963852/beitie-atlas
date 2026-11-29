@@ -10,7 +10,7 @@ import { getDataset, getObject, getValidationReport, hasDraftRecords } from './d
 import type { StudyFilter } from './domain/types';
 import { filterObjects } from './domain/search';
 import { useLocale } from './i18n';
-import { LocaleSwitch } from './components/LocaleSwitch';
+import { ReaderHeader } from './components/ReaderHeader';
 import { buildMarkers } from './map/markers';
 
 const OBJECT_HASH_PATTERN = /^#\/object\/([a-z0-9-]+)$/;
@@ -235,7 +235,7 @@ export default function AtlasApp() {
 
   const sectionLink = (id: SectionId, label: string) => (
     <a
-      className="topnav__link topnav__link--section"
+      className="workspace-jumps__link"
       href={`#${id}`}
       onClick={(event) => {
         event.preventDefault();
@@ -259,35 +259,18 @@ export default function AtlasApp() {
         {strings.skipToResults}
       </a>
 
-      <header className="topbar">
-        <div className="topbar__inner">
-          <div className="brand">
-            <span className="brand__seal" aria-hidden="true">碑</span>
-            <span className="brand__zh" lang="zh-Hans">
-              {strings.siteTitleZh}
-            </span>
-            <span className="brand__en" lang="en">
-              {strings.siteTitleEn}
-            </span>
-          </div>
+      <ReaderHeader active="collections" />
 
-          <div className="topbar__actions">
-            <LocaleSwitch />
-          </div>
-        </div>
-      </header>
-
-          <nav className="topnav" aria-label={strings.sectionsLabel}>
-            <a className="topnav__link" href="#/collections">{locale === 'zh' ? '访碑' : 'Atlas'}</a>
-            <a className="topnav__link" href="#catalogue">{locale === 'zh' ? '编年' : 'Chronology'}</a>
-            <a className="topnav__link" href="#/library">{locale === 'zh' ? '读帖' : 'Reading room'}</a>
-            <a className="topnav__link" href="#/about">{strings.navAbout}</a>
-            <a className="topnav__link" href="#/join">{strings.navJoin}</a>
-            <span className="topnav__sep" aria-hidden="true" />
-            {sectionLink('results', strings.resultsHeading)}
-            {sectionLink('map', strings.mapHeading)}
-            {sectionLink('detail', strings.detailHeading)}
-          </nav>
+      {/* List / map / record jumps belong to this workspace, not to the site
+          nav; they only render where all three panes share one screen. */}
+      <nav className="workspace-jumps" aria-label={strings.sectionsLabel}>
+        <span className="workspace-jumps__label" aria-hidden="true">
+          {locale === 'zh' ? '工作台' : 'Workspace'}
+        </span>
+        {sectionLink('results', strings.resultsHeading)}
+        {sectionLink('map', strings.mapHeading)}
+        {sectionLink('detail', strings.detailHeading)}
+      </nav>
 
       {report.ok ? null : (
         <div className="alert" role="alert">

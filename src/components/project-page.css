@@ -6,23 +6,6 @@
   background: var(--canvas);
 }
 
-.project-page .project-nav {
-  gap: 1.35rem;
-  flex-wrap: wrap;
-  overflow-x: visible;
-}
-
-.project-page .project-nav .topnav__link,
-.project-page .project-nav .topnav__link:visited {
-  min-height: 44px;
-  color: var(--ink-3);
-}
-
-.project-page .project-nav .topnav__link[aria-current='page'] {
-  border-bottom-color: var(--accent);
-  color: var(--accent);
-}
-
 .project-main {
   width: 100%;
   max-width: var(--content-max);
@@ -146,11 +129,6 @@
 }
 
 @media (max-width: 540px) {
-  .project-page .project-nav {
-    gap: 0.2rem 0.9rem;
-    padding: 0 var(--gutter);
-  }
-
   .project-sheet {
     padding: 1.3rem 1.15rem;
   }
