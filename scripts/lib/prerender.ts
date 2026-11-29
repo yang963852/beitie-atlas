@@ -115,11 +115,16 @@ const escapeAttribute = (value: string): string =>
 function replaceOnce(html: string, pattern: RegExp | string, replacement: string, label: string): string {
   const present = typeof pattern === 'string' ? html.includes(pattern) : pattern.test(html);
   if (!present) throw new Error('The built HTML has no ' + label + ' to replace.');
-  return html.replace(pattern, replacement);
+  return html.replace(pattern, () => replacement);
 }
 
 /** Put the page metadata and the server markup into the built HTML shell. */
-export function injectPage(template: string, markup: string, metadata: PageMetadata): string {
+export function injectPage(
+  template: string,
+  markup: string,
+  metadata: PageMetadata,
+  styles: readonly string[] = [],
+): string {
   if (!markup.trim()) throw new Error('The server render produced empty markup.');
   let html = replaceOnce(
     template,
@@ -154,7 +159,8 @@ export function injectPage(template: string, markup: string, metadata: PageMetad
   html = replaceOnce(
     html,
     '</head>',
-    '    <script type="application/ld+json">' + metadata.jsonLd + '</script>\n  </head>',
+    styles.map(asset => '    <link rel="stylesheet" href="' + escapeAttribute(asset) + '" />\n').join('')
+      + '    <script type="application/ld+json">' + metadata.jsonLd + '</script>\n  </head>',
     '</head>',
   );
   return replaceOnce(

@@ -14,7 +14,7 @@ export function ReaderHeader({ active }: { active?: SiteSection }) {
   const zh = locale === 'zh';
   return <>
     <header className="atlas-mast">
-      <a href="#" className="atlas-brand">
+      <a href={import.meta.env.BASE_URL} className="atlas-brand">
         <span className="atlas-seal" aria-hidden="true">碑</span>
         {strings.siteTitleZh}
         <small lang="en">Between Steles</small>

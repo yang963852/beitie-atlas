@@ -238,7 +238,7 @@ export function ProjectPage({ page }: { page: ProjectPageKind }) {
           </div>
 
           <p className="project-back">
-            <a href="#">{copy.home}</a>
+            <a href={import.meta.env.BASE_URL}>{copy.home}</a>
           </p>
         </article>
       </main>

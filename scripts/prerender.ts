@@ -8,7 +8,7 @@
  */
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { createServer } from 'vite';
+import { createServer, type Manifest } from 'vite';
 import type { Route } from '../src/domain/route';
 import { readCompiledKnowledge } from './lib/knowledge-compiler';
 import { injectPage, metadataFor, prerenderPages } from './lib/prerender';
@@ -31,6 +31,12 @@ try {
 const knowledge = readCompiledKnowledge(root);
 const pages = prerenderPages(knowledge);
 
+const manifest = JSON.parse(readFileSync(join(dist, '.vite', 'manifest.json'), 'utf8')) as Manifest;
+// The HTML shell links the global stylesheet. Reader CSS belongs to the
+// lazy library chunk, so include it on these pages before any script runs.
+const libraryCss = manifest['src/components/KnowledgeLibrary.tsx']?.css;
+if (!libraryCss?.length) throw new Error('The built reading library stylesheet is missing.');
+
 // Removing the generated page trees first means a deleted record cannot leave
 // a stale page behind.
 for (const dir of ['work', 'person', 'note', 'object', 'library', 'about', 'join']) {
@@ -48,6 +54,7 @@ const server = await createServer({
 
 let rendered = 0;
 try {
+  const libraryStyles = libraryCss.map(asset => server.config.base + asset);
   const entry = await server.ssrLoadModule('/src/server-entry.tsx') as {
     renderRoute(route: Route): string;
   };
@@ -55,7 +62,9 @@ try {
     const markup = entry.renderRoute(page.route);
     const file = join(dist, page.output);
     mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, injectPage(shell, markup, metadataFor(page.route, knowledge)), 'utf8');
+    const type = page.route.type;
+    const styles = type === 'library' || type === 'work' || type === 'person' || type === 'note' ? libraryStyles : [];
+    writeFileSync(file, injectPage(shell, markup, metadataFor(page.route, knowledge), styles), 'utf8');
     rendered += 1;
   }
 } finally {

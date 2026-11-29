@@ -2,7 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import App, { type CorpusViews } from './App';
 import { RootErrorBoundary } from './components/RootErrorBoundary';
-import { currentRoute, type Route } from './domain/route';
+import { currentRoute, matchesServedPath, type Route } from './domain/route';
 import { initialLocale } from './i18n';
 import './styles.css';
 
@@ -30,10 +30,10 @@ async function viewsForPrerenderedPage(route: Route): Promise<CorpusViews | unde
 }
 
 async function start(): Promise<void> {
-  // A stored English preference cannot be hydrated against Chinese markup, so
-  // that visit replaces the page with a client render instead.
+  // A named hash can override the served path, and a saved English preference
+  // can override the server's language. Both need a fresh client tree.
   const route = currentRoute();
-  const hydrate = container.hasChildNodes() && initialLocale() === 'zh';
+  const hydrate = container.hasChildNodes() && initialLocale() === 'zh' && matchesServedPath(route);
   const views = hydrate ? await viewsForPrerenderedPage(route) : undefined;
   const tree = (
     <StrictMode>
