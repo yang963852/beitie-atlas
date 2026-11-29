@@ -1917,7 +1917,7 @@ a {
   width: 100%;
   max-width: var(--content-max);
   margin: 0 auto;
-  padding: 16px var(--gutter) 34px;
+  padding: 16px var(--gutter) calc(34px + var(--safe-bottom));
   border-top: 1px solid var(--line-soft);
   color: var(--ink-4);
   font-size: 12px;
@@ -2994,19 +2994,28 @@ html[lang='zh-Hans'] .folio__prose {
     display: none;
   }
 
-  /* The section nav becomes a scrollable strip; five plain labels do not fit
-     a phone row without clipping. */
+  /* The section nav becomes a scrollable strip pinned under the masthead, so
+     the three entries stay reachable while the page scrolls. */
   .reader-sections {
+    position: sticky;
+    top: calc(var(--masthead-height) + var(--safe-top));
+    z-index: 39;
     gap: 1.1rem;
     margin: 0;
     padding: 0 var(--gutter);
     flex-wrap: nowrap;
     overflow-x: auto;
+    background: #f9f3e6;
   }
 
-  html { scroll-padding-top: calc(var(--masthead-height) + 50px); }
+  html { scroll-padding-top: calc(var(--masthead-height) + var(--safe-top) + 100px); }
 
+  /* The exploration switch pins itself beneath the nav so a reader deep in
+     the list can always return to the map. */
   .viewswitch {
+    position: sticky;
+    top: calc(var(--masthead-height) + var(--safe-top) + 45px);
+    z-index: 38;
     display: flex;
     gap: 1.4rem;
     width: fit-content;
@@ -3014,7 +3023,7 @@ html[lang='zh-Hans'] .folio__prose {
     padding: 0;
     border-bottom: 1px solid var(--line-soft);
     border-radius: 0;
-    background: transparent;
+    background: var(--canvas);
   }
 
   .viewswitch__button {
@@ -3114,6 +3123,34 @@ html[lang='zh-Hans'] .folio__prose {
 
   .locations {
     max-height: none;
+  }
+}
+
+/* A pane swap on the phone fades the arriving view in instead of snapping. */
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .workspace[data-mobile-view='list'] .pane--results,
+  .workspace[data-mobile-view='map'] .pane--map,
+  .workspace[data-mobile-view='detail'] .pane--detail {
+    animation: mobile-pane-enter 180ms var(--ease) both;
+  }
+}
+
+@keyframes mobile-pane-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Landscape phones give the page very little height; a slimmer masthead
+   returns some of it to the content. */
+@media (max-height: 480px) {
+  :root {
+    --masthead-height: 48px;
   }
 }
 
