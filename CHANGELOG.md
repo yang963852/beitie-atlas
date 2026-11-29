@@ -2,6 +2,26 @@
 
 This file records formal editions. Merging a checked change to `main` deploys the site, but only the maintainer decides when that work becomes a formal edition. The live site may therefore include changes newer than the first version section below; the interface shows both the edition and the revision it was built from.
 
+## v1.5.0 · 1.5 版
+
+The 1.5 edition makes the reading room a teaching library. Thirty-three works now carry a work guide that follows one evidence-led sequence — work, date and hand, text, script, witness, sources and a reading suggestion — across seal, clerical, regular, running and cursive script, so a reader can move from a teaching classic to its surviving object without changing method. The guide pages render those sections as one continuous reading layout.
+
+The corpus grows in three directions. Wang Duo gains a fuller biography, four running-and-cursive works and their witnesses; eight running-and-cursive works join them with four new calligrapher pages; and four close readings take a single observable detail as the way into 神策军碑、集王圣教序、张猛龙碑 and 灵飞经. Museum records, the project's own reading and the remaining questions stay separate in every entry.
+
+The reading-notes index now uses the same catalogue as works and calligraphers: the three tabs stay visible, notes sit on two-column ruled shelves by category with a one-line gloss, and the period filter joins the shared search. Formal tags are pinned to the recorded release commit, so an ordinary merge after the release cannot become the tagged target.
+
+### Knowledge
+
+- Wang Duo's person page now carries his life, models and the comments of 黄道周、傅山、龚鼎孳 and 马宗霍, with four works and one witness record each: 《行书送友诗轴》, 《赠张抱一草书诗卷》, 《草书唐人诗卷》 and 《行书临汝帖轴》.
+- Four teaching close readings: 读《神策军碑》宋装孤本、从“蓋聞二儀”读《集王圣教序》、读《张猛龙碑》碑额 and 读《灵飞经》四十三行本.
+- Eight running-and-cursive works join the library: 邓文原《章草书急就章卷》, 宋克《急就章》, 鲜于枢《行书杜工部行次昭陵诗卷》, 怀素《苦笋帖》, 杨凝式《夏热帖》, 傅山《草书孟浩然诗卷》, 祝允明《牡丹赋》 and 于右任《草书五言联》. Four calligrapher pages accompany them: 邓文原, 宋克, 傅山 and 于右任.
+
+Counts: 173 works, 188 physical witnesses, 59 people, 56 places, 373 sources, 128 events, 33 work guides and 28 notes. [Knowledge library](knowledge/README.md) · [Status report](docs/knowledge-status.md)
+
+## Unreleased · 未发布
+
+Changes merged to `main` after v1.5.0. The release owner moves them into the next edition; a contributor does not need to edit this file for every pull request.
+
 ## v1.4.1 · 1.4.1 版
 
 A release-integrity patch. It adds no corpus records and changes no public data format. The interface now shows the formal edition together with the build revision it was deployed from, so changes merged after an edition can be told apart from the tagged edition. Release metadata and formal tags are checked before publication, and the release manifest and downloadable library record the edition as `appVersion`. The eight works recorded under Unreleased are not part of this edition; they remain for the next minor edition.
@@ -15,14 +35,6 @@ A release-integrity patch. It adds no corpus records and changes no public data 
 
 - The interface footer, reading-room colophon and build details show the build revision with the formal edition, so a continuously deployed page is not mistaken for the tagged edition.
 - The release runbook now defines semantic versioning, the continuous-deployment and formal-release split, the five release phases, and rollback rules.
-
-## Unreleased · 未发布
-
-Changes merged to `main` after v1.4.1. The release owner moves them into the next edition; a contributor does not need to edit this file for every pull request.
-
-### Knowledge
-
-- Eight running-and-cursive works join the library: 邓文原《章草书急就章卷》, 宋克《急就章》, 鲜于枢《行书杜工部行次昭陵诗卷》, 怀素《苦笋帖》, 杨凝式《夏热帖》, 傅山《草书孟浩然诗卷》, 祝允明《牡丹赋》 and 于右任《草书五言联》. Four calligrapher pages accompany them: 邓文原, 宋克, 傅山 and 于右任.
 
 ## v1.4.0 · 1.4 版
 
