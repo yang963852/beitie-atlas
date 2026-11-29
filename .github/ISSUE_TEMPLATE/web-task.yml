@@ -18,10 +18,8 @@ body:
   - type: textarea
     id: acceptance
     attributes:
-      label: Acceptance example / 怎样验收
+      label: Acceptance example / 怎样验收（选填）
       description: Give one observable example. Include affected keyboard, mobile, missing-data or refresh paths.
-    validations:
-      required: true
   - type: textarea
     id: handoff
     attributes:
