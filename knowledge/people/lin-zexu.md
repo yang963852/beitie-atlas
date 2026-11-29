@@ -6,8 +6,6 @@ dynastyId: qing
 dynastySource: src-beilin-lin-zexu
 aliases: []
 state: reviewed
-works: [lin-zexu-huashan]
-objects: []
 sources: [src-beilin-lin-zexu, src-sxdfz-linzexu, src-shm-linzexu-zhou]
 ---
 

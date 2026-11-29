@@ -18,6 +18,8 @@ Scroll of Poems in Lu You’s Own Hand
 
 书体：行草
 
+延伸阅读：[陆游](../people/lu-you.md)
+
 作品待考与说明
 
 - 本卷所录八首与《剑南诗稿》的异文，尚待逐首校勘。

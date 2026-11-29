@@ -6,8 +6,6 @@ dynastyId: prc
 dynastySource: src-shm-zhao-shen-colophon
 aliases: []
 state: reviewed
-works: [zhao-puchu-shen-colophon]
-objects: []
 sources: [src-shm-zhao-shen-colophon, src-xiling-shen-chronology]
 ---
 

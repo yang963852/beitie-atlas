@@ -6,10 +6,6 @@ dynastyId: tang
 dynastySource: src-catalogue-lanting
 aliases: []
 state: reviewed
-works:
-  - lanting
-objects:
-  - witness-lanting
 sources:
   - src-catalogue-lanting
 ---

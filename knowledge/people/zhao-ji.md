@@ -6,8 +6,6 @@ dynastyId: northern-song
 dynastySource: src-dpm-tingqin-tu
 aliases: []
 state: reviewed
-works: [nongfang-shitie]
-objects: []
 sources: [src-dpm-tingqin-tu, src-shm-zhaoji-qianziwen]
 ---
 

@@ -9,8 +9,6 @@ aliases:
   - 雅宜山人
   - 王贡士
 state: reviewed
-works: [you-baoshan-ji, song-chen-ziling]
-objects: []
 sources: [src-dpm-wangchong, src-shm-baoshan]
 ---
 

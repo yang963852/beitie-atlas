@@ -11,8 +11,6 @@ aliases:
   - 公之它
   - 朱衣道人
 state: reviewed
-works: [fu-menghaoran]
-objects: [fu-menghaoran-scroll]
 sources:
   - src-dpm-fu-menghaoran
 ---

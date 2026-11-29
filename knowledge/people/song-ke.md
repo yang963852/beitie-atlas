@@ -7,10 +7,6 @@ aliases:
 state: reviewed
 dynastyId: ming
 dynastySource: src-dpm-song-jijiuzhang
-works:
-  - song-jijiuzhang
-objects:
-  - song-jijiuzhang-scroll
 sources:
   - src-dpm-song-jijiuzhang
 ---

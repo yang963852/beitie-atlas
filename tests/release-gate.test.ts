@@ -197,10 +197,8 @@ function writeArticle(root: string, kind: 'people' | 'notes', id: string, state:
     titleZh: '测试' + id,
     titleEn: 'Fixture ' + id,
     state,
-    works: [] as string[],
-    objects: [] as string[],
     sources: ['src-fixture'],
-    ...(kind === 'notes' ? { category: 'close-reading', period: 'tang', order: 1 } : {}),
+    ...(kind === 'notes' ? { works: [] as string[], objects: [] as string[], category: 'close-reading', period: 'tang', order: 1 } : {}),
   };
   writeAt(root, 'knowledge/' + kind + '/' + id + '.md',
     doc(fields, '# 测试\n\n## 中文\n\n测试正文。\n\n## English\n\nFixture text.\n\n' + refs));
@@ -302,14 +300,13 @@ describe('strict release gate', () => {
   it('resolves same-directory Markdown links against the referring article in normal and strict validation', () => {
     const root = tempRoot();
     writeFixture(root);
-    const prefix = 'schemaVersion: 2\ntitleZh: 书家\nstate: reviewed\nworks: []\nobjects: []\nsources: [src-fixture]\n';
     writeAt(root, 'knowledge/people/one.md', doc({
       schemaVersion: 2, titleZh: '书家一', titleEn: 'One', state: 'reviewed',
-      works: [], objects: [], sources: ['src-fixture'],
+      sources: ['src-fixture'],
     }, '# 书家一\n\n## 中文\n\n[已有](two.md) [缺失](missing.md) [已有](./two.md) [缺失](./missing-too.md) [已有](../people/two.md) [缺失](../notes/missing-note.md)'));
     writeAt(root, 'knowledge/people/two.md', doc({
       schemaVersion: 2, titleZh: '书家二', titleEn: 'Two', state: 'reviewed',
-      works: [], objects: [], sources: ['src-fixture'],
+      sources: ['src-fixture'],
     }, '# 书家二\n\n## 中文\n\n书家资料。'));
     for (const release of [false, true]) {
       const report = checkCorpus(root, release);
@@ -320,7 +317,6 @@ describe('strict release gate', () => {
         'Broken knowledge page link: ../notes/missing-note.md',
       ]);
     }
-    void prefix;
   });
 
   // Compiling the real corpus twice outlasts vitest's 5 s default under a parallel run.

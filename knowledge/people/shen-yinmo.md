@@ -6,8 +6,6 @@ dynastyId: prc
 dynastySource: src-pku-shen-teaching
 aliases: []
 state: reviewed
-works: [shen-yinmo-dakai-jia]
-objects: []
 sources: [src-pku-shen-teaching, src-shm-zhao-shen-colophon, src-xiling-shen-chronology]
 ---
 

@@ -6,8 +6,6 @@ dynastyId: tang
 dynastySource: src-beilin-huaishu-qianziwen
 aliases: []
 state: reviewed
-works: [zixu, kusun]
-objects: [witness-zixu, kusun-scroll]
 sources: [src-beilin-huaishu-qianziwen, src-catalogue-zixu, src-shm-kusun, src-shm-kusun-old, src-shm-kusun-tie]
 ---
 

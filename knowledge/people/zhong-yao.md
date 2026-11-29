@@ -8,8 +8,6 @@ aliases:
   - 钟太傅
   - 元常
 state: reviewed
-works: [xuanshi-biao, jian-jizhi-biao, hejie-biao]
-objects: []
 sources: [src-dpm-xuanshi, src-zgbk-zhongyao, src-hnssfjxh-zhongyao]
 ---
 

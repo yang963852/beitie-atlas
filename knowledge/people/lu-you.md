@@ -6,8 +6,6 @@ dynastyId: southern-song
 dynastySource: src-dpm-lu-you-huadu
 aliases: [放翁]
 state: reviewed
-works: []
-objects: []
 sources: [src-dpm-lu-you-huadu]
 ---
 

@@ -6,8 +6,6 @@ dynastyId: tang
 dynastySource: src-taiyuan-jinci
 aliases: []
 state: reviewed
-works: [jinci-zhi-ming, wen-quan-ming]
-objects: []
 sources: [src-taiyuan-jinci, src-thepaper-wenquanming, src-shi-dunhuang-rubbings]
 ---
 

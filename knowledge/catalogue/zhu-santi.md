@@ -14,6 +14,8 @@ Poems in Three Scripts
 
 - 书丹 · 祝允明（有明确记载）  [出处 1](#ref-src-catalogue-zhu-santi)
 
+延伸阅读：[祝允明](../people/zhu-yunming.md)
+
 <a name="witness-zhu-santi"></a>
 
 ## 祝允明《三体杂书诗卷》

@@ -6,8 +6,6 @@ dynastyId: ming
 dynastySource: src-dpm-wen-guiqulai
 aliases: [文衡山]
 state: reviewed
-works: []
-objects: []
 sources: [src-dpm-wen-guiqulai]
 ---
 

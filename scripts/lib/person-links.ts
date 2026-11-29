@@ -5,7 +5,7 @@
  * It compares what an author wrote in `knowledge/people/*.md` (`works`,
  * `objects`) with the sets implied by work attribution, object attribution and
  * a work guide's `guidePeople`. Nothing here writes a source file. The second
- * step of T6 reuses `derivePersonLinks` inside the compiler.
+ * step of T6 calls `derivePersonLinksFrom` inside the compiler.
  *
  * Rule audited:
  *   works(P)   = w.attribution.person = P
@@ -44,6 +44,20 @@ export interface PersonLinkAudit {
 
 type Knowledge = Pick<CompiledKnowledge, 'works' | 'objects' | 'articles'>;
 
+export interface PersonLinks {
+  works: LinkEvidence[];
+  objects: LinkEvidence[];
+}
+
+export interface PersonLinkInput {
+  works: Work[];
+  objects: ObjectRecord[];
+  /** Work articles reduced to the fields the rule reads. */
+  guides: Array<{ id: string; people: string[] }>;
+  /** People to derive for, in corpus order. */
+  people: string[];
+}
+
 function roles(credits: Array<{ role: string }>): string {
   return credits.map((credit) => credit.role).join('+');
 }
@@ -51,13 +65,11 @@ function roles(credits: Array<{ role: string }>): string {
 /**
  * Deterministic derivation. Works and objects keep the compiler's corpus order
  * (stable IDs, filename sorted), which is also the order the reader already
- * renders them in.
+ * renders them in. The compiler calls this before the article objects exist;
+ * the audit calls it through `derivePersonLinks`.
  */
-export function derivePersonLinks(knowledge: Knowledge): Map<string, { works: LinkEvidence[]; objects: LinkEvidence[] }> {
-  const { works, objects, articles } = knowledge;
-  const workArticles = new Map(
-    articles.filter((article) => article.kind === 'works').map((article) => [article.id, article]),
-  );
+export function derivePersonLinksFrom({ works, objects, guides, people }: PersonLinkInput): Map<string, PersonLinks> {
+  const guidePeople = new Map(guides.map((guide) => [guide.id, guide.people]));
   const objectsByWork = new Map<string, ObjectRecord[]>();
   for (const object of objects) {
     const list = objectsByWork.get(object.workId) ?? [];
@@ -76,32 +88,44 @@ export function derivePersonLinks(knowledge: Knowledge): Map<string, { works: Li
         .map((object) => object.id + ':' + roles((object.attribution ?? []).filter((credit) => credit.personId === personId)))
         .join(', ') + ']');
     }
-    if (workArticles.get(work.id)?.people.includes(personId)) evidence.push('guide.people');
+    if (guidePeople.get(work.id)?.includes(personId)) evidence.push('guide.people');
     return evidence;
   };
 
-  const result = new Map<string, { works: LinkEvidence[]; objects: LinkEvidence[] }>();
-  for (const person of articles.filter((article) => article.kind === 'people')) {
+  const result = new Map<string, PersonLinks>();
+  for (const personId of people) {
     const derivedWorks: LinkEvidence[] = [];
     for (const work of works) {
-      const evidence = workEvidence(work, person.id);
+      const evidence = workEvidence(work, personId);
       if (evidence.length) derivedWorks.push({ id: work.id, evidence });
     }
     const derivedWorkIds = new Set(derivedWorks.map((link) => link.id));
     const derivedObjects: LinkEvidence[] = [];
     for (const object of objects) {
       const evidence: string[] = [];
-      const attribution = (object.attribution ?? []).filter((credit) => credit.personId === person.id);
+      const attribution = (object.attribution ?? []).filter((credit) => credit.personId === personId);
       if (attribution.length) evidence.push('object.attribution[' + roles(attribution) + ']');
       if (derivedWorkIds.has(object.workId)) {
         const work = works.find((item) => item.id === object.workId)!;
-        evidence.push('works[' + object.workId + ' ← ' + workEvidence(work, person.id).join('; ') + ']');
+        evidence.push('works[' + object.workId + ' ← ' + workEvidence(work, personId).join('; ') + ']');
       }
       if (evidence.length) derivedObjects.push({ id: object.id, workId: object.workId, evidence });
     }
-    result.set(person.id, { works: derivedWorks, objects: derivedObjects });
+    result.set(personId, { works: derivedWorks, objects: derivedObjects });
   }
   return result;
+}
+
+/** The compiled interface exposes works and objects as articles; the rule only needs IDs. */
+export function derivePersonLinks(knowledge: Knowledge): Map<string, PersonLinks> {
+  return derivePersonLinksFrom({
+    works: knowledge.works,
+    objects: knowledge.objects,
+    guides: knowledge.articles
+      .filter((article) => article.kind === 'works')
+      .map((article) => ({ id: article.id, people: article.people })),
+    people: knowledge.articles.filter((article) => article.kind === 'people').map((article) => article.id),
+  });
 }
 
 export function auditPersonLinks(knowledge: Knowledge): PersonLinkAudit[] {

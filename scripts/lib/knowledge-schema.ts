@@ -74,7 +74,7 @@ export const FIELD_NAMES: Readonly<Record<string, readonly string[]>> = {
     'claims',
   ],
   people: [
-    'schemaVersion', 'titleZh', 'titleEn', 'state', 'works', 'objects', 'sources', 'aliases',
+    'schemaVersion', 'titleZh', 'titleEn', 'state', 'sources', 'aliases',
     'dynastyId', 'dynastySource',
   ],
   notes: [

@@ -6,8 +6,6 @@ aliases:
   - 伯循
   - 太平老人
 state: reviewed
-works: [yu-couplet]
-objects: [yu-couplet-scroll]
 sources:
   - src-shm-yu-couplet
 ---

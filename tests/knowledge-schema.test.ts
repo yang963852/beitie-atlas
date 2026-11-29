@@ -121,3 +121,87 @@ describe('nested list entries', () => {
     expect(issue?.message).toMatch(pattern);
   });
 });
+
+describe('derived person links', () => {
+  const source = 'schemaVersion: 2\nkind: web\ntitle: 来源\npublisher: 出版者\nurl: https://example.org/record\naccessedAt: 2026-11-28\n';
+  const date = 'dateKind: single\ndateStart: 779\ndateEnd: 779\ndateCertainty: documented\n';
+  const workBody = '# 示例\n\n## 背景\n\n### 中文\n\n示例。\n';
+  const guideBody = '# 示例\n\n## 背景\n\n### 中文\n\n示例。\n\n## 导读\n\n### 中文\n\n导读。\n';
+  const personBody = '# 某甲\n\n## 中文\n\n示例。\n';
+  const attribution = (person: string) => [
+    'attribution:', '  - role: calligrapher', '    name: 某甲', '    person: ' + person,
+    '    certainty: documented', '    sources: [src-one]',
+  ].join('\n');
+  /** A work needs one credit; leaving `person` out keeps it out of any derived set. */
+  const unattributedCredit = [
+    'attribution:', '  - role: calligrapher', '    name: 某乙', '    certainty: documented', '    sources: [src-one]',
+  ].join('\n');
+  const work = (...lists: string[]) => [
+    'schemaVersion: 2', 'titleZh: 示例', 'titleEn: Example', 'studyCategory: bei', 'dynastyId: tang', date,
+    ...lists, 'sources: [src-one]', 'reviewState: reviewed',
+  ].join('\n');
+  const object = (...lists: string[]) => [
+    'schemaVersion: 2', 'work: demo-work', 'objectType: original-stele', 'titleZh: 实物', 'titleEn: Object', date,
+    'survival: surviving', 'collectionKind: in-situ', 'collectionSources: [src-one]', 'collectionAccessedAt: 2026-11-28',
+    ...lists, 'reviewState: reviewed',
+  ].join('\n');
+  const person = (...lists: string[]) => [
+    'schemaVersion: 2', 'titleZh: 某甲', 'titleEn: Someone', 'state: reviewed', 'sources: [src-one]', ...lists,
+  ].join('\n');
+
+  const people = (result: ReturnType<typeof compileKnowledge>) =>
+    result.knowledge.articles.find((article) => article.kind === 'people' && article.id === 'demo-person');
+
+  it('derives a work from work attribution without a person works field', () => {
+    const root = tempRoot();
+    writeRecord(root, 'sources', 'src-one', source);
+    writeRecord(root, 'works', 'demo-work', work(attribution('demo-person')), workBody);
+    writeRecord(root, 'people', 'demo-person', person(), personBody);
+    const result = compileKnowledge(root);
+    expect(result.issues).toEqual([]);
+    expect(people(result)?.works).toEqual(['demo-work']);
+    expect(people(result)?.objects).toEqual([]);
+  });
+
+  it('pulls a witness and its work from object-level attribution', () => {
+    const root = tempRoot();
+    writeRecord(root, 'sources', 'src-one', source);
+    writeRecord(root, 'works', 'demo-work', work(unattributedCredit), workBody);
+    writeRecord(root, 'objects', 'demo-object', object(attribution('demo-person')));
+    writeRecord(root, 'people', 'demo-person', person(), personBody);
+    const result = compileKnowledge(root);
+    expect(people(result)?.works).toEqual(['demo-work']);
+    expect(people(result)?.objects).toEqual(['demo-object']);
+  });
+
+  it('pulls a work from guidePeople and every witness of that work', () => {
+    const root = tempRoot();
+    writeRecord(root, 'sources', 'src-one', source);
+    writeRecord(root, 'works', 'demo-work', work(
+      unattributedCredit,
+      'guideState: reviewed', 'guidePeople: [demo-person]', 'guideObjects: [demo-object]', 'guideSources: [src-one]',
+    ), guideBody);
+    writeRecord(root, 'objects', 'demo-object', object());
+    writeRecord(root, 'people', 'demo-person', person(), personBody);
+    const result = compileKnowledge(root);
+    expect(people(result)?.works).toEqual(['demo-work']);
+    expect(people(result)?.objects).toEqual(['demo-object']);
+  });
+
+  it('keeps the corpus filename order of derived works', () => {
+    const root = tempRoot();
+    writeRecord(root, 'sources', 'src-one', source);
+    writeRecord(root, 'works', 'b-work', work(attribution('demo-person')), workBody);
+    writeRecord(root, 'works', 'a-work', work(attribution('demo-person')), workBody);
+    writeRecord(root, 'people', 'demo-person', person(), personBody);
+    const result = compileKnowledge(root);
+    expect(result.issues).toEqual([]);
+    expect(people(result)?.works).toEqual(['a-work', 'b-work']);
+  });
+
+  it('rejects a person file that still lists works', () => {
+    const root = tempRoot();
+    writeRecord(root, 'people', 'demo-person', person('works: [demo-work]'), personBody);
+    expect(() => compileKnowledge(root)).toThrow(/unknown frontmatter field "works"/);
+  });
+});

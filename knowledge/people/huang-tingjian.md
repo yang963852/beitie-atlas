@@ -9,8 +9,6 @@ aliases:
   - 涪翁
   - 黄山谷
 state: reviewed
-works: [songfeng, zhushangzuo-tie]
-objects: []
 sources: [src-dpm-zhushangzuo, src-catalogue-songfeng, src-ezbwg-songfeng, src-ezrb-songfeng]
 ---
 

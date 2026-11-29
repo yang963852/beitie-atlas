@@ -6,8 +6,6 @@ dynastyId: tang
 dynastySource: src-dpm-shupu-songta
 aliases: []
 state: reviewed
-works: [shupu]
-objects: [witness-shupu]
 sources: [src-dpm-shupu-songta, src-shlib-sun-guoting, src-catalogue-shupu, src-dpm-shupu-ketie]
 ---
 

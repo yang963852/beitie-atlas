@@ -7,34 +7,6 @@ dynastySource: src-shm-xingrang
 aliases:
   - 王右军
 state: reviewed
-works:
-  - lanting
-  - kuaixue
-  - shiqi-tie
-  - wansui-tongtian-tie
-  - yuanhuan
-  - pingan-hero-fengju
-  - xingrang
-  - shangyu
-  - hanqie
-  - leyilun
-  - huangting
-  - xuanshi-biao
-objects:
-  - witness-lanting
-  - dingwu-zhan
-  - witness-kuaixue
-  - shiqi-tie-album
-  - wansui-tongtian-scroll
-  - yuanhuan-scroll
-  - pingan-hero-fengju-scroll
-  - xingrang-scroll
-  - npm-xingrang-scroll
-  - shangyu-scroll
-  - hanqie-scroll
-  - leyilun-rubbing
-  - huangting-rubbing
-  - rubbing-xuanshi-biao
 sources:
   - src-catalogue-lanting
   - src-npm-yuanhuan

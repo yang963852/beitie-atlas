@@ -6,8 +6,6 @@ dynastyId: tang
 dynastySource: src-dpm-lisixun-bei
 aliases: []
 state: reviewed
-works: [lushan-si-bei]
-objects: []
 sources: [src-dpm-lisixun-bei, src-gugong-lixiu-bei, src-csjypt-lushan, src-ylsy-lushan-bei]
 ---
 

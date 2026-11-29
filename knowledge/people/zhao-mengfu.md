@@ -6,8 +6,6 @@ dynastyId: yuan
 dynastySource: src-dpm-daba
 aliases: []
 state: reviewed
-works: [daba-bei, sanmen-ji, zhao-luoshen, tianguanshan-poems, zhao-miaoyansi, zhao-mengfu-daodejing]
-objects: [dpm-zhao-daodejing-1316, dpm-zhao-daodejing-forgery]
 sources: [src-dpm-daba, src-catalogue-zhao-luoshen, src-tnm-sanmen, src-colbase-sanmen, src-beilin-tianguanshan, src-moe-shufa-gangyao, src-dpm-zhao-daodejing-1316, src-dpm-zhao-daodejing-forgery]
 ---
 

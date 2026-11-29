@@ -6,8 +6,6 @@ dynastyId: northern-song
 dynastySource: src-dpm-ouyang-xiu-zhuai
 aliases: [醉翁, 六一居士]
 state: reviewed
-works: []
-objects: []
 sources: [src-dpm-ouyang-xiu-zhuai, src-nlc-jigulu]
 ---
 

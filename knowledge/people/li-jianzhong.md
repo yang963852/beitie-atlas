@@ -6,8 +6,6 @@ dynastyId: northern-song
 dynastySource: src-dpm-li-jianzhong
 aliases: [李西台]
 state: reviewed
-works: []
-objects: []
 sources: [src-dpm-li-jianzhong]
 ---
 

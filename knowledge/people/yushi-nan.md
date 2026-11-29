@@ -8,8 +8,6 @@ aliases:
   - 虞永兴
   - 伯施
 state: reviewed
-works: [kongzi-miaotang-bei, runan-gongzhu-muzhi]
-objects: []
 sources: [src-beilin-kongzi-miaotang, src-shaanxi-wwz-kongzi, src-shm-runan]
 ---
 

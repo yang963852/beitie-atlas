@@ -6,8 +6,6 @@ dynastyId: northern-and-southern
 dynastySource: src-ytdsy-zhengdaozhao
 aliases: []
 state: reviewed
-works: [zheng-wengong]
-objects: []
 sources: [src-ytdsy-zhengdaozhao, src-laizhou-yunfeng, src-yantai-zheng]
 ---
 

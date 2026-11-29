@@ -8,8 +8,6 @@ aliases:
   - 温夫
   - 樗寮
 state: reviewed
-works: [shuangsong-tuge]
-objects: []
 sources: [src-dpm-shuangsong]
 ---
 

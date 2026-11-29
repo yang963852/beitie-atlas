@@ -6,8 +6,6 @@ dynastyId: northern-and-southern
 dynastySource: src-dpm-wangyuan-shimen
 aliases: []
 state: reviewed
-works: [shimen-ming]
-objects: []
 sources: [src-dpm-wangyuan-shimen, src-cnr-shimen-ming]
 ---
 

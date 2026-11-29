@@ -6,10 +6,6 @@ dynastyId: qing
 dynastySource: src-dpm-weng-fanggang
 aliases: []
 state: reviewed
-works:
-  - liqi-bei
-objects:
-  - stele-liqi
 sources:
   - src-dpm-234635
   - src-dpm-weng-fanggang

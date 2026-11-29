@@ -6,8 +6,6 @@ dynastyId: northern-song
 dynastySource: src-dpm-228526
 aliases: []
 state: reviewed
-works: [cai-zishu]
-objects: []
 sources: [src-dpm-228526]
 ---
 

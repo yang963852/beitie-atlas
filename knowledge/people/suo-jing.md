@@ -6,8 +6,6 @@ dynastyId: western-jin
 dynastySource: src-dpm-chushisong
 aliases: []
 state: reviewed
-works: []
-objects: []
 sources: [src-dpm-chushisong, src-dpm-study-chushisong]
 ---
 

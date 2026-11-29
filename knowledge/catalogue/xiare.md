@@ -20,7 +20,7 @@ Letter on Summer Heat
 
 书体：草书
 
-延伸阅读：[杨凝式](../people/yang-ningshi.md)
+延伸阅读：[杨凝式](../people/yang-ningshi.md) · [赵孟頫](../people/zhao-mengfu.md)
 
 作品待考与说明
 

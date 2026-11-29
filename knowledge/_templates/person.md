@@ -6,8 +6,6 @@ aliases: []
 state: draft
 dynastyId: tang
 dynastySource: src-example
-works: []
-objects: []
 sources:
   - src-example
 ---

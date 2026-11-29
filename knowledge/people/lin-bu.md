@@ -6,8 +6,6 @@ dynastyId: northern-song
 dynastySource: src-dpm-linbu-zishu
 aliases: [林和靖]
 state: reviewed
-works: []
-objects: []
 sources: [src-dpm-linbu-zishu, src-dpm-linbu-zishu-2]
 ---
 
