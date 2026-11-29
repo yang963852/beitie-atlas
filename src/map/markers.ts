@@ -1,4 +1,5 @@
 import { groupCurrentLocationsByPlace } from '../domain/data';
+import { enVocab, zhVocab } from '../domain/labels';
 import type { ObjectRecord, Place } from '../domain/types';
 import type { MapMarker } from './types';
 
@@ -15,8 +16,8 @@ export interface MarkerBuild {
 export type MarkerLocale = 'zh' | 'en';
 
 const PRECISION_LABEL: Record<MarkerLocale, Record<MapMarker['precision'], string>> = {
-  en: { site: 'site', institution: 'institution', city: 'city', region: 'region' },
-  zh: { site: '具体地点', institution: '机构', city: '城市', region: '区域' },
+  en: enVocab.precision,
+  zh: zhVocab.precision,
 };
 
 /**

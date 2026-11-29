@@ -1,15 +1,14 @@
+import { KNOWLEDGE_KINDS, NOTE_CATEGORIES, NOTE_PERIODS } from './vocab';
 import type { DynastyId, ReviewState } from './types';
 
-export const knowledgeKinds = ['works', 'people', 'notes'] as const;
-export type KnowledgeKind = (typeof knowledgeKinds)[number];
+export const knowledgeKinds = KNOWLEDGE_KINDS;
+export type KnowledgeKind = (typeof KNOWLEDGE_KINDS)[number];
 
-export const noteCategories = ['topic', 'path', 'close-reading'] as const;
-export type NoteCategory = (typeof noteCategories)[number];
+export const noteCategories = NOTE_CATEGORIES;
+export type NoteCategory = (typeof NOTE_CATEGORIES)[number];
 
-export const notePeriods = [
-  'pre-qin', 'qin-han', 'wei-jin', 'northern-southern', 'sui-tang', 'song', 'yuan-ming', 'qing-modern', 'tang',
-] as const;
-export type NotePeriod = (typeof notePeriods)[number];
+export const notePeriods = NOTE_PERIODS;
+export type NotePeriod = (typeof NOTE_PERIODS)[number];
 
 export interface KnowledgeArticle {
   kind: KnowledgeKind;

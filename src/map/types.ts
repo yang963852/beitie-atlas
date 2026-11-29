@@ -7,6 +7,8 @@
  * claimed. See `docs/map-pilot.md` §3.
  */
 
+import type { CoordinatePrecision } from '../domain/types';
+
 export interface MapMarker {
   placeId: string;
   /** WGS84 longitude, decimal degrees. */
@@ -18,7 +20,7 @@ export interface MapMarker {
   objectIds: string[];
   /** True when the point comes from a secondary source and is not institution-verified. */
   provisional: boolean;
-  precision: 'site' | 'institution' | 'city' | 'region';
+  precision: CoordinatePrecision;
 }
 
 export type MapFailureCode = 'missing-key' | 'script-error' | 'timeout' | 'sdk-error';

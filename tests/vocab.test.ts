@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest';
+import { enVocab, zhVocab } from '../src/domain/labels';
+import * as VOCAB from '../src/domain/vocab';
+
+/**
+ * The vocabularies in `src/domain/vocab.ts` are the single source for the
+ * derived unions, the parser Sets, the validator Sets and the label tables.
+ * The `VocabLabels` interface already enforces exact key coverage at compile
+ * time; these tests re-check it at run time, so widening a table to
+ * `Record<string, string>` or a partial edit cannot pass silently.
+ */
+const LABELLED: Array<[keyof typeof zhVocab, readonly string[]]> = [
+  ['study', VOCAB.STUDY_CATEGORIES],
+  ['objectType', VOCAB.OBJECT_TYPES],
+  ['survival', VOCAB.SURVIVAL_STATUSES],
+  ['locationKind', VOCAB.LOCATION_KINDS],
+  ['attributionRole', VOCAB.ATTRIBUTION_ROLES],
+  ['attributionRoleShort', VOCAB.ATTRIBUTION_ROLES],
+  ['claimKind', VOCAB.CLAIM_KINDS],
+  ['claimStance', VOCAB.CLAIM_STANCES],
+  ['dateMeaning', VOCAB.DATE_MEANINGS],
+  ['eventType', VOCAB.EVENT_TYPES],
+  ['certainty', VOCAB.DATE_CERTAINTIES],
+  ['precision', VOCAB.COORDINATE_PRECISIONS],
+  ['relationship', VOCAB.RELATIONSHIP_TYPES],
+];
+
+const sorted = (values: readonly string[]) => [...values].sort();
+
+describe('vocabulary label tables', () => {
+  it.each(LABELLED)('labels every %s key in Chinese and English', (group, values) => {
+    const zh = zhVocab[group] as Record<string, string>;
+    const en = enVocab[group] as Record<string, string>;
+    expect(Object.keys(zh).sort()).toEqual(sorted(values));
+    expect(Object.keys(en).sort()).toEqual(sorted(values));
+    for (const value of values) {
+      expect(zh[value]?.trim()).toBeTruthy();
+      expect(en[value]?.trim()).toBeTruthy();
+    }
+  });
+
+  it('keeps every vocabulary non-empty and duplicate-free', () => {
+    for (const values of Object.values(VOCAB)) {
+      expect(values.length).toBeGreaterThan(0);
+      expect(new Set(values).size).toBe(values.length);
+    }
+  });
+});
