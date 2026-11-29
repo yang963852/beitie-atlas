@@ -7,8 +7,6 @@ import { dynastyLabel } from '../domain/dynasties';
 import type { HistoricalDate, ObjectRecord, Place, Work } from '../domain/types';
 import { detectLang, pickText } from '../domain/text';
 import { useLocale } from '../i18n';
-import { isReleaseBuild } from '../domain/build';
-import { YanQinliStory } from './YanQinliStory';
 import { ProvenanceEvents } from './ProvenanceEvents';
 import { ClaimSection } from './ClaimSection';
 import { SourceList } from './SourceList';
@@ -102,7 +100,6 @@ function Fact({ term, children }: { term: string; children: ReactNode }) {
 }
 
 interface ObjectDetailProps {
-  onJourney?: () => void;
   onShowMap?: () => void;
   /** Opens the contribution form, prefilled with this record. */
   onContribute?: () => void;
@@ -111,7 +108,7 @@ interface ObjectDetailProps {
   onBack?: () => void;
 }
 
-export function ObjectDetail({ object, onBack, onShowMap, onContribute, onJourney }: ObjectDetailProps) {
+export function ObjectDetail({ object, onBack, onShowMap, onContribute }: ObjectDetailProps) {
   const { locale, strings } = useLocale();
   const work = getWork(object.workId);
   const background = locale === 'zh' ? work?.backgroundZh ?? work?.background : work?.background;
@@ -144,7 +141,6 @@ export function ObjectDetail({ object, onBack, onShowMap, onContribute, onJourne
       <header className="detail__head">
         <p className="detail__eyebrow">
           <span className="badge">{strings.objectTypeLabels[object.objectType]}</span>
-          {object.review.state === 'draft' ? <span className="badge badge--draft">{strings.reviewDraft}</span> : null}
         </p>
 
         <h1 id="detail-title" className="detail__title" lang="zh-Hans">
@@ -189,8 +185,6 @@ export function ObjectDetail({ object, onBack, onShowMap, onContribute, onJourne
           </Fact>
         <Fact term={strings.survivalLabel}>{strings.survivalLabels[object.survivalStatus]}</Fact>
       </dl>
-
-      {onJourney && <button className="button" onClick={onJourney}>{locale === 'zh' ? '在地图上看原石流传 →' : 'Explore the stone’s journey →'}</button>}
 
       {/* The work record has always carried a background sentence; no view
           rendered it, which made recorded prose dead data. It is shown as
@@ -343,8 +337,6 @@ export function ObjectDetail({ object, onBack, onShowMap, onContribute, onJourne
         ) : null}
         <SourceList ids={collection.sourceRefs} compact />
       </section>
-
-      {!isReleaseBuild && <YanQinliStory key={object.id} objectId={object.id} />}
 
       <ProvenanceEvents object={object} />
 
