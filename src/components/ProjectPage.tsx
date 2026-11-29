@@ -1,6 +1,6 @@
 import { useLocale } from '../i18n';
 import { BUILD_STAMP } from '../domain/version';
-import { LocaleSwitch } from './LocaleSwitch';
+import { ReaderHeader } from './ReaderHeader';
 import './project-page.css';
 
 /**
@@ -37,9 +37,7 @@ interface PageCopy {
 interface Copy {
   about: PageCopy;
   join: PageCopy;
-  nav: { desk: string; atlas: string; chronology: string; reading: string; about: string; join: string };
   skip: string;
-  navLabel: string;
   home: string;
   footerNote: string;
 }
@@ -114,9 +112,7 @@ const COPY: Record<'zh' | 'en', Copy> = {
       ],
       note: '现阶段不需要开发注册登录、在线论坛、积分排名、个人主页等功能。',
     },
-    nav: { desk: '案头', atlas: '访碑', chronology: '编年', reading: '读帖', about: '关于', join: '共建' },
     skip: '跳到正文',
-    navLabel: '页面导航',
     home: '返回案头',
     footerNote: '年代、坐标与收藏信息都是来源的陈述，不是实时事实。',
   },
@@ -189,58 +185,23 @@ const COPY: Record<'zh' | 'en', Copy> = {
       ],
       note: 'At this stage there is no need for accounts, an online forum, points or rankings, or personal profile pages.',
     },
-    nav: { desk: 'Desk', atlas: 'Atlas', chronology: 'Chronology', reading: 'Reading room', about: 'About', join: 'Join in' },
     skip: 'Skip to the main text',
-    navLabel: 'Page navigation',
     home: 'Back to the desk',
     footerNote: 'Dates, coordinates and collection statements record what sources say; they are not live facts.',
   },
 };
 
 export function ProjectPage({ page }: { page: ProjectPageKind }) {
-  const { locale, strings } = useLocale();
+  const { locale } = useLocale();
   const copy = COPY[locale];
   const content = copy[page];
   const lang = locale === 'zh' ? 'zh-Hans' : 'en';
-
-  const navLinks = [
-    { href: '#', label: copy.nav.desk },
-    { href: '#/collections', label: copy.nav.atlas },
-    { href: '#catalogue', label: copy.nav.chronology },
-    { href: '#/library', label: copy.nav.reading },
-    { href: '#/about', label: copy.nav.about, key: 'about' },
-    { href: '#/join', label: copy.nav.join, key: 'join' },
-  ];
 
   return (
     <div className="app project-page">
       <a className="skip-link" href="#project-content">{copy.skip}</a>
 
-      <header className="topbar">
-        <div className="topbar__inner">
-          <div className="brand">
-            <span className="brand__seal" aria-hidden="true">碑</span>
-            <span className="brand__zh" lang="zh-Hans">{strings.siteTitleZh}</span>
-            <span className="brand__en" lang="en">{strings.siteTitleEn}</span>
-          </div>
-          <div className="topbar__actions">
-            <LocaleSwitch />
-          </div>
-        </div>
-      </header>
-
-      <nav className="topnav project-nav" aria-label={copy.navLabel}>
-        {navLinks.map((link) => (
-          <a
-            key={link.href}
-            className="topnav__link"
-            href={link.href}
-            aria-current={link.key === page ? 'page' : undefined}
-          >
-            {link.label}
-          </a>
-        ))}
-      </nav>
+      <ReaderHeader active={page} />
 
       <main id="project-content" className="project-main" tabIndex={-1} lang={lang}>
         <article className="project-sheet">

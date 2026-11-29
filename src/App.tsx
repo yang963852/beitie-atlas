@@ -1,7 +1,7 @@
 import { Component, lazy, Suspense, useSyncExternalStore, type ErrorInfo, type ReactNode } from 'react';
 import { OpeningDesk } from './components/OpeningDesk';
 import { ProjectPage, type ProjectPageKind } from './components/ProjectPage';
-import { LocaleSwitch } from './components/LocaleSwitch';
+import { ReaderHeader } from './components/ReaderHeader';
 import { BUILD_STAMP } from './domain/version';
 import { LocaleProvider, useLocale, type Locale } from './i18n';
 
@@ -40,21 +40,10 @@ function projectPageFromHash(hash: string): ProjectPageKind | null {
  * page rather than a blank screen while the corpus arrives.
  */
 function RouteFallback() {
-  const { locale, strings } = useLocale();
+  const { locale } = useLocale();
   return (
     <div className="app" aria-busy="true">
-      <header className="topbar">
-        <div className="topbar__inner">
-          <div className="brand">
-            <span className="brand__seal" aria-hidden="true">碑</span>
-            <span className="brand__zh" lang="zh-Hans">{strings.siteTitleZh}</span>
-            <span className="brand__en" lang="en">{strings.siteTitleEn}</span>
-          </div>
-          <div className="topbar__actions">
-            <LocaleSwitch />
-          </div>
-        </div>
-      </header>
+      <ReaderHeader />
       <main className="workspace">
         <p className="detail-empty__body" role="status">
           {locale === 'zh' ? '正在载入图录…' : 'Loading the catalogue…'}

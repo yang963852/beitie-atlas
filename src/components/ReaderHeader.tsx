@@ -1,15 +1,15 @@
 import { useLocale } from '../i18n';
 import { LocaleSwitch } from './LocaleSwitch';
-import './atlas-timeline.css';
 
-export type ReaderSection = 'catalogue' | 'collections' | 'library';
+export type SiteSection = 'catalogue' | 'collections' | 'library' | 'about' | 'join';
 
 /**
- * The shared masthead and section nav for the three reading entries:
- * 访碑, 编年 and 读帖, plus lightweight 关于 / 共建 links to the two static
- * pages. Only the content below the nav differs.
+ * The one masthead for every view: the seal brand, the language switch and
+ * the section nav. `active` marks the current section; a route that does not
+ * belong to one section (a loading fallback) omits it. The styles live in
+ * the shared stylesheet so the entry chunk does not pull a route CSS file.
  */
-export function ReaderHeader({ active }: { active: ReaderSection }) {
+export function ReaderHeader({ active }: { active?: SiteSection }) {
   const { locale, strings } = useLocale();
   const zh = locale === 'zh';
   return <>
@@ -17,7 +17,7 @@ export function ReaderHeader({ active }: { active: ReaderSection }) {
       <a href="#" className="atlas-brand">
         <span className="atlas-seal" aria-hidden="true">碑</span>
         {strings.siteTitleZh}
-        <small>Between Steles</small>
+        <small lang="en">Between Steles</small>
       </a>
       <LocaleSwitch />
     </header>
@@ -25,8 +25,8 @@ export function ReaderHeader({ active }: { active: ReaderSection }) {
       <a href="#/collections" aria-current={active === 'collections' ? 'page' : undefined}>{zh ? '访碑' : 'Atlas'}</a>
       <a href="#catalogue" aria-current={active === 'catalogue' ? 'page' : undefined}>{zh ? '编年' : 'Chronology'}</a>
       <a href="#/library" aria-current={active === 'library' ? 'page' : undefined}>{zh ? '读帖' : 'Reading room'}</a>
-      <a href="#/about">{strings.navAbout}</a>
-      <a href="#/join">{strings.navJoin}</a>
+      <a href="#/about" aria-current={active === 'about' ? 'page' : undefined}>{strings.navAbout}</a>
+      <a href="#/join" aria-current={active === 'join' ? 'page' : undefined}>{strings.navJoin}</a>
     </nav>
   </>;
 }
