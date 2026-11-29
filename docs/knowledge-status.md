@@ -8,17 +8,17 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 
 | Measure | Value |
 | --- | --- |
-| Works | 169 (169 reviewed / 0 draft) |
-| Objects | 184 (184 reviewed / 0 draft) |
+| Works | 173 (173 reviewed / 0 draft) |
+| Objects | 188 (188 reviewed / 0 draft) |
 | Guides | 33 (33 reviewed / 0 draft) |
 | People pages | 59 |
 | Notes | 28 |
 | Places | 56 (38 with coordinates) |
-| Sources | 367 (0 uncited) |
+| Sources | 373 (0 uncited) |
 | Events | 128 (75 objects with events) |
-| Attribution entries linked to a person | 110 / 231 |
-| Work sources (0 / 1 / 2+) | 0 / 88 / 81 |
-| Reviewed works with one source | 88 |
+| Attribution entries linked to a person | 114 / 235 |
+| Work sources (0 / 1 / 2+) | 0 / 90 / 83 |
+| Reviewed works with one source | 90 |
 | Dates without source wording | 32 |
 
 ## Gaps
@@ -181,12 +181,16 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 | [游包山集](../knowledge/works/you-baoshan-ji.md) | Ming | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [墨池堂选帖](../knowledge/works/mochitang.md) | Ming | reviewed | — | 0 | 1 | 1 | 1/1 | — |
 | [梅雪轩书晦翁不自弃文](../knowledge/works/meixuexuan-buziqi.md) | Ming | reviewed | — | 1 | 1 | 1 | 1/1 | — |
+| [行书送友诗轴](../knowledge/works/wangduo-songyou-shi.md) | Ming | reviewed | — | 1 | 2 | 1 | 1/1 | — |
 | [王铎行草书自书诗卷](../knowledge/works/wangduo-zishu-shi.md) | Ming | reviewed | — | 1 | 1 | 1 | 1/1 | — |
+| [赠张抱一草书诗卷](../knowledge/works/wangduo-zhangbaoyi.md) | Ming | reviewed | — | 1 | 2 | 1 | 1/1 | — |
 | [行书论书卷](../knowledge/works/dong-lunshu.md) | Ming | reviewed | — | 1 | 1 | 1 | 1/1 | 1 |
 | [送陈子龄会试诗](../knowledge/works/song-chen-ziling.md) | Ming | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [楷书归去来兮辞页](../knowledge/works/wen-guiqulai.md) | Ming | reviewed | — | 1 | 1 | 1 | 1/1 | 1 |
 | [牡丹赋](../knowledge/works/zhu-mudan.md) | Ming | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [三体杂书诗卷](../knowledge/works/zhu-santi.md) | Ming | reviewed | — | 1 | 1 | 1 | 1/1 | 1 |
+| [草书唐人诗卷](../knowledge/works/wangduo-dufu-shi.md) | Qing | reviewed | — | 1 | 1 | 1 | 1/1 | — |
+| [行书临汝帖轴](../knowledge/works/wangduo-linru-tie.md) | Qing | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [三希堂法帖](../knowledge/works/sanxitang-fatie.md) | Qing | reviewed | — | 0 | 3 | 1 | 1/1 | — |
 | [白氏草堂记](../knowledge/works/deng-shiru-baishicaotangji.md) | Qing | reviewed | — | 1 | 1 | 1 | — | — |
 | [隶书五字横幅](../knowledge/works/yi-wuzi.md) | Qing | reviewed | — | 1 | 1 | 1 | 1/1 | — |
