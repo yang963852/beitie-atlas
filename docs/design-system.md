@@ -75,7 +75,7 @@ Keep search results, map markers, counts, and map popovers consistent. Empty res
 
 Target WCAG 2.2 AA: keyboard operation, visible focus, names for icon buttons, no keyboard traps, semantic headings, text contrast of at least 4.5:1 (large text 3:1), and relevant control contrast of 3:1. Aim for 44×44 CSS px touch controls as a project comfort target, not a claim that WCAG AA universally requires 44 px.
 
-Verify at 390/768/1440 CSS px and 200% zoom. Text must wrap without overlapping or being clipped; no horizontal page overflow (map interaction itself excepted). Test long bilingual titles, no results, missing dates, unknown location, map errors, and long citations. Screenshots show the actual tested build. Contrast and interaction need checks in addition to screenshots.
+Inspect a changed layout at phone and desktop widths. For a redesign verify at 390/768/1440 CSS px and 200% zoom. Exercise keyboard access, share-link refresh, missing data, an absent map key and map failure where relevant. Report local, mocked and live results separately. Text must wrap without overlapping or being clipped; no horizontal page overflow (map interaction itself excepted). Test long bilingual titles, no results, missing dates, unknown location, map errors, and long citations. Screenshots show the actual tested build. Contrast and interaction need checks in addition to screenshots.
 
 Dark mode, animation flourishes, and glass effects are later enhancements. Task 003 first delivers a coherent light theme and functional parity.
 

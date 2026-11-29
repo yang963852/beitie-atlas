@@ -83,5 +83,5 @@ The MIT licence covers the code, documentation and original editorial work; thir
 1. Fork the project and replace the records under `knowledge/` using the [Chinese templates](../knowledge/_templates/).
 2. Change the site title, interface text and deployment address; set the Vite base path for your host.
 3. Run `npm run knowledge:build`, then `npm run check`.
-4. Keep the evidence, rights and release rules that you still need. The iteration board, delivery reports and local-agent branches describe this project's coordination, not a requirement for a fork.
+4. Keep the evidence, rights and release rules that you still need. The iteration board and delivery reports describe this project's coordination, not a requirement for a fork.
 5. The archive tags and `docs/archive.md` are optional in a fork; they preserve this project's dated records.
