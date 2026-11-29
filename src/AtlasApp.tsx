@@ -6,7 +6,7 @@ import { ObjectDetail } from './components/ObjectDetail';
 import { ResultsList } from './components/ResultsList';
 import { isReleaseBuild } from './domain/build';
 import { APP_VERSION, BUILD_DATE, BUILD_REVISION, BUILD_STAMP } from './domain/version';
-import { getDataset, getObject, getValidationReport, hasDraftRecords } from './domain/data';
+import { getDataset, getObject, getQuality, hasDraftRecords } from './domain/data';
 import { currentRoute, href, type Route, type SectionId } from './domain/route';
 import type { StudyFilter } from './domain/types';
 import { filterObjects } from './domain/search';
@@ -83,7 +83,7 @@ function revealSection(id: string, animate: boolean) {
  */
 export default function AtlasApp({ route }: { route: Route }) {
   const dataset = getDataset();
-  const report = getValidationReport();
+  const quality = getQuality();
   const { locale, strings } = useLocale();
 
   const [query, setQuery] = useState('');
@@ -289,20 +289,6 @@ export default function AtlasApp({ route }: { route: Route }) {
         {sectionLink('detail', strings.detailHeading)}
       </nav>
 
-      {report.ok ? null : (
-        <div className="alert" role="alert">
-          <p className="alert__title">{strings.validationErrorTitle}</p>
-          <p>{strings.validationErrorBody}</p>
-          <ul>
-            {report.errors.slice(0, 6).map((issue) => (
-              <li key={`${issue.code}-${issue.path}`}>
-                <span className="mono">{issue.code}</span> · {issue.path}: {issue.message}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
       <div id="catalogue" tabIndex={-1}>
       {/* A record is a pushed view on mobile: the list/map switch belongs to the
           exploration level, and "Back to records" is the way out. */}
@@ -436,9 +422,9 @@ export default function AtlasApp({ route }: { route: Route }) {
           <p>{strings.buildInfoEdition(APP_VERSION, BUILD_REVISION, BUILD_DATE)}</p>
           <p>
             {strings.buildInfoOk(
-              report.counts.objects,
-              report.counts.events,
-              report.warnings.length,
+              dataset.objects.length,
+              dataset.objects.reduce((sum, object) => sum + object.provenanceEvents.length, 0),
+              quality.warnings,
             )}
           </p>
         </details>
