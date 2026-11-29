@@ -60,6 +60,8 @@ Older tags kept for history do not all have GitHub Releases. This policy applies
 
 `npm run check:release` does not require a Git tag. A normal development commit keeps the last released version until the maintainer authorises a new one, so ordinary CI never fails for a missing tag. Tag verification is a separate, opt-in check.
 
+`npm run check` compiles the interface once (via its `precheck` hook) and verifies the generated catalogue against it; it does not regenerate `knowledge/catalogue/` or `knowledge/README.md`. After editing `knowledge/`, run `npm run knowledge:build` and commit the generated diff together with the source change, so the drift check has something to compare against.
+
 ## What `npm run release` does, in order
 
 1. Deletes the previous `dist/`. A stale preview or older release cannot be reused.
