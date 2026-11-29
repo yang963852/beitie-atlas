@@ -5,6 +5,8 @@
  * commit carries that same package version and a matching CHANGELOG section.
  * The tag must also be on `main` (or `origin/main`). The working tree may have
  * moved on; the check reads package.json and CHANGELOG.md from the tag itself.
+ * When a recorded release commit is supplied, the tag must resolve to it, so
+ * ordinary commits merged after the release cannot silently become the target.
  */
 
 import { spawnSync } from 'node:child_process';
@@ -45,9 +47,10 @@ function mainRef(root: string): string | null {
 
 /**
  * Checks `tagName`, or the exact tag on HEAD when no name is given.
+ * `expectedCommit` pins the tag to the recorded release merge commit.
  * It never creates, moves or pushes a tag.
  */
-export function checkReleaseTag(root: string, tagName?: string): ReleaseTagReport {
+export function checkReleaseTag(root: string, tagName?: string, expectedCommit?: string): ReleaseTagReport {
   const problems: string[] = [];
   const notes: string[] = [];
   let tag: string | null = tagName?.trim() || null;
@@ -87,6 +90,19 @@ export function checkReleaseTag(root: string, tagName?: string): ReleaseTagRepor
   const commitResult = git(root, ['rev-list', '-n', '1', `refs/tags/${tag}`]);
   const commit = commitResult.ok && commitResult.stdout ? commitResult.stdout : null;
   if (!commit) problems.push(`Tag "${tag}" does not resolve to a commit.`);
+
+  if (expectedCommit) {
+    const recorded = git(root, ['rev-parse', '--verify', '--quiet', `${expectedCommit}^{commit}`]);
+    if (!recorded.ok || !recorded.stdout) {
+      problems.push(`Recorded release commit "${expectedCommit}" does not resolve to a commit.`);
+    } else if (commit && recorded.stdout !== commit) {
+      problems.push(
+        `Tag "${tag}" resolves to ${commit.slice(0, 12)}, but the recorded release commit is ${recorded.stdout.slice(0, 12)}.`,
+      );
+    } else if (commit) {
+      notes.push(`Tag target matches the recorded release commit ${commit.slice(0, 12)}.`);
+    }
+  }
 
   const packageAtTag = git(root, ['show', `${tag}:package.json`]);
   if (!packageAtTag.ok) {

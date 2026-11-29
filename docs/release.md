@@ -53,7 +53,7 @@ Older tags kept for history do not all have GitHub Releases. This policy applies
 | `npm run check` | Compiles knowledge, checks types, data, interface, catalogue, status, isolation, reproducibility, release metadata and docs, runs tests, packages the ZIP and emits a preview build | Every pull request, task branch and `main` push |
 | `npm run check:release` | Runs the strict data gate and release metadata without writing `dist/` | Pull requests and the Pages workflow |
 | `npm run check:version` | Checks SemVer format, the lockfile, the Unreleased section and the CHANGELOG section | Inside `npm run check`; run it directly when editing release metadata |
-| `npm run check:tag -- vX.Y.Z` | Checks an annotated tag against its own commit, package edition, CHANGELOG and `main` ancestry | After tagging, and automatically on a `v*` tag push |
+| `npm run check:tag -- vX.Y.Z [--at <commit>]` | Checks an annotated tag against its own commit, package edition, CHANGELOG, `main` ancestry and, with `--at`, the recorded release commit | After tagging, and automatically on a `v*` tag push |
 | `npm run check:reproducible` | Compiles the same input twice and compares the output | When the compiler or interface changes |
 | `npm run build` | Preview artifact; drafts are allowed and clearly marked | Local review; never uploaded |
 | `npm run release` | Formal release artifact with the strict gate and `dist/release-manifest.json` | Pages deployment and local release verification |
@@ -129,12 +129,13 @@ After the maintainer merges the release pull request:
    ```bash
    git switch main
    git pull --ff-only
-   git tag -a vX.Y.Z -m "vX.Y.Z"
-   npm run check:tag -- vX.Y.Z
+   RELEASE_COMMIT=<the recorded release merge commit>
+   git tag -a vX.Y.Z "$RELEASE_COMMIT" -m "vX.Y.Z"
+   npm run check:tag -- vX.Y.Z --at "$RELEASE_COMMIT"
    git push origin vX.Y.Z
    ```
 
-   If other work merged before tagging, tag the recorded release merge commit rather than a later commit.
+   The tag command names the recorded commit explicitly, so a pull that brings later work cannot move the target. `--at` also fails the check when the tag resolves to another commit, even one that carries the same edition. If other work merged before tagging, tag the recorded release merge commit rather than a later commit.
 
 4. Create the GitHub Release from the same tag. Use the CHANGELOG section as the notes and attach nothing that the release command did not produce.
 5. The tag push runs the quality workflow, including `npm run check:tag`. Confirm it passes.

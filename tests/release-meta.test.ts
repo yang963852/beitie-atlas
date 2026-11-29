@@ -143,6 +143,42 @@ describe('release tag', () => {
     expect(report.commit).toMatch(/^[0-9a-f]{40}$/);
   }, 20_000);
 
+  it('accepts a tag at the recorded release commit when an ordinary commit follows', () => {
+    const root = tempRoot();
+    writeProject(root, '1.5.0');
+    initRepository(root);
+    const release = git(root, ['rev-parse', 'HEAD']);
+    writeFileSync(join(root, 'README.md'), 'ordinary change after the release\n');
+    git(root, ['add', '-A']);
+    git(root, ['commit', '-m', 'ordinary change']);
+    git(root, ['tag', '-a', 'v1.5.0', release, '-m', 'v1.5.0 · 测试版']);
+
+    const report = checkReleaseTag(root, 'v1.5.0', release);
+
+    expect(report.problems).toEqual([]);
+    expect(report.ok).toBe(true);
+    expect(report.commit).toBe(release);
+    expect(report.notes.join(' ')).toContain('recorded release commit');
+  }, 20_000);
+
+  it('rejects a tag that resolves to a later commit than the recorded release commit', () => {
+    const root = tempRoot();
+    writeProject(root, '1.5.0');
+    initRepository(root);
+    const release = git(root, ['rev-parse', 'HEAD']);
+    writeFileSync(join(root, 'README.md'), 'ordinary change after the release\n');
+    git(root, ['add', '-A']);
+    git(root, ['commit', '-m', 'ordinary change']);
+    const later = git(root, ['rev-parse', 'HEAD']);
+    git(root, ['tag', '-a', 'v1.5.0', '-m', 'v1.5.0 · 测试版']);
+
+    const report = checkReleaseTag(root, 'v1.5.0', release);
+
+    expect(report.ok).toBe(false);
+    expect(report.commit).toBe(later);
+    expect(report.problems.join(' ')).toContain('recorded release commit');
+  }, 20_000);
+
   it('rejects a lightweight tag', () => {
     const root = tempRoot();
     writeProject(root);
