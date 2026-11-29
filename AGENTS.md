@@ -22,8 +22,8 @@ Between Steles helps beginners and fellow learners study calligraphy through wor
 | Coordinate or review | [Contribution workflow](CONTRIBUTING.md#the-technical-workflow-for-those-who-need-it) and the actual assignment or PR diff. A direct PR is welcome. Use the [task brief](templates/task-brief.md) when handing work to someone else. |
 | Set up a checkout | [Setup and commands](docs/START-HERE.md). Shared scripts use Node. On Windows use `npm.cmd` in PowerShell. |
 | Edit knowledge | [Evidence workflow](docs/atlas-workflow.md), the relevant [template](knowledge/_templates/) and the cited passage. Preserve original wording and aligned translations. |
-| Change a reader journey | [Design and verification](docs/design-system.md), the [data boundary](src/domain/data.ts) and the affected component. Keep the declared HTML language aligned with the default interface. |
-| Change the compiler or architecture | [Schema](scripts/lib/knowledge-schema.ts), [compiler](scripts/lib/knowledge-compiler.ts) and the relevant [engineering decision](docs/engineering-plan.md). |
+| Change a reader journey | [Design and verification](docs/design-system.md), the [route table](src/domain/route.ts), the [data boundary](src/domain/data.ts) and the affected component. Keep the declared HTML language aligned with the default interface. |
+| Change the compiler or architecture | [Schema](scripts/lib/knowledge-schema.ts), [compiler](scripts/lib/knowledge-compiler.ts), [vocabulary](src/domain/vocab.ts), [labels](src/domain/labels.ts) and the relevant [engineering decision](docs/engineering-plan.md). |
 | Prepare an edition | [Release runbook](docs/release.md) and [CHANGELOG](CHANGELOG.md). Read the edition from `package.json`. The release candidate ends at a PR. Published tags are immutable. |
 
 Use English for implementation and technical guidance. Chinese submissions are welcome. Check live versions, branches, PR revisions and CI results in Git, GitHub or the relevant source when they affect the task.
