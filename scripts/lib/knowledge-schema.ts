@@ -9,6 +9,7 @@
 import { parse } from 'yaml';
 import { isDynastyId } from '../../src/domain/dynasties';
 import { PROVINCE_IDS } from '../../src/domain/provinces';
+import * as VOCAB from '../../src/domain/vocab';
 import type {
   Attribution,
   Claim,
@@ -249,11 +250,9 @@ export function readReview(fields: Record<string, unknown>): { state: ReviewStat
   };
 }
 
-const DATE_KINDS = new Set<DateKind>(['single', 'range', 'approximate', 'era', 'unknown']);
-const CERTAINTIES = new Set<DateCertainty>(['documented', 'approximate', 'disputed', 'unknown']);
-const DATE_MEANINGS = new Set<DateMeaning>([
-  'composition', 'publication', 'colophon', 'production', 'discovery', 'accession', 'other',
-]);
+const DATE_KINDS = new Set<DateKind>(VOCAB.DATE_KINDS);
+const CERTAINTIES = new Set<DateCertainty>(VOCAB.DATE_CERTAINTIES);
+const DATE_MEANINGS = new Set<DateMeaning>(VOCAB.DATE_MEANINGS);
 
 /** `date` + `kind` -> `dateKind`; keeps the flat frontmatter and its errors in step. */
 function flatKey(prefix: string, name: string): string {
@@ -286,10 +285,7 @@ export function readDate(fields: Record<string, unknown>, prefix: string, at = '
   };
 }
 
-const ATTRIBUTION_ROLES = new Set([
-  'author-and-calligrapher', 'author', 'calligrapher', 'copyist', 'colophon-author',
-  'engraver', 'title-writer', 'compiler', 'sponsor', 'unknown',
-]);
+const ATTRIBUTION_ROLES = new Set<string>(VOCAB.ATTRIBUTION_ROLES);
 
 export function readAttribution(value: unknown, path: string): Attribution[] {
   if (!Array.isArray(value) || value.length === 0) throw new Error(path + ' must list at least one credit');
@@ -316,8 +312,8 @@ export function readAttribution(value: unknown, path: string): Attribution[] {
   });
 }
 
-const CLAIM_KINDS = new Set(['source-report', 'scholarly-opinion', 'editor-interpretation']);
-const CLAIM_STANCES = new Set(['supports', 'questions', 'neutral']);
+const CLAIM_KINDS = new Set<string>(VOCAB.CLAIM_KINDS);
+const CLAIM_STANCES = new Set<string>(VOCAB.CLAIM_STANCES);
 
 export function readClaims(value: unknown, path: string): Claim[] | undefined {
   if (value == null) return undefined;
@@ -484,13 +480,11 @@ export function readWork(recordInput: MarkdownRecord): { work: Work; guide: (Gui
   return { work, guide };
 }
 
-const OBJECT_TYPES = new Set<ObjectType>([
-  'ink-manuscript', 'manuscript-copy', 'original-stele', 'cliff-inscription', 'bronze-vessel', 'recarving', 'rubbing', 'fragment',
-]);
-const SURVIVAL = new Set<SurvivalStatus>(['surviving', 'lost', 'unknown']);
-const RELATIONSHIP_TYPES = new Set(['rubbing-of', 'recarving-of', 'fragment-of']);
-const LOCATION_KINDS = new Set(['collection-institution', 'in-situ', 'last-known', 'unknown']);
-const EVENT_TYPES = new Set(['composition', 'carving', 'discovery', 'relocation', 'custody', 'rubbing-taken', 'accession', 'documented', 'other']);
+const OBJECT_TYPES = new Set<ObjectType>(VOCAB.OBJECT_TYPES);
+const SURVIVAL = new Set<SurvivalStatus>(VOCAB.SURVIVAL_STATUSES);
+const RELATIONSHIP_TYPES = new Set<string>(VOCAB.RELATIONSHIP_TYPES);
+const LOCATION_KINDS = new Set<string>(VOCAB.LOCATION_KINDS);
+const EVENT_TYPES = new Set<string>(VOCAB.EVENT_TYPES);
 
 function readCollection(fields: Record<string, unknown>): CollectionAssertion {
   const kind = text(fields.collectionKind, 'collectionKind');
@@ -698,11 +692,11 @@ export function readNote(recordInput: MarkdownRecord): {
   return readPerson(recordInput);
 }
 
-const PLACE_KINDS = new Set(['institution', 'historical-site', 'district', 'city', 'region']);
+const PLACE_KINDS = new Set<string>(VOCAB.PLACE_KINDS);
 const PROVINCES = new Set<string>(PROVINCE_IDS);
-const PRECISIONS = new Set(['site', 'institution', 'city', 'region']);
-const METHODS = new Set(['official-publication', 'secondary-database', 'geocoder', 'field-survey']);
-const VERIFICATIONS = new Set(['verified', 'unverified']);
+const PRECISIONS = new Set<string>(VOCAB.COORDINATE_PRECISIONS);
+const METHODS = new Set<string>(VOCAB.COORDINATE_METHODS);
+const VERIFICATIONS = new Set<string>(VOCAB.COORDINATE_VERIFICATIONS);
 
 export function readPlace(recordInput: MarkdownRecord): Place {
   const f = recordInput.fields;
