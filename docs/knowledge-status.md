@@ -10,15 +10,15 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 | --- | --- |
 | Works | 169 (169 reviewed / 0 draft) |
 | Objects | 184 (184 reviewed / 0 draft) |
-| Guides | 23 (23 reviewed / 0 draft) |
+| Guides | 26 (26 reviewed / 0 draft) |
 | People pages | 59 |
 | Notes | 24 |
 | Places | 56 (38 with coordinates) |
-| Sources | 361 (0 uncited) |
+| Sources | 364 (0 uncited) |
 | Events | 128 (75 objects with events) |
 | Attribution entries linked to a person | 110 / 231 |
-| Work sources (0 / 1 / 2+) | 0 / 90 / 79 |
-| Reviewed works with one source | 90 |
+| Work sources (0 / 1 / 2+) | 0 / 88 / 81 |
+| Reviewed works with one source | 88 |
 | Dates without source wording | 32 |
 
 ## Gaps
@@ -30,12 +30,12 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 
 | Work | Period | Review | Guide | People | Sources | Objects | Places | Date gaps |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [大盂鼎](../knowledge/works/dayu-ding.md) | Pre-Qin | reviewed | — | 0 | 1 | 1 | 1/1 | — |
+| [大盂鼎](../knowledge/works/dayu-ding.md) | Pre-Qin | reviewed | reviewed | 0 | 2 | 1 | 1/1 | — |
 | [虢季子白盘](../knowledge/works/guojizibai-pan.md) | Pre-Qin | reviewed | — | 0 | 3 | 1 | 1/1 | — |
 | [大克鼎](../knowledge/works/dake-ding.md) | Pre-Qin | reviewed | — | 0 | 3 | 1 | 1/1 | — |
 | [郭店楚简](../knowledge/works/guodian-chujian.md) | Pre-Qin | reviewed | — | 0 | 1 | 1 | 0/1 | — |
 | [何尊](../knowledge/works/he-zun.md) | Pre-Qin | reviewed | — | 0 | 3 | 1 | 1/1 | — |
-| [毛公鼎](../knowledge/works/maogong-ding.md) | Pre-Qin | reviewed | — | 0 | 1 | 1 | 1/1 | — |
+| [毛公鼎](../knowledge/works/maogong-ding.md) | Pre-Qin | reviewed | reviewed | 0 | 2 | 1 | 1/1 | — |
 | [散氏盘](../knowledge/works/san-shi-pan.md) | Pre-Qin | reviewed | — | 0 | 1 | 1 | 1/1 | — |
 | [史墙盘](../knowledge/works/shiqiang-pan.md) | Pre-Qin | reviewed | — | 0 | 2 | 1 | 1/1 | — |
 | [石鼓文](../knowledge/works/stone-drum-inscriptions.md) | Pre-Qin | reviewed | reviewed | 0 | 2 | 2 | 1/1 | 1 |
@@ -65,7 +65,7 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 | [尹宙碑](../knowledge/works/yinzhou-bei.md) | Eastern Han | reviewed | — | 0 | 1 | 1 | 1/1 | — |
 | [曹全碑](../knowledge/works/cao-quan-bei.md) | Eastern Han | reviewed | reviewed | 0 | 3 | 1 | 1/1 | — |
 | [张迁碑](../knowledge/works/zhangqian-bei.md) | Eastern Han | reviewed | reviewed | 0 | 2 | 1 | 1/1 | — |
-| [袁安碑](../knowledge/works/yuanan-bei.md) | Eastern Han | reviewed | — | 0 | 2 | 1 | 1/1 | — |
+| [袁安碑](../knowledge/works/yuanan-bei.md) | Eastern Han | reviewed | reviewed | 0 | 3 | 1 | 1/1 | — |
 | [贺捷表](../knowledge/works/hejie-biao.md) | Three Kingdoms | reviewed | — | 1 | 2 | 0 | — | — |
 | [荐季直表](../knowledge/works/jian-jizhi-biao.md) | Three Kingdoms | reviewed | — | 1 | 2 | 0 | — | — |
 | [天发神谶碑](../knowledge/works/tianfa-shenchen-bei.md) | Three Kingdoms | reviewed | — | 0 | 1 | 1 | 1/1 | — |
