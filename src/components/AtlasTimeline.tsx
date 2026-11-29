@@ -6,7 +6,8 @@ import { knowledgeArticles } from '../domain/knowledge';
 import { DYNASTIES, findDynasty } from '../domain/dynasties';
 import { formatDate } from '../domain/dates';
 import { formatAttribution } from '../domain/attribution';
-import { href, navigate, type Route } from '../domain/route';
+import { href, navigate, recordCredit, type Route } from '../domain/route';
+import { useDocumentMetadata } from '../i18n/document';
 import type { ObjectRecord } from '../domain/types';
 import { useLocale, type Locale } from '../i18n';
 import { zhStrings } from '../i18n/zh';
@@ -242,6 +243,16 @@ export function AtlasTimeline({ route }: { route: Route }) {
   const objectId = route.type === 'transmission' ? route.id : undefined;
   const entry = selected ? findEntry('works',selected) : undefined;
   const object = objectId ? getObject(objectId) : undefined;
+  const record = route.type === 'folio' && entry
+    ? {
+      kind: 'work' as const,
+      title: locale === 'zh' ? entry.titleZh : entry.titleEn || entry.titleZh,
+      credit: recordCredit(entry.work?.attribution ?? [], locale),
+    }
+    : route.type === 'transmission' && object
+      ? { kind: 'object' as const, title: object.titles[locale] }
+      : undefined;
+  useDocumentMetadata(route, record);
   const groups = new Map<string,LibraryEntry[]>();
   for (const item of ordered) {
     if (!matchesQuery(item,query)) continue;

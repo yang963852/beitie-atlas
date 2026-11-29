@@ -1,4 +1,5 @@
 import { useLocale } from '../i18n';
+import { useDocumentMetadata } from '../i18n/document';
 import { BUILD_STAMP } from '../domain/version';
 import { ReaderHeader } from './ReaderHeader';
 import './project-page.css';
@@ -193,6 +194,7 @@ const COPY: Record<'zh' | 'en', Copy> = {
 
 export function ProjectPage({ page }: { page: ProjectPageKind }) {
   const { locale } = useLocale();
+  useDocumentMetadata(page === 'about' ? { type: 'about' } : { type: 'join' });
   const copy = COPY[locale];
   const content = copy[page];
   const lang = locale === 'zh' ? 'zh-Hans' : 'en';

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { useLocale } from '../i18n';
 import { isReleaseBuild } from '../domain/build';
 import { href } from '../domain/route';
+import { useDocumentMetadata } from '../i18n/document';
 import { EDITION_LABEL } from '../domain/version';
 import type { createClassroom } from './classroom-scene';
 import { LocaleSwitch } from './LocaleSwitch';
@@ -9,6 +10,7 @@ import './opening-desk.css';
 
 export function OpeningDesk({ enter, openPlate }: { enter: () => void; openPlate: () => void }) {
   const { strings, locale } = useLocale();
+  useDocumentMetadata({ type: 'home' });
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<ReturnType<typeof createClassroom> | null>(null);
   const [phase, setPhase] = useState<'poster' | 'approach' | 'desk'>('poster');

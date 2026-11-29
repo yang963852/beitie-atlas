@@ -11,6 +11,7 @@ import { currentRoute, href, type Route, type SectionId } from './domain/route';
 import type { StudyFilter } from './domain/types';
 import { filterObjects } from './domain/search';
 import { useLocale } from './i18n';
+import { useDocumentMetadata } from './i18n/document';
 import { ReaderHeader } from './components/ReaderHeader';
 import { buildMarkers } from './map/markers';
 
@@ -99,6 +100,14 @@ export default function AtlasApp({ route }: { route: Route }) {
     open: false,
     objectId: null,
   });
+
+  // A selected record can change the hash without notifying the router (the
+  // workspace keeps the map open), so the tab follows the record on screen.
+  const documentObject = getObject(selectedId) ?? getObject(objectIdFromRoute(route));
+  useDocumentMetadata(
+    route,
+    documentObject ? { kind: 'object', title: documentObject.titles[locale] } : undefined,
+  );
 
   const layoutMode = useLayoutMode();
   // Desktop and tablet always show the map pane. On a phone it is one of two
