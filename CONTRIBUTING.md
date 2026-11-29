@@ -21,6 +21,10 @@ You do not need to be a calligraphy expert, a programmer or an AI user. Share wh
 
 Chinese-only submissions are welcome. Small, evidenced corrections may go straight to PR. The Issue number or PR preserves attribution. Citing a contribution in the resulting article also preserves the named author's credit for a reading or interpretation. Full reader-facing instructions are in the [Chinese guide](docs/CONTRIBUTE.zh-CN.md) and on the site's [Join in](https://yang963852.github.io/beitie-atlas/#/join) page.
 
+For a question about a work or a rubbing, use [Discussions Q&A](https://github.com/yang963852/beitie-atlas/discussions/categories/q-a). Share your own practice in [Show and tell](https://github.com/yang963852/beitie-atlas/discussions/categories/show-and-tell). If a discussion leads to a correction, link the original post and credit its author in the Issue or PR.
+
+Our [community guidelines](CODE_OF_CONDUCT.md) apply across these spaces. For a security vulnerability, use the [private reporting channel](SECURITY.md).
+
 ## The technical workflow, for those who need it
 
 1. The coordinator prioritizes Issues by reader impact and marks the track (`knowledge`, `web` or `beta-feedback`). For parallel work, name a lead and the paths or records each task owns. Sequence edits to shared sources. Regenerate shared catalogue output after integrating the latest author changes. A short assignment in chat, an Issue or a PR is sufficient.

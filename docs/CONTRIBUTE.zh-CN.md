@@ -28,8 +28,9 @@
 - [资料投稿表](https://github.com/yang963852/beitie-atlas/issues/new?template=knowledge.yml)：在 GitHub 上公开发布一条 Issue，可只用中文，一次写一件事。
 - [内测反馈表](https://github.com/yang963852/beitie-atlas/issues/new?template=beta-feedback.yml)：反馈阅读、导航、地图或网页操作中的问题。
 - 直接改 Markdown 或提 PR：在 GitHub 上修改作者源稿，把改动交给维护者审查。
+- 对某件碑帖或拓本有疑问，可以到 [Q&A 提问](https://github.com/yang963852/beitie-atlas/discussions/categories/q-a)。想分享自己的临习作品，可以发到 [Show and tell](https://github.com/yang963852/beitie-atlas/discussions/categories/show-and-tell)。讨论中发现可订正的地方，在 Issue 或 PR 附上原帖并注明贡献者。
 
-公开提交后，编辑会核对可打开的机构页面、政府页面或印刷图录，再决定是否收录；没有来源的回忆、碑帖应用截图只作线索。项目目前没有公开的专用联系邮箱或私信通道，请勿在公开 Issue 里填写隐私信息。
+公开提交后，编辑会核对可打开的机构页面、政府页面或印刷图录，再决定是否收录；没有来源的回忆、碑帖应用截图只作线索。参与讨论请遵守[社区约定](../CODE_OF_CONDUCT.md)。如果发现网站或构建流程的安全漏洞，请通过[私密漏洞报告](../SECURITY.md)告知维护者。
 
 ## 如何参与
 
