@@ -10,7 +10,7 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 | --- | --- |
 | Works | 169 (169 reviewed / 0 draft) |
 | Objects | 184 (184 reviewed / 0 draft) |
-| Guides | 17 (17 reviewed / 0 draft) |
+| Guides | 23 (23 reviewed / 0 draft) |
 | People pages | 59 |
 | Notes | 24 |
 | Places | 56 (38 with coordinates) |
@@ -52,12 +52,12 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 | [鄐君开通褒斜道摩崖](../knowledge/works/kaitong-baoxie-dao.md) | Eastern Han | reviewed | — | 0 | 2 | 1 | 0/1 | — |
 | [祀三公山碑](../knowledge/works/sisangongshan-bei.md) | Eastern Han | reviewed | — | 0 | 3 | 1 | 0/1 | — |
 | [石门颂](../knowledge/works/shimen-song.md) | Eastern Han | reviewed | reviewed | 0 | 2 | 1 | 0/1 | — |
-| [乙瑛碑](../knowledge/works/yiying-bei.md) | Eastern Han | reviewed | — | 0 | 2 | 1 | 1/1 | — |
-| [礼器碑](../knowledge/works/liqi-bei.md) | Eastern Han | reviewed | — | 1 | 2 | 2 | 2/2 | — |
+| [乙瑛碑](../knowledge/works/yiying-bei.md) | Eastern Han | reviewed | reviewed | 0 | 2 | 1 | 1/1 | — |
+| [礼器碑](../knowledge/works/liqi-bei.md) | Eastern Han | reviewed | reviewed | 1 | 2 | 2 | 2/2 | — |
 | [西岳华山庙碑](../knowledge/works/huashan-miao-bei.md) | Eastern Han | reviewed | — | 0 | 2 | 2 | 1/1 | — |
 | [鲜于璜碑](../knowledge/works/xianyu-huang-bei.md) | Eastern Han | reviewed | — | 0 | 2 | 1 | 1/1 | — |
 | [衡方碑](../knowledge/works/hengfang-bei.md) | Eastern Han | reviewed | — | 0 | 1 | 2 | 2/2 | — |
-| [史晨碑](../knowledge/works/shichen-bei.md) | Eastern Han | reviewed | — | 0 | 2 | 1 | 1/1 | — |
+| [史晨碑](../knowledge/works/shichen-bei.md) | Eastern Han | reviewed | reviewed | 0 | 2 | 1 | 1/1 | — |
 | [西狭颂](../knowledge/works/xixia-song.md) | Eastern Han | reviewed | — | 0 | 1 | 1 | 1/1 | — |
 | [郙阁颂](../knowledge/works/fuge-song.md) | Eastern Han | reviewed | — | 0 | 3 | 2 | 1/2 | — |
 | [杨淮表纪](../knowledge/works/yanghuai-biaoji.md) | Eastern Han | reviewed | — | 0 | 2 | 2 | 1/2 | — |
@@ -129,7 +129,7 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 | [石台孝经](../knowledge/works/shitai-xiaojing.md) | Tang | reviewed | — | 0 | 1 | 1 | 1/1 | — |
 | [多宝塔感应碑](../knowledge/works/duobao-ta-bei.md) | Tang | reviewed | reviewed | 1 | 2 | 1 | 1/1 | 1 |
 | [东方朔画赞碑](../knowledge/works/dongfangshuo-huazan.md) | Tang | reviewed | — | 1 | 3 | 1 | 0/1 | — |
-| [祭侄文稿](../knowledge/works/jizhi.md) | Tang | reviewed | — | 2 | 2 | 1 | 1/1 | 4 |
+| [祭侄文稿](../knowledge/works/jizhi.md) | Tang | reviewed | reviewed | 2 | 2 | 1 | 1/1 | 4 |
 | [三坟记](../knowledge/works/sanfen-ji.md) | Tang | reviewed | — | 1 | 2 | 1 | 1/1 | — |
 | [大唐中兴颂](../knowledge/works/datang-zhongxing-song.md) | Tang | reviewed | — | 1 | 2 | 1 | 1/1 | — |
 | [麻姑仙坛记](../knowledge/works/magu.md) | Tang | reviewed | — | 1 | 2 | 1 | 1/1 | — |
@@ -155,7 +155,7 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 | [夏热帖](../knowledge/works/xiare.md) | Five Dynasties and Ten Kingdoms | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [篆书千字文碑](../knowledge/works/mengying-thousand-character-stele.md) | Northern Song | reviewed | — | 0 | 1 | 1 | 1/1 | — |
 | [淳化阁帖](../knowledge/works/chunhua-getie.md) | Northern Song | reviewed | — | 0 | 1 | 1 | 1/1 | — |
-| [黄州寒食诗帖](../knowledge/works/hanshi.md) | Northern Song | reviewed | — | 1 | 2 | 1 | 1/1 | 1 |
+| [黄州寒食诗帖](../knowledge/works/hanshi.md) | Northern Song | reviewed | reviewed | 3 | 2 | 1 | 1/1 | 1 |
 | [蜀素帖](../knowledge/works/shusu.md) | Northern Song | reviewed | — | 1 | 2 | 1 | 1/1 | — |
 | [苕溪诗卷](../knowledge/works/tiaoxi.md) | Northern Song | reviewed | — | 1 | 2 | 1 | 1/1 | 1 |
 | [松风阁诗](../knowledge/works/songfeng.md) | Northern Song | reviewed | — | 1 | 4 | 1 | 1/1 | — |
@@ -174,7 +174,7 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 | [三门记](../knowledge/works/sanmen-ji.md) | Yuan | reviewed | reviewed | 1 | 2 | 1 | 1/1 | — |
 | [赵子昂游天冠山诗](../knowledge/works/tianguanshan-poems.md) | Yuan | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [行书杜工部行次昭陵诗卷](../knowledge/works/xianyu-zhaoling.md) | Yuan | reviewed | — | 1 | 1 | 1 | 1/1 | — |
-| [洛神赋](../knowledge/works/zhao-luoshen.md) | Yuan | reviewed | — | 1 | 2 | 1 | 1/1 | 2 |
+| [洛神赋](../knowledge/works/zhao-luoshen.md) | Yuan | reviewed | reviewed | 4 | 2 | 1 | 1/1 | 2 |
 | [道德经](../knowledge/works/zhao-mengfu-daodejing.md) | Yuan | reviewed | — | 1 | 3 | 2 | 1/1 | — |
 | [真镜庵募缘疏卷](../knowledge/works/zhenjing-an-muyuan-shu.md) | Yuan | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [急就章](../knowledge/works/song-jijiuzhang.md) | Ming | reviewed | — | 1 | 1 | 1 | 1/1 | — |

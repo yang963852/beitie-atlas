@@ -16,7 +16,7 @@ Stele of the Ritual Vessels
 
 书体：隶书
 
-延伸阅读：[翁方纲](../people/weng-fanggang.md) · [02｜专题：秦汉——统一文字与隶书登场](../notes/essay-02-qin-han.md) · [09｜阅读路径：隶变——从青铜到汉碑](../notes/path-01-clerical-turn.md) · [12｜阅读路径：碑学——清人如何重读石刻](../notes/path-04-stele-studies.md) · [14｜阅读路径：一作两命——原石与拓本](../notes/path-06-one-work-two-lives.md)
+延伸阅读：[礼器碑](../works/liqi-bei.md) · [翁方纲](../people/weng-fanggang.md) · [02｜专题：秦汉——统一文字与隶书登场](../notes/essay-02-qin-han.md) · [09｜阅读路径：隶变——从青铜到汉碑](../notes/path-01-clerical-turn.md) · [12｜阅读路径：碑学——清人如何重读石刻](../notes/path-04-stele-studies.md) · [14｜阅读路径：一作两命——原石与拓本](../notes/path-06-one-work-two-lives.md)
 
 作品待考与说明
 
@@ -87,6 +87,6 @@ Stele of the Ritual Vessels, original stone
 
 <a name="ref-src-dpm-234635"></a>
 
-3. 故宫博物院 · [明拓东汉礼器碑](<https://www.dpm.org.cn/collection/impres/234635.html>)。定位：新00044512，简介中本拓本一段。查阅于 2026-11-19。
+3. 故宫博物院 · [明拓东汉礼器碑](<https://www.dpm.org.cn/collection/impres/234635.html>)。定位：新00044512；简介第一至三段及末段；馆方图题“礼器碑-碑阳之一/二/三/十五/十六/十七”。查阅于 2026-11-29。
 
 [作品源稿](../../knowledge/works/liqi-bei.md) · [返回知识总目](../README.md)
