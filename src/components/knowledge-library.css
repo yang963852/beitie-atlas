@@ -10,23 +10,17 @@
    ========================================================================== */
 
 .reading-room {
-  --paper: #f7f1e4;
-  --paper-lift: #fcf8ee;
+  /* The palette and type tokens live in :root (styles.css) and the room
+     reads them through var(). What stays local: --rule, because the
+     workspace `.claims` border reads `var(--rule, #d2d2d7)` and must keep
+     resolving to that fallback outside the reading and atlas rooms; plus
+     the room-only --paper-deep, --rule-strong, --seal, --seal-wash and the
+     layout metrics no other scope uses. */
   --paper-deep: #f1e8d6;
-  --ink: #2a251e;
-  --ink-2: #554b3d;
-  --ink-3: #756a58;
   --rule: #d9ccb4;
-  --rule-soft: #e8decb;
   --rule-strong: #c3b192;
   --seal: #8f2f22;
   --seal-wash: #f3e4d5;
-
-  /* Song serif for CJK, Kai for captions, old-style Latin serif for prose. */
-  --font-zh: 'Source Han Serif SC', 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
-  --font-kai: 'Kaiti SC', 'STKaiti', 'KaiTi', 'KaiTi_GB2312', serif;
-  --font-reading: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia,
-    'Source Han Serif SC', 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
 
   --room-max: 62rem;
   --room-pad: clamp(1.1rem, 5vw, 3.5rem);

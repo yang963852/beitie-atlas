@@ -24,6 +24,16 @@
   --line-soft: #e8decb;
   --line-accent: rgba(143, 47, 34, 0.2);
 
+  /* Printed-book tokens shared by the reading room and the atlas reader.
+     `--paper` is the raised sheet and stays a token of its own next to
+     `--canvas`, the page ground; `--rule-soft` mirrors `--line-soft` but
+     keeps the printed-book name. The atlas reader re-points `--paper` and
+     `--paper-lift` to its own canvas/surface in scope, while `--rule` and
+     the room-only accents stay scoped in knowledge-library.css. */
+  --paper: #f7f1e4;
+  --paper-lift: #fcf8ee;
+  --rule-soft: #e8decb;
+
   /* Vermilion is reserved for actions, selection and focus — never decoration. */
   --accent: #8f2f22;
   --accent-strong: #7a271b;
