@@ -15,7 +15,7 @@
     "precheck": "npm run knowledge:compile",
     "pretypecheck": "npm run knowledge:compile -- --if-missing",
     "pretest": "npm run knowledge:compile",
-    "knowledge:build": "npm run knowledge:compile && npm run knowledge:generate && npm run knowledge:package",
+    "knowledge:build": "npm run knowledge:compile && npm run knowledge:generate -- --from-compiled && npm run knowledge:package -- --from-compiled",
     "release": "tsx scripts/release.ts",
     "check:release": "tsx scripts/release.ts --check",
     "preview": "vite preview",
@@ -38,7 +38,7 @@
     "knowledge:package": "tsx scripts/knowledge-package.ts",
     "check:map-key": "tsx scripts/check-map-key.ts",
     "test": "vitest run",
-    "check": "npm run check:interface && npm run typecheck && npm run check:data && npm run check:knowledge && npm run check:status && npm run check:isolation && npm run check:reproducible && npm run check:version && npm run check:docs && npm run test && npm run knowledge:package && vite build"
+    "check": "npm run check:interface && npm run typecheck && npm run check:data && npm run check:knowledge -- --from-compiled && npm run check:status && npm run check:isolation && npm run check:reproducible && npm run check:version && npm run check:docs && npm run test && npm run knowledge:package -- --from-compiled && vite build"
   },
   "dependencies": {
     "react": "19.3.1",

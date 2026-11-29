@@ -14,7 +14,6 @@ import {
   COMPILED_PATH,
   checkCompiledKnowledge,
   compileKnowledge,
-  compiledText,
   writeCompiledKnowledge,
 } from './lib/knowledge-compiler';
 
@@ -37,7 +36,7 @@ if (check) {
 // exist, not to be current. Currency is guarded by `npm run check:interface`
 // inside `npm run check`, so a pre-hook that rebuilds unconditionally would
 // only add a full corpus parse to every type check.
-if (ifMissing && existsSync(join(root, COMPILED_PATH))) {
+if (!release && ifMissing && existsSync(join(root, COMPILED_PATH))) {
   console.log('Compiled interface is present; nothing to do.');
   process.exit(0);
 }
@@ -52,10 +51,7 @@ console.log(formatReport(result.validation));
 console.log('Knowledge:', result.knowledge.counts.workArticles, 'work guides,',
   result.knowledge.counts.peopleArticles, 'people,', result.knowledge.counts.noteArticles, 'notes,',
   result.knowledge.counts.peopleRelations, 'relationships.');
-if (!check && !release) {
+if (!release) {
   writeCompiledKnowledge(root, result);
   console.log('Wrote data/index/knowledge-v1.json');
-} else {
-  // In check mode the bytes are already compared; keep the call explicit.
-  void compiledText(result);
 }

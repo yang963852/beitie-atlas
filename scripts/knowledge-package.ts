@@ -8,12 +8,6 @@
  * Chinese contribution guide, rights notices and a manifest naming the source
  * revision. The ZIP uses a fixed timestamp so two runs on the same revision
  * produce identical bytes.
- *
- * The manifest counts come from the compiled interface. Inside
- * `npm run check`, `npm run build` and `npm run release` the interface was
- * compiled earlier in the same chain; when this script is run standalone,
- * run `npm run knowledge:build` first so the counts describe the files that
- * are actually packaged.
  */
 
 import { spawnSync } from 'node:child_process';
@@ -21,7 +15,7 @@ import { deflateRawSync } from 'node:zlib';
 import { existsSync, mkdirSync, readFileSync, readdirSync, lstatSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { COMPILED_PATH, readCompiledKnowledge } from './lib/knowledge-compiler';
+import { catalogueKnowledge, syncCatalogue } from './knowledge-catalogue';
 
 const root = process.cwd();
 const outputDir = join(root, 'public', 'download');
@@ -186,21 +180,8 @@ function pack(): void {
   }
   const appVersion = packageManifest.version;
 
-  if (!existsSync(join(root, COMPILED_PATH))) {
-    console.error(COMPILED_PATH + ' is missing. Run npm run knowledge:build first; the manifest records the compiled counts.');
-    process.exit(1);
-  }
-  const knowledge = readCompiledKnowledge(root);
-  const catalogueCheck = spawnSync(
-    process.execPath,
-    [join(root, 'node_modules', 'tsx', 'dist', 'cli.mjs'), 'scripts/knowledge-catalogue.ts', '--check'],
-    { cwd: root, encoding: 'utf8' },
-  );
-  if (catalogueCheck.status !== 0) {
-    console.error(catalogueCheck.stdout || '');
-    console.error(catalogueCheck.stderr || 'Generated catalogue is stale. Run npm run knowledge:generate before packaging.');
-    process.exit(1);
-  }
+  const knowledge = catalogueKnowledge(root, process.argv.includes('--from-compiled'));
+  syncCatalogue(root, knowledge, true);
 
   const readme = [
     '# 碑帖之间 · 独立知识库',
@@ -258,5 +239,10 @@ function pack(): void {
 
 // Keep the module importable for tests: only the CLI entry point packages.
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
-  pack();
+  try {
+    pack();
+  } catch (error) {
+    console.error((error as Error).message);
+    process.exitCode = 1;
+  }
 }
