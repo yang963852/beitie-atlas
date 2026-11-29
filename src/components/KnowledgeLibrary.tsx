@@ -5,6 +5,7 @@ import { useLibraryStrings } from '../i18n/library';
 import { knowledgeRelations, type KnowledgeKind, type NotePeriod } from '../domain/knowledge';
 import { findEntry, libraryEntries, libraryHref, libraryNotes, linkedEntries, matchesQuery, noteDisplayTitle, noteExcerpt, type LibraryEntry } from '../domain/library';
 import { getDataset, getPlace } from '../domain/data';
+import type { Attribution } from '../domain/types';
 import { dynastyLabel } from '../domain/dynasties';
 import { formatAttribution } from '../domain/attribution';
 import { formatDate } from '../domain/dates';
@@ -123,12 +124,43 @@ function Entry({ entry }: { entry: LibraryEntry }) {
   const sourceName = entry.kind === 'works' ? 'works' : entry.kind === 'people' ? 'people' : 'notes';
   const original = 'knowledge/' + sourceName + '/' + entry.id + '.md';
   const editPath = original;
+  // Both lists come from the compiled article: the compiler derives a person's
+  // works and witnesses from work/object attribution and `guidePeople`.
   const relatedWorks = entry.kind === 'people'
-    ? getDataset().works.filter((candidate) => candidate.attribution.some((credit) => credit.personId === entry.id))
+    ? (entry.guide?.works ?? [])
+      .map((id) => getDataset().works.find((work) => work.id === id))
+      .filter((candidate): candidate is NonNullable<typeof candidate> => Boolean(candidate))
+      .map((candidate) => ({
+        candidate,
+        credits: [
+          ...candidate.attribution.filter((credit) => credit.personId === entry.id),
+          ...getDataset().objects
+            .filter((object) => object.workId === candidate.id)
+            .flatMap((object) => (object.attribution ?? []).filter((credit) => credit.personId === entry.id)),
+        ],
+      }))
     : [];
   const relatedObjects = entry.kind === 'people'
-    ? getDataset().objects.filter((object) => (object.attribution ?? []).some((credit) => credit.personId === entry.id))
+    ? (entry.guide?.objects ?? [])
+      .map((id) => getDataset().objects.find((object) => object.id === id))
+      .filter((object): object is NonNullable<typeof object> => Boolean(object))
+      .map((object) => ({ object, credits: (object.attribution ?? []).filter((credit) => credit.personId === entry.id) }))
+      .filter((item) => item.credits.length > 0)
     : [];
+  // A work and its witness can each credit the same person for the same role;
+  // list the role once and keep any non-default certainty.
+  const roleText = (credits: Attribution[]) => {
+    const byRole = new Map<Attribution['role'], string[]>();
+    for (const credit of credits) {
+      const certainties = byRole.get(credit.role) ?? [];
+      if (credit.certainty !== 'documented' && !certainties.includes(strings.certaintyLabels[credit.certainty])) {
+        certainties.push(strings.certaintyLabels[credit.certainty]);
+      }
+      byRole.set(credit.role, certainties);
+    }
+    return [...byRole].map(([role, certainties]) => [strings.attributionRoleLabels[role], ...certainties].join(' · '))
+      .join(locale === 'zh' ? '、' : ', ');
+  };
   const selectedPlace = selectedObject && selectedObject.currentCollection.locationKind !== 'unknown' ? getPlace(selectedObject.currentCollection.placeId) : undefined;
   const personDynasty = entry.kind === 'people' ? entry.guide?.dynastyId : undefined;
   return <article>
@@ -145,18 +177,12 @@ function Entry({ entry }: { entry: LibraryEntry }) {
     {people.length > 0 && <Section title={t.people}><ul>{people.map((p) => <li key={p.id}><EntryLink entry={p} /></li>)}</ul></Section>}
     {entry.kind === 'people' && (relatedWorks.length > 0 || relatedObjects.length > 0) && <Section title={t.roles}>
       <ul>
-        {relatedWorks.map((candidate) => {
-          const roles = candidate.attribution
-            .filter((credit) => credit.personId === entry.id)
-            .map((credit) => [strings.attributionRoleLabels[credit.role], credit.certainty !== 'documented' ? strings.certaintyLabels[credit.certainty] : undefined].filter(Boolean).join(' · '))
-            .join(locale === 'zh' ? '、' : ', ');
-          return <li key={candidate.id}><a href={href({ type: 'work', id: candidate.id })}>{locale === 'zh' ? candidate.titles.zh : candidate.titles.en}</a> <small>{roles}</small></li>;
+        {relatedWorks.map(({ candidate, credits }) => {
+          const roles = roleText(credits);
+          return <li key={candidate.id}><a href={href({ type: 'work', id: candidate.id })}>{locale === 'zh' ? candidate.titles.zh : candidate.titles.en}</a>{roles ? <> <small>{roles}</small></> : null}</li>;
         })}
-        {relatedObjects.map((object) => {
-          const roles = (object.attribution ?? [])
-            .filter((credit) => credit.personId === entry.id)
-            .map((credit) => [strings.attributionRoleLabels[credit.role], credit.certainty !== 'documented' ? strings.certaintyLabels[credit.certainty] : undefined].filter(Boolean).join(' · '))
-            .join(locale === 'zh' ? '、' : ', ');
+        {relatedObjects.map(({ object, credits }) => {
+          const roles = roleText(credits);
           return <li key={object.id}><a href={href({ type: 'object', id: object.id })}>{locale === 'zh' ? object.titles.zh : object.titles.en}</a> <small>{roles}</small></li>;
         })}
       </ul>
