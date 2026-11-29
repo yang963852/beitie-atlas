@@ -1,7 +1,7 @@
 # 人物 ↔ 作品/实物链接派生 · 只读比对报告
 
-> 本文件由只读命令生成，数据来自 `compileKnowledge()` 对当前 `knowledge/` 的解析，不写入任何作者源稿。
-> 复现：`npm.cmd run knowledge:migrate -- --person-links --out docs/person-links-audit.md`（Windows PowerShell）。
+> 本文件由只读命令生成，数据来自 `compileKnowledge()` 对当时 `knowledge/` 的解析，不写入任何作者源稿。
+> 复现时从合并报告的提交（PR #143，`453449b`）建立临时工作树，再运行 `npm.cmd run knowledge:migrate -- --person-links`（Windows PowerShell）。该修订保留人物原填字段，当前主分支已统一派生。
 
 ## 口径
 

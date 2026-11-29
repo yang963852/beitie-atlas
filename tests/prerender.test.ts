@@ -43,16 +43,17 @@ describe('prerender page plan', () => {
       '<meta name="twitter:description" content="旧" />',
       '</head><body><div id="root"></div><script type="module" src="/x.js"></script></body></html>',
     ].join('');
-    const html = injectPage(template, '<h1>记录</h1>', {
+    const html = injectPage(template, '<h1>记录 $&</h1>', {
       title: '标题',
       description: '描述',
       jsonLd: '{"@type":"CreativeWork"}',
-    });
+    }, ['/beitie-atlas/assets/KnowledgeLibrary-hash.css']);
     expect(html).toContain('<title>标题</title>');
     expect(html).toContain('name="description" content="描述"');
     expect(html).toContain('property="og:title" content="标题"');
     expect(html).toContain('<script type="application/ld+json">{"@type":"CreativeWork"}</script>');
-    expect(html).toContain('<div id="root"><h1>记录</h1></div>');
+    expect(html).toContain('<link rel="stylesheet" href="/beitie-atlas/assets/KnowledgeLibrary-hash.css" />');
+    expect(html).toContain('<div id="root"><h1>记录 $&</h1></div>');
   });
 
   it('refuses to inject into a shell without the placeholders', () => {

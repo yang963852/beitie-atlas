@@ -65,7 +65,7 @@ const PATH_STATIC: Record<string, Route> = {
 };
 
 export function parsePath(pathname: string): Route | null {
-  const value = pathname.replace(/\/+$/, '') || '/';
+  const value = pathname.replace(/\/index\.html$/, '').replace(/\/+$/, '') || '/';
   if (value === '/') return { type: 'home' };
   if (PATH_STATIC[value]) return PATH_STATIC[value];
   const record = PATH_RECORD.exec(value);
@@ -121,6 +121,12 @@ function locationPath(): string {
   const base = ((import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/').replace(/\/$/, '');
   const path = window.location.pathname;
   return base && (path === base || path.startsWith(base + '/')) ? path.slice(base.length) : path;
+}
+
+/** Hydration requires the selected route to match the page served at this path. */
+export function matchesServedPath(route: Route): boolean {
+  const served = parsePath(locationPath());
+  return served !== null && href(served) === href(route);
 }
 
 export function currentRoute(): Route {

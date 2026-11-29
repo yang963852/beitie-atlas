@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readCompiledKnowledge } from '../scripts/lib/knowledge-compiler';
-import { currentRoute, href, navigate, parseHash, parsePath, type Route } from '../src/domain/route';
+import { currentRoute, href, matchesServedPath, navigate, parseHash, parsePath, type Route } from '../src/domain/route';
 
 const compiled = readCompiledKnowledge(process.cwd());
 
@@ -83,6 +83,7 @@ describe('prerendered path routes', () => {
   it('parses the served record and static paths', () => {
     expect(parsePath('/')).toEqual({ type: 'home' });
     expect(parsePath('/work/yan-qinli-bei/')).toEqual({ type: 'work', id: 'yan-qinli-bei' });
+    expect(parsePath('/work/yan-qinli-bei/index.html')).toEqual({ type: 'work', id: 'yan-qinli-bei' });
     expect(parsePath('/object/witness-jizhi/')).toEqual({ type: 'object', id: 'witness-jizhi' });
     expect(parsePath('/person/yan-zhenqing/')).toEqual({ type: 'person', id: 'yan-zhenqing' });
     expect(parsePath('/note/yan-qinli-story/')).toEqual({ type: 'note', id: 'yan-qinli-story' });
@@ -112,9 +113,11 @@ describe('prerendered path routes', () => {
     try {
       window.history.replaceState(null, '', '/work/yan-qinli-bei/');
       expect(currentRoute()).toEqual({ type: 'work', id: 'yan-qinli-bei' });
+      expect(matchesServedPath(currentRoute())).toBe(true);
 
       window.history.replaceState(null, '', '/work/yan-qinli-bei/#/person/yan-zhenqing');
       expect(currentRoute()).toEqual({ type: 'person', id: 'yan-zhenqing' });
+      expect(matchesServedPath(currentRoute())).toBe(false);
     } finally {
       window.history.replaceState(null, '', '/#results');
     }
