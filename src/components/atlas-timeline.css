@@ -148,13 +148,7 @@
    ========================================================================== */
 
 .atlas-reader {
-  /* Local names kept for the many rules written against them: --muted and
-     --rule alias shared tokens, while --paper and --paper-lift re-point the
-     reading-room tokens to this scope's canvas and surface so the chronology
-     pages keep the site ground. Ink, accent, book, kai and --rule-soft come
-     straight from :root. */
   --muted: var(--ink-3);
-  --rule: var(--line);
   --paper: var(--canvas);
   --paper-lift: var(--surface);
   background-color: var(--paper);
@@ -577,7 +571,7 @@
   min-height: 44px;
   padding: 0.45rem 0.95rem;
   border: 0;
-  border-right: 1px solid var(--rule-soft);
+  border-right: 1px solid var(--line-soft);
   background: transparent;
   color: var(--ink-3);
   text-align: left;
@@ -654,7 +648,7 @@
     align-self: stretch;
     margin: 0;
     padding: 0 0.35rem 0 0;
-    border-right: 1px solid var(--rule-soft);
+    border-right: 1px solid var(--line-soft);
     color: var(--ink-3);
     font: 600 0.8rem/1.2 var(--kai);
     letter-spacing: 0.22em;
@@ -947,7 +941,7 @@
 .reading-desk__witness {
   margin: 0.55rem 0 0;
   padding-top: 0.45rem;
-  border-top: 1px solid var(--rule-soft);
+  border-top: 1px solid var(--line-soft);
   overflow: hidden;
   color: var(--muted);
   font: 0.76rem/1.5 var(--kai);
