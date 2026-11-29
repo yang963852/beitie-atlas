@@ -11,6 +11,7 @@ import { dirname, join, posix } from 'node:path';
 import { formatReport, validateDataset, type ValidationIssue, type ValidationReport } from '../../src/domain/validate';
 import { noteCategories, notePeriods, type KnowledgeArticle, type KnowledgeQuality, type KnowledgeRelation } from '../../src/domain/knowledge-types';
 import type { Dataset, MediaItem } from '../../src/domain/types';
+import { derivePersonLinksFrom } from './person-links';
 import {
   AUTHOR_SCHEMA_VERSION,
   KNOWLEDGE_FORMAT_VERSION,
@@ -253,6 +254,15 @@ export function compileKnowledge(root: string = process.cwd(), options: { releas
     }
   }
 
+  // A person's works and witnesses are one relation recorded on the work and
+  // its objects; derive them here so `knowledge/people/*.md` never repeats it.
+  const personLinks = derivePersonLinksFrom({
+    works,
+    objects,
+    guides: guides.map((guide) => ({ id: guide.workId, people: guide.people })),
+    people: personInputs.map((input) => input.id),
+  });
+
   const articles: KnowledgeArticle[] = [];
   const articleInputs: ArticleInput[] = [];
   for (const guide of guides) {
@@ -268,10 +278,11 @@ export function compileKnowledge(root: string = process.cwd(), options: { releas
   for (const input of personInputs) {
     try {
       const person = readPerson(input);
+      const links = personLinks.get(person.id) ?? { works: [], objects: [] };
       articleInputs.push({
         kind: 'people', id: person.id, titleZh: person.titleZh, titleEn: person.titleEn,
         state: person.state, dynastyId: person.dynastyId, dynastySource: person.dynastySource,
-        people: [], works: person.works, objects: person.objects,
+        people: [], works: links.works.map((link) => link.id), objects: links.objects.map((link) => link.id),
         sources: person.sources, zh: person.zh, en: person.en, path: input.path,
       });
     } catch (error) {

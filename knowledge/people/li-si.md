@@ -6,8 +6,6 @@ dynastyId: qin
 dynastySource: src-chnmuseum-langya
 aliases: []
 state: reviewed
-works: [langya-keshi, taishan-keshi, yishan-inscription]
-objects: []
 sources: [src-chnmuseum-langya, src-taian-dai-museum-site, src-beilin-yishan]
 ---
 

@@ -6,8 +6,6 @@ dynastyId: eastern-jin
 dynastySource: src-catalogue-boyuan
 aliases: []
 state: reviewed
-works: [boyuan]
-objects: []
 sources: [src-catalogue-boyuan, src-gmw-erxi]
 ---
 

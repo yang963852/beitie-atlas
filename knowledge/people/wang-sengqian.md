@@ -6,8 +6,6 @@ dynastyId: northern-and-southern
 dynastySource: src-ymlz-wangsengqian
 aliases: []
 state: reviewed
-works: []
-objects: []
 sources: [src-ymlz-wangsengqian]
 ---
 

@@ -6,8 +6,6 @@ dynastyId: qing
 dynastySource: src-dpm-deng-shiru-libo
 aliases: []
 state: reviewed
-works: [deng-kaishu, deng-xinzhou-shi, deng-shiru-baishicaotangji]
-objects: [deng-baishicaotangji-six-panels]
 sources: [src-dpm-deng-shiru-libo, src-shm-deng-qianggua, src-anhuinews-deng-baishicaotangji]
 ---
 

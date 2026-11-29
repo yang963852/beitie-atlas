@@ -6,8 +6,6 @@ dynastyId: western-jin
 dynastySource: src-dpm-pingfu
 aliases: []
 state: reviewed
-works: [pingfu-tie]
-objects: []
 sources: [src-dpm-pingfu]
 ---
 

@@ -6,10 +6,6 @@ aliases: []
 state: reviewed
 dynastyId: yuan
 dynastySource: src-dpm-deng-jijiuzhang
-works:
-  - deng-jijiuzhang
-objects:
-  - deng-jijiuzhang-scroll
 sources:
   - src-dpm-deng-jijiuzhang
 ---

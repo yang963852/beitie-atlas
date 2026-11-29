@@ -6,8 +6,6 @@ dynastyId: eastern-han
 dynastySource: src-dpm-xiping-shijing
 aliases: []
 state: reviewed
-works: [xiping-stone-classics]
-objects: []
 sources: [src-dpm-xiping-shijing, src-chnmuseum-xiping, src-chnmus-xiping-shijing]
 ---
 

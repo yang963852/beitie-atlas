@@ -6,8 +6,6 @@ dynastyId: northern-song
 dynastySource: src-catalogue-tiaoxi
 aliases: []
 state: reviewed
-works: [tiaoxi, shusu, shanhu]
-objects: []
 sources: [src-catalogue-tiaoxi, src-dpm-231255, src-catalogue-shusu]
 ---
 

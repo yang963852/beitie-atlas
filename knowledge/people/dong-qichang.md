@@ -6,8 +6,6 @@ dynastyId: ming
 dynastySource: src-dpm-dong-lunshu
 aliases: [董玄宰, 香光居士]
 state: reviewed
-works: []
-objects: []
 sources: [src-dpm-dong-lunshu, src-shm-dong-exhibition]
 ---
 

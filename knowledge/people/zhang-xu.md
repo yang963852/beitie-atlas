@@ -6,8 +6,6 @@ dynastyId: tang
 dynastySource: src-lnm-gushisitie
 aliases: []
 state: reviewed
-works: [gushi-sitie]
-objects: []
 sources: [src-lnm-gushisitie, src-lnd-gushisitie]
 ---
 

@@ -6,8 +6,6 @@ dynastyId: eastern-jin
 dynastySource: src-dpm-wang-xizhi-lemma
 aliases: [卫铄]
 state: reviewed
-works: []
-objects: []
 sources: [src-dpm-wang-xizhi-lemma]
 ---
 

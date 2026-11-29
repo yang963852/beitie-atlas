@@ -6,8 +6,6 @@ dynastyId: three-kingdoms
 dynastySource: src-dpm-tianfa-shenchen
 aliases: []
 state: reviewed
-works: [huang-xiang-jijiuzhang]
-objects: [huang-jijiuzhang-songjiang-stele, shlibrary-huang-jijiuzhang-album]
 sources: [src-dpm-tianfa-shenchen, src-shm-jijiu-zhang, src-moe-shufa-gangyao]
 ---
 

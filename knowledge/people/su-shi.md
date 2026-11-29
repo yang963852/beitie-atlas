@@ -6,8 +6,6 @@ dynastyId: northern-song
 dynastySource: src-catalogue-hanshi
 aliases: []
 state: reviewed
-works: [hanshi, zhiping-tie]
-objects: []
 sources: [src-catalogue-hanshi, src-dpm-231008, src-scwwj-hanshi]
 ---
 

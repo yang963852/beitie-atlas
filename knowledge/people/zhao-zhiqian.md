@@ -6,8 +6,6 @@ dynastyId: qing
 dynastySource: src-catalogue-zhao-jijiu
 aliases: []
 state: reviewed
-works: [zhao-jijiu]
-objects: []
 sources: [src-catalogue-zhao-jijiu, src-shm-zhaozhiqian-siti]
 ---
 

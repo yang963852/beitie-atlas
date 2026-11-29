@@ -6,8 +6,6 @@ dynastyId: southern-song
 dynastySource: src-dpm-zhuxi-chengnan
 aliases: [考亭先生, 晦庵]
 state: reviewed
-works: []
-objects: []
 sources: [src-dpm-zhuxi-chengnan, src-dpm-zhuxi-chengnan-2]
 ---
 
