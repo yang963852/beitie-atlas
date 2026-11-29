@@ -16,7 +16,6 @@ export const zhStrings: Strings = {
   enterCatalogue: '打开访碑图',
   studyFilter: '按作品类别筛选',
   studyLabels: { all: '全部', ...zhVocab.study },
-  draftNotice: '此预览版包含仍待审核的记录。请以每条记录的引证为准。',
 
   languageLabel: '语言',
   languageZh: '中文',
@@ -108,8 +107,6 @@ export const zhStrings: Strings = {
     '打开提交页会把这段文字传给 GitHub 预填；点击发布后问题将公开。请勿填写隐私信息。',
   contributeClose: '关闭',
   contributeFooterLink: '提交资料',
-
-  reviewDraft: '草稿',
 
   mapHeading: '地图',
   collectionAtlasTitle: '访碑',

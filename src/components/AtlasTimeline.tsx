@@ -1,5 +1,4 @@
 import { type MouseEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { isReleaseBuild } from '../domain/build';
 import { getDataset, getObject, getPlace } from '../domain/data';
 import { findEntry, libraryEntries, matchesQuery, type LibraryEntry } from '../domain/library';
 import { knowledgeArticles } from '../domain/knowledge';
@@ -192,7 +191,6 @@ function WorkFolio({ entry, close }: { entry: LibraryEntry; close: () => void })
         </a>
       </li>)}</ul> : <p>{zh ? '本项目尚未收录可定位的具体实物。' : 'No physical witness is catalogued for this work yet.'}</p>}
       {entry.guide ? <KnowledgeProse guide={entry.guide} /> : <p className="folio__prose">{zh ? entry.work?.backgroundZh ?? entry.work?.background : entry.work?.background}</p>}
-      {(entry.guide?.state ?? entry.work?.review.state) === 'draft' ? <p className="folio__status">{strings.reviewDraft}</p> : null}
       <SourceList ids={[...new Set([...(entry.work?.sourceRefs ?? []),...(entry.guide?.sources ?? [])])]} compact />
       <a href={href({ type: 'work', id: entry.id })}>{zh ? '阅读完整条目' : 'Read the full entry'}</a>
     </div>
@@ -222,7 +220,6 @@ function Transmission({ object }: { object: ObjectRecord }) {
         <section className="atlas-no-point"><h2>{zh ? '位置待考' : 'Location unresolved'}</h2>
           <p>{zh ? '现有记录不足以标注现藏位置。' : 'The record does not establish a mappable current location.'}</p>
           <SourceList ids={object.currentCollection.sourceRefs} compact /></section>}
-      {object.id === 'yan-qinli-original-stele' && !isReleaseBuild && <a href={href({ type: 'journey', id: 'yan-qinli-original-stele' })}>{zh ? '循西安地标读原石流传 →' : 'Follow the stone through Xi’an →'}</a>}
     </div><div className="atlas-journey__story"><HistoryPoints key={object.id} object={object} /><ProvenanceEvents object={object} /><ClaimSection claims={object.claims} /></div></div>
   </main>;
 }

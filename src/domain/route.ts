@@ -20,7 +20,6 @@ export type Route =
   | { type: 'collections' }
   | { type: 'catalogue' }
   | { type: 'object'; id: string }
-  | { type: 'journey'; id: string }
   | { type: 'folio'; id: string }
   | { type: 'transmission'; id: string }
   | { type: 'library'; kind?: LibraryKind }
@@ -36,7 +35,12 @@ type IdRouteType = 'object' | 'folio' | 'transmission' | 'work' | 'person' | 'no
 /** Record ids are the stable slugs used in the authored corpus. */
 const ID_PATTERN = /^#\/(object|folio|transmission|work|person|note)\/([a-z0-9-]+)$/;
 
-const JOURNEY_PATTERN = /^#\/object\/([a-z0-9-]+)\/journey$/;
+/**
+ * The Yan Qinli journey was removed from the interface. Its old address still
+ * opens the object record it was built on, so a saved or shared link keeps
+ * working after the feature is gone.
+ */
+const LEGACY_JOURNEY_PATTERN = /^#\/object\/([a-z0-9-]+)\/journey$/;
 const LIBRARY_PATTERN = /^#\/library(?:\/(people|notes))?$/;
 const SECTION_PATTERN = /^#(results|map|detail)$/;
 
@@ -52,8 +56,8 @@ export function parseHash(hash: string): Route {
   const value = hash || '#';
   if (STATIC[value]) return STATIC[value];
 
-  const journey = JOURNEY_PATTERN.exec(value);
-  if (journey) return { type: 'journey', id: journey[1] };
+  const journey = LEGACY_JOURNEY_PATTERN.exec(value);
+  if (journey) return { type: 'object', id: journey[1] };
 
   const library = LIBRARY_PATTERN.exec(value);
   if (library) {
@@ -76,7 +80,6 @@ const HREF: Partial<Record<Route['type'], string>> = {
 };
 
 export function href(route: Route): string {
-  if (route.type === 'journey') return `#/object/${route.id}/journey`;
   if (route.type === 'library') return route.kind ? `#/library/${route.kind}` : '#/library';
   if (route.type === 'section') return `#${route.id}`;
   const base = HREF[route.type] ?? '#';
@@ -155,7 +158,7 @@ export function recordCredit(
   return locale === 'en' ? credited.nameEn ?? credited.name : credited.name;
 }
 
-type RecordRouteType = RecordDocumentKind | 'folio' | 'transmission' | 'journey';
+type RecordRouteType = RecordDocumentKind | 'folio' | 'transmission';
 
 function recordFallbackTitle(type: RecordRouteType, locale: DocumentLocale): string {
   const label = type === 'folio'
@@ -179,7 +182,6 @@ export function documentTitle(route: Route, locale: DocumentLocale, record?: Rec
     case 'object':
     case 'folio':
     case 'transmission':
-    case 'journey':
       return record?.title.trim()
         ? [record.title.trim(), record.credit?.trim(), RECORD_KIND_LABEL[locale][record.kind], SITE[locale]]
           .filter((part): part is string => Boolean(part))
@@ -218,7 +220,6 @@ export function documentDescription(route: Route, locale: DocumentLocale, record
     case 'object':
     case 'folio':
     case 'transmission':
-    case 'journey':
       if (!record?.title.trim()) return SITE_DESCRIPTION[locale];
       return locale === 'zh'
         ? `在碑帖之间阅读《${record.title.trim()}》的记录：背景、传世实物与可追溯的参考来源。`
