@@ -16,7 +16,7 @@ Draft Requiem for a Nephew
 
 书体：行书
 
-延伸阅读：[鲜于枢](../people/xianyu-shu.md) · [颜真卿](../people/yan-zhenqing.md) · [11｜阅读路径：行草——从信札到狂草](../notes/path-03-running-cursive.md)
+延伸阅读：[祭侄文稿](../works/jizhi.md) · [鲜于枢](../people/xianyu-shu.md) · [颜真卿](../people/yan-zhenqing.md) · [11｜阅读路径：行草——从信札到狂草](../notes/path-03-running-cursive.md)
 
 <a name="witness-jizhi"></a>
 
@@ -53,7 +53,7 @@ Draft Requiem for a Nephew
 
 <a name="ref-src-catalogue-jizhi"></a>
 
-1. 國立故宮博物院 · [祭侄文稿](<https://digitalarchive.npm.gov.tw/Collection/Detail/3?dep=P>)。定位：藏品题名；拖尾题跋中鲜于枢的两则题记与王顼龄雍正二年跋。查阅于 2026-11-18。
+1. 國立故宮博物院 · [祭侄文稿](<https://digitalarchive.npm.gov.tw/Collection/Detail/3?dep=P>)。定位：文物统一编号、品名、作者、书体、释文、位置尺寸与质地；拖尾鲜于枢两跋及王顼龄雍正二年跋。查阅于 2026-11-29。
 
 <a name="ref-src-dpm-jizhi-xianyu"></a>
 

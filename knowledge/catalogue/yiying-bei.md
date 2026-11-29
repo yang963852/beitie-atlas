@@ -16,7 +16,7 @@ Stele of Yi Ying
 
 书体：隶书
 
-延伸阅读：[从「无常人掌领」读《乙瑛碑》的请求](../notes/yiying-request.md)
+延伸阅读：[乙瑛碑](../works/yiying-bei.md) · [从「无常人掌领」读《乙瑛碑》的请求](../notes/yiying-request.md)
 
 作品待考与说明
 
