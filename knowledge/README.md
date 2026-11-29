@@ -321,7 +321,7 @@
 ### 清
 
 - [三希堂法帖](catalogue/sanxitang-fatie.md) · 1 件实物
-- [白氏草堂记](catalogue/deng-shiru-baishicaotangji.md) · 1 件实物 · 待审
+- [白氏草堂记](catalogue/deng-shiru-baishicaotangji.md) · 1 件实物
 - [隶书五字横幅](catalogue/yi-wuzi.md) · 1 件实物
 - [林则徐游华山诗并序](catalogue/lin-zexu-huashan.md) · 1 件实物
 - [楷书诗轴](catalogue/deng-kaishu.md) · 1 件实物

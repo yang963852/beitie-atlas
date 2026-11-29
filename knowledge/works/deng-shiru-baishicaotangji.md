@@ -26,9 +26,9 @@ attribution:
     noteZh: 中安在线文章将六条屏作品归为邓石如作；目前尚未链接机构馆藏著录。
 sources:
   - src-anhuinews-deng-baishicaotangji
-reviewState: draft
-reviewNote: 年代与形制依杨剑2016年报道；机构馆藏著录、当前藏所与尺寸仍待核实。
-reviewNoteZh: 年代与形制依杨剑2016年报道；机构馆藏著录、当前藏所与尺寸仍待核实。
+reviewState: reviewed
+reviewNote: 已按所引报道完成编辑自审；机构馆藏著录、当前藏所与尺寸仍待核实，正文不作馆方结论。
+reviewNoteZh: 已按所引报道完成编辑自审；机构馆藏著录、当前藏所与尺寸仍待核实，正文不作馆方结论。
 claims:
   - id: claim-deng-baishicaotangji-model
     kind: source-report

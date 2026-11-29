@@ -8,8 +8,8 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 
 | Measure | Value |
 | --- | --- |
-| Works | 169 (168 reviewed / 1 draft) |
-| Objects | 184 (183 reviewed / 1 draft) |
+| Works | 169 (169 reviewed / 0 draft) |
+| Objects | 184 (184 reviewed / 0 draft) |
 | Guides | 14 (14 reviewed / 0 draft) |
 | People pages | 59 |
 | Notes | 24 |
@@ -18,7 +18,7 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 | Events | 128 (75 objects with events) |
 | Attribution entries linked to a person | 110 / 231 |
 | Work sources (0 / 1 / 2+) | 0 / 90 / 79 |
-| Reviewed works with one source | 89 |
+| Reviewed works with one source | 90 |
 | Dates without source wording | 32 |
 
 ## Gaps
@@ -188,7 +188,7 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 | [牡丹赋](../knowledge/works/zhu-mudan.md) | Ming | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [三体杂书诗卷](../knowledge/works/zhu-santi.md) | Ming | reviewed | — | 1 | 1 | 1 | 1/1 | 1 |
 | [三希堂法帖](../knowledge/works/sanxitang-fatie.md) | Qing | reviewed | — | 0 | 3 | 1 | 1/1 | — |
-| [白氏草堂记](../knowledge/works/deng-shiru-baishicaotangji.md) | Qing | draft | — | 1 | 1 | 1 | — | — |
+| [白氏草堂记](../knowledge/works/deng-shiru-baishicaotangji.md) | Qing | reviewed | — | 1 | 1 | 1 | — | — |
 | [隶书五字横幅](../knowledge/works/yi-wuzi.md) | Qing | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [林则徐游华山诗并序](../knowledge/works/lin-zexu-huashan.md) | Qing | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [楷书诗轴](../knowledge/works/deng-kaishu.md) | Qing | reviewed | — | 1 | 1 | 1 | 1/1 | 1 |

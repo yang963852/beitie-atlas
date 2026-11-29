@@ -44,9 +44,9 @@ claims:
       - src-anhuinews-deng-baishicaotangji
     locator: 正文末段首句“篆书《白氏草堂记》六条屏就是邓石如62岁（嘉庆九年）即其晚年代表作”
     noteZh: 报道转述，非馆藏著录。
-reviewState: draft
-reviewNote: 六条屏形制与年代依2016年报道；藏所、尺寸、材质及藏品信息待机构来源。
-reviewNoteZh: 六条屏形制与年代依2016年报道；藏所、尺寸、材质及藏品信息待机构来源。
+reviewState: reviewed
+reviewNote: 已按所引报道完成编辑自审；六条屏形制与年代保留报道口径，藏所、尺寸、材质及藏品信息待机构来源。
+reviewNoteZh: 已按所引报道完成编辑自审；六条屏形制与年代保留报道口径，藏所、尺寸、材质及藏品信息待机构来源。
 media: []
 ---
 
