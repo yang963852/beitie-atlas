@@ -16,6 +16,8 @@ Preface to the Sacred Teaching, assembled from Wang Xizhi
 
 书体：行书（集字）
 
+延伸阅读：[大唐三藏圣教序碑](../works/ji-wang-shengjiao-xu.md)
+
 作品待考与说明
 
 - 英文标题为本项目为检索所拟，非来源所用题名。

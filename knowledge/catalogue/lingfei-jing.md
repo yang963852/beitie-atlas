@@ -18,6 +18,8 @@ Classic of Spiritual Flight
 
 书体：小楷
 
+延伸阅读：[灵飞经](../works/lingfei-jing.md)
+
 作品待考与说明
 
 - 馆方标为“传钟绍京”，未说明书写者与临写者。
