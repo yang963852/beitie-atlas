@@ -1,22 +1,10 @@
 /**
- * The build mode is written into the HTML by Vite (`vite.config.ts`) and read
- * back at runtime. The release command checks the same meta tag in `dist`, so a
- * preview bundle cannot be mistaken for a release bundle by inspecting the
- * artifact alone.
+ * The build mode is decided by the build command itself. Vite replaces
+ * `import.meta.env.VITE_RELEASE_MODE` at build time, so the guard folds to a
+ * constant and the preview branch is dropped from a release bundle.
+ *
+ * The matching `<meta name="beitie-build-mode">` tag is still written by
+ * `vite.config.ts`; `scripts/release.ts` checks it in `dist/index.html` so a
+ * preview artifact cannot pass for a release one by filename alone.
  */
-
-export type BuildMode = 'preview' | 'release';
-
-function readBuildMode(): BuildMode {
-  if (typeof document !== 'undefined') {
-    const content = document
-      .querySelector('meta[name="beitie-build-mode"]')
-      ?.getAttribute('content');
-    if (content === 'release' || content === 'preview') return content;
-  }
-  return import.meta.env.VITE_RELEASE_MODE === '1' ? 'release' : 'preview';
-}
-
-export const buildMode: BuildMode = readBuildMode();
-
-export const isReleaseBuild = buildMode === 'release';
+export const isReleaseBuild: boolean = import.meta.env.VITE_RELEASE_MODE === '1';

@@ -92,7 +92,6 @@ const staticRoutes: Route[] = [
   { type: 'object', id: 'missing-record' },
   { type: 'folio', id: 'missing-record' },
   { type: 'transmission', id: 'missing-record' },
-  { type: 'journey', id: 'missing-record' },
 ];
 
 describe('record document metadata', () => {

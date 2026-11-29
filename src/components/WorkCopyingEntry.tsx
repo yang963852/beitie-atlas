@@ -84,7 +84,6 @@ export function WorkCopyingEntry({ objects, notes, people, onOpenObject }: WorkC
         <ul>
           {notes.map((note) => <li key={note.id}>
             <a href={libraryHref(note)}>{noteDisplayTitle(locale === 'zh' ? note.titleZh : note.titleEn || note.titleZh)}</a>
-            {note.state === 'draft' ? <span className="tag">{strings.reviewDraft}</span> : null}
           </li>)}
         </ul>
       </section> : null}
