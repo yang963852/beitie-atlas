@@ -67,7 +67,7 @@
 
 ## 知识库与网站怎样相连
 
-`knowledge/` Markdown 作者源 → 只读编译器 → `data/index/knowledge-v1.json` → 网站、时间线、地图与下载包。
+`knowledge/` Markdown 作者源 → 只读编译器 → `data/index/knowledge-v1.json` 等版本化接口 → 网站、时间线、地图与下载包。
 
 - `knowledge/` 是唯一作者源稿，可直接在 GitHub 上编辑，也可用任意 Markdown 编辑器修改。
 - 网站不直接读作者 Markdown，编译器也不反向导入网页代码；隔离由 `npm run check:isolation` 检查。
@@ -83,7 +83,7 @@
 | `docs/PROJECT.md`、`docs/PROJECT.en.md` | 唯一权威的中英文项目理念 |
 | `scripts/` | 编译器、校验、知识库打包与发布门槛 |
 | `src/` | React 网站：案头、阅读、时间线、地图、知识库、关于与共建 |
-| `data/index/knowledge-v1.json` | 编译器生成的带版本接口，网站只读这一份；构建时生成，不入库 |
+| `data/index/knowledge-v1.json` 等 | 编译器生成的带版本接口（记录、文章与轻量目录索引），网站只读这些文件；构建时生成，不入库 |
 | `docs/` | 现行操作文档：上手、编辑、设计、架构、发布、地图与归档 |
 
 ## 本地运行

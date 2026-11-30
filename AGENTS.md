@@ -6,7 +6,7 @@ Between Steles helps beginners and fellow learners study calligraphy through wor
 
 1. Match the requested handoff. Discussion, planning and review can finish with advice or findings. For assigned implementation, carry reversible work through verification. Report a necessary scope change before editing outside the assignment.
 2. Start each task from current project `main` on a short-lived `task/NNN-slug` branch. Use a separate checkout per concurrent task. The primary checkout is for coordination. Agree on a lead and owned paths where tasks overlap.
-3. Edit authored Markdown in `knowledge/`. Regenerate `knowledge/catalogue/` and `knowledge/README.md` with `npm run knowledge:build` and include their changes. The untracked `data/index/knowledge-v1.json` is the compiled interface used by the site and downstream tools.
+3. Edit authored Markdown in `knowledge/`. Regenerate `knowledge/catalogue/` and `knowledge/README.md` with `npm run knowledge:build` and include their changes. The untracked compiled interfaces in `data/index/` (`knowledge-v1.json`, `knowledge-articles-v1.json`, `knowledge-catalogue-v1.json`) are what the site and downstream tools read.
 4. Support each factual claim with a source and a passage locator where needed. Preserve uncertainty, conflicting readings, attribution and item-specific rights.
 5. Keep works distinct from physical witnesses. A copy's date, condition and custody belong to that copy. A last-known location or modern reference point cannot establish a current holding or historical event location.
 6. Keep the React, TypeScript and Vite stack and npm lockfile. A new dependency, provider, backend, framework or schema field needs a concrete task requirement. Bring material architecture decisions to the maintainer.
