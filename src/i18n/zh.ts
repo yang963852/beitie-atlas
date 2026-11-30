@@ -12,7 +12,8 @@ export const zhStrings: Strings = {
   siteTitleZh: '碑帖之间',
   siteTitleEn: 'Between Steles',
   taglineLead: '案头所临，',
-  tagline: '如今藏在何处',
+  tagline: '如今藏在何处？',
+  deskInstruction: '点纸落墨，进入访碑',
   studyFilter: '按作品类别筛选',
   studyLabels: { all: '全部', ...zhVocab.study },
 
@@ -20,27 +21,9 @@ export const zhStrings: Strings = {
   languageZh: '中文',
   languageEn: 'EN',
 
-  /** 项目级导航与首页简述。完整理念见 docs/PROJECT.md，此处只放入口文字。 */
+  /** 项目级导航。完整理念见 docs/PROJECT.md，此处只放入口文字。 */
   navAbout: '关于',
   navJoin: '共建',
-  homeLead: '从案头一帖，走向更广阔的书法世界。',
-  homeLede: '认识历史，感受美，分享我们的学习与思考。',
-  motto: '人人为我，我为人人。',
-
-  /** 案头三处入口，以及读者主动选择观看的落墨开场。 */
-  entryReadingRoom: '读帖',
-  entryReadingRoomHint: '作品、书家与读帖笔记',
-  entryAtlas: '访碑',
-  entryAtlasHint: '现存实物与今天的藏地',
-  entryChronology: '编年',
-  entryChronologyHint: '按时代展开的碑帖长卷',
-  watchOpening: '观看落墨',
-  watchOpeningNote: '课堂、落笔与墨色转场，随后进入访碑。约 8 秒。',
-  preparingOpening: '正在准备开场…',
-  playingOpening: '开场播放中…',
-  skipOpening: '跳过开场',
-  openingFailed: '三维开场未能载入，访碑入口仍可使用。',
-  enterAtlas: '进入访碑',
 
   sectionsLabel: '页面分区',
   resultsHeading: '记录',

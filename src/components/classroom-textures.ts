@@ -1,7 +1,13 @@
 export type DeskSurface = 'felt' | 'paper';
 export type DeskSurfaces = { felt: TexImageSource; paper: TexImageSource };
 
-export const SURFACE_STROKES: Record<DeskSurface, number> = { felt: 120000, paper: 23500 };
+// The grain is a quiet surface, not a hero texture. Fewer strands keep the
+// worker below the opening's frame budget without flattening the felt.
+export const SURFACE_STROKES: Record<DeskSurface, number> = { felt: 84000, paper: 20000 };
+
+const textureSize = () => (typeof window !== 'undefined' && window.innerWidth <= 767
+  ? { width: 768, height: 576 }
+  : { width: 1024, height: 768 });
 
 type PaintContext = Pick<CanvasRenderingContext2D,
   'fillStyle' | 'strokeStyle' | 'lineWidth' | 'fillRect' | 'createRadialGradient' |
@@ -47,15 +53,16 @@ let cached: Promise<DeskSurfaces> | null = null;
 // lighter texture painted in two yielding passes instead.
 export function loadDeskSurfaces(): Promise<DeskSurfaces> {
   if (!cached) {
+    const size = textureSize();
     cached = (typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined'
-      ? workerSurfaces().catch(() => fallbackSurfaces())
-      : fallbackSurfaces()
+      ? workerSurfaces(size).catch(() => fallbackSurfaces(size))
+      : fallbackSurfaces(size)
     ).catch(error => { cached = null; throw error; });
   }
   return cached;
 }
 
-function workerSurfaces() {
+function workerSurfaces(size: { width: number; height: number }) {
   return new Promise<DeskSurfaces>((resolve, reject) => {
     const worker = new Worker(new URL('./desk-texture.worker.ts', import.meta.url), { type: 'module' });
     const timer = setTimeout(() => { worker.terminate(); reject(new Error('desk texture worker timed out')); }, 10000);
@@ -63,15 +70,15 @@ function workerSurfaces() {
       clearTimeout(timer); worker.terminate(); resolve(data);
     };
     worker.onerror = () => { clearTimeout(timer); worker.terminate(); reject(new Error('desk texture worker failed')); };
-    worker.postMessage({ width: 1024, height: 768 });
+    worker.postMessage(size);
   });
 }
 
-async function fallbackSurfaces(): Promise<DeskSurfaces> {
+async function fallbackSurfaces(size: { width: number; height: number }): Promise<DeskSurfaces> {
   const paint = (surface: DeskSurface) => {
     const canvas = document.createElement('canvas');
-    canvas.width = 512; canvas.height = 384;
-    paintDeskSurface(canvas.getContext('2d')!, surface, 512, 384, .12);
+    canvas.width = size.width; canvas.height = size.height;
+    paintDeskSurface(canvas.getContext('2d')!, surface, size.width, size.height, .12);
     return canvas;
   };
   const felt = paint('felt');

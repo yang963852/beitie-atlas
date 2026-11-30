@@ -1,26 +1,40 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
+import { warmRoutes } from './warm-routes';
 
 /**
- * The opening film is optional: the question and its doors must work without
- * it, and the three.js scene may only be fetched after the reader asks. The
- * module is mocked so the lifecycle can be asserted without a GPU.
+ * The opening now plays by itself once per tab, waits for the reader at the
+ * desk, and only then brings the brush to the paper. The scene is mocked so
+ * these tests can assert the lifecycle without a GPU; the static desk and the
+ * no-WebGL path are the real components in jsdom.
  */
 const mocks = vi.hoisted(() => {
-  const scene = {
-    visibility: vi.fn(),
-    strike: vi.fn(() => ({ x: 42, y: 58 })),
-    reset: vi.fn(),
-    dispose: vi.fn(),
+  type Options = {
+    onFirstFrame?: () => void;
+    onSettled?: () => void;
+    onBlack?: () => void;
+    onContextLost?: (navigating: boolean) => void;
   };
-  return { scene, loadDeskAssets: vi.fn(), createClassroom: vi.fn() };
+  return {
+    createClassroom: vi.fn(),
+    loadDeskAssets: vi.fn(),
+    preloadAtlas: vi.fn(() => Promise.resolve()),
+    scene: null as null | {
+      begin: ReturnType<typeof vi.fn>;
+      strike: ReturnType<typeof vi.fn>;
+      visibility: ReturnType<typeof vi.fn>;
+      dispose: ReturnType<typeof vi.fn>;
+    },
+    options: null as Options | null,
+  };
 });
 
 vi.mock('../src/components/classroom-scene', () => ({
   loadDeskAssets: mocks.loadDeskAssets,
   createClassroom: mocks.createClassroom,
 }));
+vi.mock('../src/domain/preload', () => ({ preloadAtlas: mocks.preloadAtlas }));
 
 function mediaQuery(query: string, matches: boolean) {
   return {
@@ -35,142 +49,172 @@ function mediaQuery(query: string, matches: boolean) {
   };
 }
 
-let cameraReady: (() => void) | null = null;
-
-function enableScene() {
+function enableScene({ reduced = false } = {}) {
   vi.stubGlobal('WebGL2RenderingContext', class {});
-  vi.stubGlobal('matchMedia', vi.fn((query: string) => mediaQuery(query, false)));
+  vi.stubGlobal('matchMedia', vi.fn((query: string) =>
+    mediaQuery(query, reduced && query.includes('prefers-reduced-motion'))));
   mocks.loadDeskAssets.mockResolvedValue({ images: [], surfaces: { felt: {}, paper: {} } });
-  mocks.createClassroom.mockImplementation(
-    (_canvas: unknown, onReady: () => void, _assets: unknown, onWarm?: () => void) => {
-      onWarm?.();
-      cameraReady = onReady;
-      return mocks.scene;
-    },
-  );
+  mocks.createClassroom.mockImplementation((_canvas: unknown, _assets: unknown, options: {
+    onFirstFrame?: () => void;
+    onSettled?: () => void;
+    onBlack?: () => void;
+    onContextLost?: (navigating: boolean) => void;
+  }) => {
+    mocks.options = options;
+    mocks.scene = {
+      begin: vi.fn(() => options.onSettled?.()),
+      strike: vi.fn(() => ({ x: 42, y: 58 })),
+      visibility: vi.fn(),
+      dispose: vi.fn(),
+    };
+    options.onFirstFrame?.();
+    return mocks.scene;
+  });
 }
 
-function arriveAtDesk() {
-  act(() => { cameraReady?.(); });
+async function mountAndLoad() {
+  render(<App />);
+  await act(async () => {
+    for (let i = 0; i < 10; i += 1) await Promise.resolve();
+  });
+  act(() => vi.advanceTimersByTime(1600));
 }
 
-async function flush() {
-  for (let i = 0; i < 8; i += 1) await Promise.resolve();
-}
-
-function playLink() {
-  return screen.getByRole('link', { name: /观看落墨/ });
+async function mountAtDesk() {
+  vi.useFakeTimers();
+  enableScene();
+  await mountAndLoad();
 }
 
 beforeEach(() => {
   window.history.replaceState(null, '', window.location.pathname);
   window.localStorage.clear();
-  cameraReady = null;
+  window.sessionStorage.clear();
+  mocks.scene = null;
+  mocks.options = null;
   vi.clearAllMocks();
 });
+
+beforeAll(async () => {
+  await warmRoutes(['timeline']);
+}, 120000);
 
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
-describe('optional opening film', () => {
-  it('loads the classroom only when asked, then plays the strike and enters the atlas', async () => {
-    enableScene();
-    vi.useFakeTimers();
-    render(<App />);
-    expect(mocks.loadDeskAssets).not.toHaveBeenCalled();
-    expect(mocks.createClassroom).not.toHaveBeenCalled();
+describe('opening desk lifecycle', () => {
+  it('plays the classroom by itself, settles, and then waits without striking', async () => {
+    await mountAtDesk();
 
-    await act(async () => {
-      fireEvent.click(playLink());
-      await flush();
-    });
     expect(mocks.loadDeskAssets).toHaveBeenCalledTimes(1);
     expect(mocks.createClassroom).toHaveBeenCalledTimes(1);
-    expect(screen.getByText('开场播放中…')).toBeInTheDocument();
+    expect(mocks.scene?.begin).toHaveBeenCalledTimes(1);
 
-    // A second click while the film is running must not start another load.
-    fireEvent.click(playLink());
-    expect(mocks.loadDeskAssets).toHaveBeenCalledTimes(1);
-    expect(mocks.createClassroom).toHaveBeenCalledTimes(1);
+    const paper = screen.getByRole('link', { name: '案头所临，如今藏在何处？' });
+    expect(paper).toHaveAttribute('href', '#/collections');
+    expect(document.querySelector('.desk')?.getAttribute('data-phase')).toBe('ready');
 
-    arriveAtDesk();
-    act(() => { vi.advanceTimersByTime(1500); });
-    expect(mocks.scene.strike).toHaveBeenCalledTimes(1);
-
-    await act(async () => { vi.advanceTimersByTime(3300); });
-    expect(window.location.hash).toBe('#/collections');
-    expect(mocks.scene.dispose).toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(10000));
+    expect(mocks.scene?.strike).not.toHaveBeenCalled();
+    expect(window.location.hash).toBe('');
   });
 
-  it('stops and disposes the scene when the reader leaves mid-film', async () => {
-    enableScene();
+  it('starts one strike on the paper and navigates once through the fallback', async () => {
+    await mountAtDesk();
+    const paper = screen.getByRole('link', { name: '案头所临，如今藏在何处？' });
+
+    fireEvent.click(paper);
+    expect(mocks.scene?.strike).toHaveBeenCalledTimes(1);
+    expect(document.querySelector('.desk')?.getAttribute('data-phase')).toBe('entering');
+
+    // A quick second click must not create a second brush or wash.
+    fireEvent.click(paper);
+    expect(mocks.scene?.strike).toHaveBeenCalledTimes(1);
+    expect(window.location.hash).toBe('');
+
+    act(() => vi.advanceTimersByTime(2600));
+    expect(window.location.hash).toBe('');
+    act(() => vi.advanceTimersByTime(200));
+    expect(window.location.hash).toBe('#/collections');
+    expect(mocks.scene?.dispose).toHaveBeenCalled();
+  });
+
+  it('returns a settled tab to the desk without loading the classroom', async () => {
+    window.sessionStorage.setItem('beitie.opening.seen', '1');
+    window.history.replaceState(null, '', window.location.pathname);
     vi.useFakeTimers();
+    render(<App />);
+
+    expect(document.querySelector('.desk')?.getAttribute('data-phase')).toBe('still');
+    expect(mocks.loadDeskAssets).not.toHaveBeenCalled();
+    const paper = screen.getByRole('link', { name: '案头所临，如今藏在何处？' });
+    expect(paper).toBeVisible();
+
+    fireEvent.click(paper);
+    expect(document.querySelector('.desk__ink')).not.toBeNull();
+    act(() => vi.advanceTimersByTime(1100));
+    expect(window.location.hash).toBe('#/collections');
+  });
+
+  it('respects reduced motion and enters on the first activation', () => {
+    enableScene({ reduced: true });
+    render(<App />);
+
+    expect(document.querySelector('.desk')?.getAttribute('data-phase')).toBe('still');
+    expect(mocks.loadDeskAssets).not.toHaveBeenCalled();
+    const paper = screen.getByRole('link', { name: '案头所临，如今藏在何处？' });
+    fireEvent.click(paper);
+    expect(window.location.hash).toBe('#/collections');
+    expect(mocks.createClassroom).not.toHaveBeenCalled();
+  });
+
+  it('keeps the still desk clickable without WebGL', () => {
+    vi.useFakeTimers();
+    render(<App />);
+    expect(document.querySelector('.desk')?.getAttribute('data-phase')).toBe('still');
+    const paper = screen.getByRole('link', { name: '案头所临，如今藏在何处？' });
+    fireEvent.click(paper);
+    act(() => vi.advanceTimersByTime(1100));
+    expect(window.location.hash).toBe('#/collections');
+  });
+
+  it('disposes the scene when the reader leaves during the opening', async () => {
+    vi.useFakeTimers();
+    enableScene();
     const view = render(<App />);
     await act(async () => {
-      fireEvent.click(playLink());
-      await flush();
+      for (let i = 0; i < 10; i += 1) await Promise.resolve();
     });
     expect(mocks.createClassroom).toHaveBeenCalledTimes(1);
-
     view.unmount();
-    expect(mocks.scene.dispose).toHaveBeenCalledTimes(1);
-    act(() => { vi.advanceTimersByTime(5000); });
-    expect(mocks.scene.strike).not.toHaveBeenCalled();
+    expect(mocks.scene?.dispose).toHaveBeenCalledTimes(1);
   });
 
-  it('skips the film and disposes when the reader chooses', async () => {
-    enableScene();
-    vi.useFakeTimers();
+  it('falls back to the still desk when the context is lost before the strike', async () => {
+    await mountAtDesk();
+    act(() => mocks.options?.onContextLost?.(false));
+    expect(document.querySelector('.desk')?.getAttribute('data-phase')).toBe('still');
+    expect(mocks.scene?.dispose).toHaveBeenCalled();
+  });
+
+  it('finishes the one navigation when the context is lost after the strike', async () => {
+    await mountAtDesk();
+    fireEvent.click(screen.getByRole('link', { name: '案头所临，如今藏在何处？' }));
+    act(() => mocks.options?.onContextLost?.(true));
+    act(() => vi.advanceTimersByTime(200));
+    expect(window.location.hash).toBe('#/collections');
+  });
+
+  it('does not start the classroom for a work deep link', async () => {
+    await warmRoutes(['library']);
+    window.history.replaceState(null, '', '#/work/yan-qinli-bei');
     render(<App />);
     await act(async () => {
-      fireEvent.click(playLink());
-      await flush();
+      for (let i = 0; i < 10; i += 1) await Promise.resolve();
     });
-
-    fireEvent.click(screen.getByRole('button', { name: '跳过开场' }));
-    expect(window.location.hash).toBe('#/collections');
-    expect(mocks.scene.dispose).toHaveBeenCalledTimes(1);
-  });
-
-  it('reports a failed film and keeps the atlas links usable', async () => {
-    enableScene();
-    mocks.loadDeskAssets.mockRejectedValueOnce(new Error('offline'));
-    render(<App />);
-    await act(async () => {
-      fireEvent.click(playLink());
-      await flush();
-    });
-
-    expect(mocks.createClassroom).not.toHaveBeenCalled();
-    expect(screen.getByText('三维开场未能载入，访碑入口仍可使用。')).toBeInTheDocument();
-    const play = document.querySelector('.desk__play') as HTMLElement;
-    const enter = within(play).getByRole('link', { name: /进入访碑/ });
-    expect(enter.getAttribute('href')).toBe('#/collections');
-    fireEvent.click(enter);
-    expect(window.location.hash).toBe('#/collections');
-  });
-
-  it('never loads the scene when the reader prefers reduced motion', () => {
-    enableScene();
-    vi.stubGlobal('matchMedia', vi.fn((query: string) =>
-      mediaQuery(query, query === '(prefers-reduced-motion: reduce)')));
-    render(<App />);
-
-    fireEvent.click(playLink());
-    expect(window.location.hash).toBe('#/collections');
-    expect(mocks.loadDeskAssets).not.toHaveBeenCalled();
-    expect(mocks.createClassroom).not.toHaveBeenCalled();
-  });
-
-  it('sends the film action to the atlas when WebGL is missing', () => {
-    enableScene();
-    vi.unstubAllGlobals();
-    render(<App />);
-
-    fireEvent.click(playLink());
-    expect(window.location.hash).toBe('#/collections');
+    expect(screen.getByRole('heading', { level: 1, name: /颜勤礼碑/ })).toBeInTheDocument();
     expect(mocks.loadDeskAssets).not.toHaveBeenCalled();
     expect(mocks.createClassroom).not.toHaveBeenCalled();
   });

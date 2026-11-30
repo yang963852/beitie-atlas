@@ -61,15 +61,13 @@ describe('record links', () => {
 });
 
 describe('opening desk', () => {
-  it('keeps every visible door label inside its accessible name', () => {
+  it('keeps the visible question in the paper link’s accessible name', () => {
     render(<App />);
-    expect(screen.getByRole('heading', { name: '案头所临，如今藏在何处' })).toBeInTheDocument();
-    const doors = document.querySelector('.desk__entry') as HTMLElement;
-    for (const label of ['读帖', '访碑', '编年']) {
-      const link = within(doors).getByRole('link', { name: new RegExp(label) });
-      expect(link.textContent).toContain(label);
-    }
-    expect(screen.getByRole('link', { name: /观看落墨/ }).textContent).toContain('观看落墨');
+    const paper = screen.getByRole('link', { name: '案头所临，如今藏在何处？' });
+    expect(paper.querySelector('.desk__words')?.textContent).toBe('案头所临，如今藏在何处？');
+    expect(paper).toHaveAttribute('href', '#/collections');
+    expect(paper).toHaveAttribute('aria-describedby', 'desk-instruction');
+    expect(document.getElementById('desk-instruction')?.textContent).toContain('点纸落墨');
   });
 });
 
