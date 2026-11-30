@@ -393,10 +393,6 @@ html[lang='en'] .library-index li::before {
   letter-spacing: 0.04em;
 }
 
-.library-heading .library-edit {
-  margin-top: 1.15rem;
-}
-
 .library-heading::after {
   content: '';
   display: block;
@@ -712,8 +708,7 @@ html[lang='en'] .library-index li::before {
 }
 
 .library-object .library-edit {
-  margin: 0.4rem 0 0.2rem;
-  vertical-align: middle;
+  margin: 1.1rem 0 0;
 }
 
 .reading-main .library-object .section {
@@ -858,12 +853,20 @@ html[lang='en'] .library-index li::before {
 
 /* ------------------------------------------------------------- footlinks */
 
+/* The page-level edit action closes the reading content; contributors expect
+   it after the prose, witness history and sources rather than above the guide. */
+.library-editrow {
+  display: flex;
+  justify-content: center;
+  margin-top: 2.4rem;
+}
+
 .library-footlinks {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.75rem 1.8rem;
-  margin-top: 3rem;
+  margin-top: 1.6rem;
   padding-top: 1.4rem;
   border-top: 3px double var(--rule);
   font: 0.82rem/1.6 var(--font-kai);

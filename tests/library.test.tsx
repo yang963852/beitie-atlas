@@ -74,6 +74,31 @@ it('edits the authored document or the canonical work record according to its so
     'https://github.com/yang963852/beitie-atlas/edit/main/knowledge/works/langya-keshi.md');
 });
 
+it('keeps the edit actions at the end of the reading content', () => {
+  render(<App />);
+  navigate('#/work/yan-qinli-bei');
+  const article = screen.getByRole('article');
+  const edit = within(article).getByRole('link', { name: '编辑条目并提交' });
+  // The guide is the first thing after the title; the edit action closes the article.
+  expect(article.querySelector('.library-heading .library-edit')).toBeNull();
+  expect(edit.closest('.library-editrow')).not.toBeNull();
+  const prose = article.querySelector('.knowledge-prose')!;
+  expect(prose.compareDocumentPosition(edit) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  const sources = article.querySelectorAll('.library-section .sources');
+  expect(sources.length).toBeGreaterThan(0);
+  expect(sources[sources.length - 1].compareDocumentPosition(edit) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+  // A witness's own source draft follows its location, history and claims.
+  const objectEdit = within(article).getByRole('link', { name: '编辑这件实物的源稿' });
+  const object = article.querySelector('.library-object')!;
+  expect(object.lastElementChild).toBe(objectEdit);
+  const timeline = object.querySelector('.timeline')!;
+  expect(timeline.compareDocumentPosition(objectEdit) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+  navigate('#/work/shen-yinmo-dakai-jia');
+  expect(screen.getByRole('link', { name: '编辑条目并提交' }).closest('.library-editrow')).not.toBeNull();
+});
+
 it('keeps the recorded polity visible in the period shelf and search results', () => {
   window.history.replaceState(null, '', '#/library');
   render(<App />);

@@ -245,7 +245,6 @@ function Entry({ entry }: { entry: LibraryEntry }) {
       {work && <p className="library-byline">{formatDate(work.compositionDate, locale)}
         {work.compositionDate.meaning ? ' · ' + strings.dateMeaningLabels[work.compositionDate.meaning] : ''}
         {' · '}{formatAttribution(work.attribution, locale, strings.attributionRoleShort)}</p>}
-      <a className="library-edit" href={github + '/edit/main/' + editPath}>{locale === 'zh' ? '编辑条目并提交' : 'Edit and submit changes'}</a>
     </header>
     {guide && work && <p className="library-guide-meta">{t.authored}</p>}
     {guide ? <KnowledgeProse guide={guide} /> : work && <p className="library-intro">{(locale === 'zh' && work.backgroundZh) || work.background}</p>}
@@ -274,9 +273,9 @@ function Entry({ entry }: { entry: LibraryEntry }) {
         <h3>{selectedObject.titles[locale]}</h3>
         <p className="section__meta">{strings.objectTypeLabels[selectedObject.objectType]} · {strings.survivalLabels[selectedObject.survivalStatus]} · {selectedPlace && selectedObject.currentCollection.locationKind === 'last-known' ? strings.lastKnownPlace(selectedPlace.names[locale]) : selectedPlace?.names[locale] ?? t.unknownPlace}</p>
         <a href={href({ type: 'object', id: selectedObject.id })}>{t.objectMap}</a>
-        <a className="library-edit" href={github + '/edit/main/knowledge/objects/' + selectedObject.id + '.md'}>{locale === 'zh' ? '编辑这件实物的源稿' : 'Edit this object record'}</a>
         <ProvenanceEvents object={selectedObject} />
         <ClaimSection claims={selectedObject.claims} />
+        <a className="library-edit" href={github + '/edit/main/knowledge/objects/' + selectedObject.id + '.md'}>{locale === 'zh' ? '编辑这件实物的源稿' : 'Edit this object record'}</a>
       </div> : <p className="section__empty">{t.noObjects}</p>}
     </Section>}
     {objects.length === 0 && entry.kind === 'works' ? <Section title={objectHeading}><p className="section__empty">{t.noObjects}</p></Section> : null}
@@ -294,6 +293,9 @@ function Entry({ entry }: { entry: LibraryEntry }) {
       </li>;
     })}</ul></Section>}
     {sourceIds.length > 0 && <Section title={t.sources}><SourceList ids={sourceIds} plain /></Section>}
+    <div className="library-editrow">
+      <a className="library-edit" href={github + '/edit/main/' + editPath}>{locale === 'zh' ? '编辑条目并提交' : 'Edit and submit changes'}</a>
+    </div>
     <div className="library-footlinks"><a href={github + '/blob/main/' + original}>{t.github}</a>
       <a href={downloadHref} download>{t.download}</a>
       <a href={github + '/issues/new?template=knowledge.yml&title=' + encodeURIComponent(entry.titleZh)}>{t.contribute}</a></div>
