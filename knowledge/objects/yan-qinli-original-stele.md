@@ -135,6 +135,7 @@ reviewState: reviewed
 - 出土地点在故宫条目中写作「旧藩廨库基」，在博物馆文章中写作「省长公署」。两种表述都原样保留，不合并成一个规范化地址。
 - 所有事件都没有坐标记录：来源给出的是区域与建筑名称，不是实测点位。
 - 今日是否展出、确切存放位置，均不清楚。
+- 馆方正文没有给出原石馆藏号，本条目留空，不以故宫藏拓本号代替。
 
 ### English
 
@@ -143,3 +144,4 @@ reviewState: reviewed
 - The find-place is described as 旧藩廨库基 in the Palace Museum entry and as 省长公署 in the museum article. Both wordings are preserved instead of being merged into one normalized address.
 - No coordinates are recorded for any event: the sources name areas and buildings, not surveyed points.
 - Present-day display status and the exact storage location are unknown.
+- The museum text gives no accession number for the stone; the field is left empty rather than borrowing the Palace Museum rubbing's number.

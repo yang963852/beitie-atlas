@@ -65,6 +65,8 @@ Orchid Pavilion Preface, Tang copy traditionally attributed to Feng Chengsu
 
 - 展厅与入藏日期待考。
 - 故宫博物院对冯承素摹的传统归名及卷首神龙印的年代均提出疑问。
+- 局部图的权利记录见 Wikimedia Commons 文件页：该页标示忠实的摄影复制、PD-Art 与 Public Domain Mark 1.0，并提示不同司法辖区可能有不同限制。PDM 是公有领域标记，不是许可。
+- 2026-11-30 的独立来源复核读取的是 Commons 当前文件页，未重开采集时记录的 oldid 1087138769。图注中的馆藏身份仍以故宫博物院页面为准。
 
 [在图鉴中查看这件实物](https://yang963852.github.io/beitie-atlas/#/object/witness-lanting) · [实物源稿](../../knowledge/objects/witness-lanting.md)
 

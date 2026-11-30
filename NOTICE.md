@@ -22,7 +22,7 @@ claim, and it is not an assumption that the project owns the file.
 
 | File | What it is | Creator and licence as recorded | Evidence |
 | --- | --- | --- | --- |
-| `shenlong-opening.webp` | Opening columns of the Shenlong copy of the Lanting Preface, cropped from a Wikimedia Commons JPEG and mounted on the opening desk. | Tang copy traditionally attributed to Feng Chengsu, after Wang Xizhi. The media record says "Public Domain Mark 1.0 (PD-Art on Wikimedia Commons)". | `knowledge/objects/witness-lanting.md`, media `media-shenlong-opening` (`rightsEvidence` is the Commons file at oldid 1087138769, acquired 2026-11-23); crop geometry in `docs/source-audit.md` (archived tag `archive-pre-hygiene-2026-11-25`); PR #26. |
+| `shenlong-opening.webp` | Opening columns of the Shenlong copy of the Lanting Preface, cropped from a Wikimedia Commons JPEG and mounted on the opening desk and the Shenlong object page. | Tang copy traditionally attributed to Feng Chengsu, after Wang Xizhi. The media record says "Public Domain Mark 1.0 (PD-Art on Wikimedia Commons; a public-domain mark, not a licence; local law may differ)". | `knowledge/objects/witness-lanting.md`, media `media-shenlong-opening` (`rightsEvidence` is the current Commons file page, acquired 2026-11-23 from oldid 1087138769); a separate source check on 2026-11-30 read the current file page and did not reopen the oldid. Crop geometry in `docs/source-audit.md` (archived tag `archive-pre-hygiene-2026-11-25`); PR #26. |
 | `wood-grain.webp` | WebP diffuse (colour) derivative of a scanned wood texture, used as the desk material map. | Dimitrios Savva and Rico Cilliers, Poly Haven "Wood Table 001", CC0. | `docs/source-audit.md` (same archived tag): "The wood diffuse and OpenGL normal maps are WebP derivatives of Wood Table 001 by Dimitrios Savva and Rico Cilliers", with https://polyhaven.com/a/wood_table_001 and https://polyhaven.com/license; PR #26. |
 | `wood-normal.webp` | WebP OpenGL normal map derived from the same Poly Haven scan, used as the desk normal map. | Same as `wood-grain.webp`. | Same as above; the file is loaded as `normalMap` in `src/components/classroom-scene.ts`. |
 | `copying-desk.webp` | Decorative overhead desk artwork for the first opening scene; it depicts no collection object. | Generated in-project with the built-in ImageGen tool, and the generation prompt is recorded. No third-party source and no separate licence are recorded. | `docs/delivery-031.md` (archived tag `archive-pre-hygiene-2026-11-25`); commit `06e13e4`, PR #19. |
@@ -43,16 +43,18 @@ claim, and it is not an assumption that the project owns the file.
   generator's output terms allow redistribution under the repository licence.
   Confirm those terms and, where appropriate, state that these files are covered
   by the project licence.
-- `shenlong-opening.webp`: the media record combines "Public Domain Mark 1.0"
-  with the Commons PD-Art tag. The archived evidence review
-  (`docs/research/card-a-evidence-review.zh-CN.md`, row 7, P3) noted that these
-  are different tools and asked for the wording to be corrected at rights review.
-  Check the Commons file page's actual declaration when the record is next
-  reviewed.
+- `shenlong-opening.webp`: the media record now states that the Commons Public
+  Domain Mark is a public-domain mark, not a licence, and that local law may
+  differ; the file page also carries the PD-Art tag. The archived evidence review
+  (`docs/research/card-a-evidence-review.zh-CN.md`, row 7, P3) asked for this
+  wording to be corrected. A separate source check on 2026-11-30 read the
+  current Commons file page; it did not reopen the acquisition oldid
+  `1087138769`.
 
-These rows repeat what the repository records; they do not re-verify the external
-sources. The Commons acquisition date (2026-11-23) is not a fresh verification
-date, and source-page availability is not reuse permission.
+Except where a row names a separate check, these rows repeat what the repository
+records; they do not re-verify the external sources. The Commons acquisition date
+(2026-11-23) is not a fresh verification date, and source-page availability is
+not reuse permission.
 
 Interaction inspiration: https://github.com/DeanChensj/jiangshan-map (GPL-3.0).
 No code or assets from that project were intentionally incorporated. Review

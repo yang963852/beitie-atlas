@@ -214,7 +214,7 @@ Published editions are immutable. Do not delete or move the tag, rewrite history
 
 ### Knowledge needs an erratum
 
-Edit the authored Markdown with evidence, run `npm run knowledge:compile` and `npm run knowledge:generate`, and submit the source change. Record the correction in the next edition's CHANGELOG. Never edit `knowledge/catalogue/`, `knowledge/README.md` or a manifest by hand.
+Edit the authored Markdown with evidence, run `npm run knowledge:build`, and submit the source change with the regenerated catalogue and reading copies. Record the correction in the next edition's CHANGELOG. Never edit `knowledge/catalogue/`, `knowledge/README.md` or a manifest by hand.
 
 ### The artifact and its version disagree
 

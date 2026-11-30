@@ -1,5 +1,7 @@
 # 知识库下一阶段建构方案
 
+**历史方案。** 本文是 2026-11-26 的规划快照，其中的条目数字、批次状态和命令都停留在当时，不按本页执行。现行编译、生成和投稿流程见 [Atlas workflow](atlas-workflow.md)、[中文投稿指南](CONTRIBUTE.zh-CN.md) 与 [START-HERE](START-HERE.md)。
+
 2026-11-26。执行：项目成员。合并：项目负责人。配套首批任务：[tasks/053-core-work-guides.md](https://github.com/yang963852/beitie-atlas/blob/archive-agent-records-2026-11-27/tasks/053-core-work-guides.md)。
 
 这份方案把知识库从“117 部作品的索引”推进到“可临、可读、可查的学习库”。一次只做一个批次，每批一个 PR；先有来源，再写内容；宁可少做，不编证据。

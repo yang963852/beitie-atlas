@@ -109,12 +109,14 @@ reviewState: reviewed
 media:
   - id: media-shenlong-opening
     asset: src/assets/shenlong-opening.webp
+    width: 1152
+    height: 887
     creator: Tang copy traditionally attributed to Feng Chengsu, after Wang Xizhi
     sources:
       - src-catalogue-lanting
-    license: Public Domain Mark 1.0 (PD-Art on Wikimedia Commons)
+    license: Public Domain Mark 1.0 (PD-Art on Wikimedia Commons; a public-domain mark, not a licence; local law may differ)
     credit: Shenlong copy, Palace Museum. Opening section cropped from LantingXu.jpg, Wikimedia Commons.
-    rightsEvidence: https://commons.wikimedia.org/w/index.php?title=File:LantingXu.jpg&oldid=1087138769
+    rightsEvidence: https://commons.wikimedia.org/wiki/File:LantingXu.jpg
     acquiredAt: 2026-11-23
 ---
 
@@ -126,8 +128,12 @@ media:
 
 - 展厅与入藏日期待考。
 - 故宫博物院对冯承素摹的传统归名及卷首神龙印的年代均提出疑问。
+- 局部图的权利记录见 Wikimedia Commons 文件页：该页标示忠实的摄影复制、PD-Art 与 Public Domain Mark 1.0，并提示不同司法辖区可能有不同限制。PDM 是公有领域标记，不是许可。
+- 2026-11-30 的独立来源复核读取的是 Commons 当前文件页，未重开采集时记录的 oldid 1087138769。图注中的馆藏身份仍以故宫博物院页面为准。
 
 ### English
 
 - The current gallery and accession date have not been verified.
 - The museum questions the traditional attribution to Feng Chengsu and the dating of the Shenlong seal.
+- Rights for the detail are recorded on the Wikimedia Commons file page: it marks the file as a faithful photographic reproduction, PD-Art and Public Domain Mark 1.0, and notes that different jurisdictions may impose different restrictions. The PDM is a public-domain mark, not a licence.
+- A separate source check on 2026-11-30 read the current Commons file page, not the oldid 1087138769 recorded at acquisition. The Palace Museum page remains the authority for the object's identity.

@@ -66,13 +66,13 @@ Run `npm run check` again after implementation. Push the checked branch to the c
 
 | Change | Editable input | How to check |
 | --- | --- | --- |
-| Authored works, objects, people, places, sources or reading notes | Markdown under `knowledge/`; start from [the templates](../knowledge/_templates/) | Run `npm run knowledge:compile`, then `npm run check` |
-| Catalogue index and GitHub reading copies | Generated from `knowledge/`; never hand-edit `knowledge/catalogue/` or `knowledge/README.md` | `npm run knowledge:generate` and commit the generated diff |
+| Authored works, objects, people, places, sources or reading notes | Markdown under `knowledge/`; start from [the templates](../knowledge/_templates/) | Run `npm run knowledge:build`, then `npm run check` |
+| Catalogue index and GitHub reading copies | Generated from `knowledge/`; never hand-edit `knowledge/catalogue/` or `knowledge/README.md` | `npm run knowledge:build` and commit the generated diff |
 | Website and navigation | `src/App.tsx`, `src/components/`, `src/styles.css`, `src/i18n/`; import only the compiled interface | Exercise entry, link refresh, keyboard, narrow screen and 200% zoom |
-| Compiler, interface or validation | `scripts/lib/knowledge-*.ts`, `src/domain/`, the generated `data/index/knowledge-v1.json` | Run `npm run check:data`, `npm run check:interface`, `npm run check:isolation`, `npm run check:reproducible` |
+| Compiler, interface or validation | `scripts/lib/knowledge-*.ts`, `src/domain/`, the generated `data/index/knowledge-v1.json` and `knowledge-articles-v1.json` | Run `npm run check:data`, `npm run check:interface`, `npm run check:isolation`, `npm run check:reproducible` |
 | Formal publication | `scripts/release.ts`, [release runbook](release.md) | Verify the version, lockfile, CHANGELOG, tag and artifact; only the maintainer tags and publishes |
 
-The website reads `data/index/knowledge-v1.json`; it does not import author Markdown. That file is generated on demand and is not in version control, so a fresh clone builds it before `dev`, `build` or `check`. The download package is generated at build time from `knowledge/` and served at `/download/beitie-knowledge.zip`. The pre-rebuild JSON corpus and its migration tools are retired; their records are in the archive tags listed in [the archive index](archive.md).
+The website imports the generated `data/index/knowledge-v1.json` and `data/index/knowledge-articles-v1.json`; it does not import author Markdown. Both files are generated on demand and are not in version control, so a fresh clone builds them before `dev`, `build` or `check`. The download package is generated at build time from `knowledge/` and served at `/download/beitie-knowledge.zip`. The pre-rebuild JSON corpus and its migration tools are retired; their records are in the archive tags listed in [the archive index](archive.md).
 
 Merging a checked change to `main` deploys the site continuously. A formal edition is a separate maintainer decision: it follows the `version` in `package.json`, records the edition in `CHANGELOG.md`, tags the release merge commit and publishes a GitHub Release. The interface footer shows the formal edition together with the current build revision, so the live site may be newer than the last edition. The Pages workflow verifies the release marker, the manifest edition and counts, and the downloadable library ZIP. Deployment evidence for the earlier 1.1 release is recorded in delivery 051 in the `archive-milestones-040-051-2026-11-26` tag. [Release runbook](release.md)
 
