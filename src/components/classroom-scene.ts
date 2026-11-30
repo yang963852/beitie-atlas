@@ -1,6 +1,8 @@
 import * as T from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import shenlongUrl from '../assets/shenlong-opening.webp';
+import courtyardUrl from '../assets/sunset-courtyard.webp';
 import grainUrl from '../assets/wood-grain.webp';
 import normalUrl from '../assets/wood-normal.webp';
 import { paperInk } from './paper-ink';
@@ -30,35 +32,35 @@ export const OPENING = {
   blackMs: 1840,
   endMs: 2100,
   /** Ink wash growth, in seconds after contact. */
-  inkDelaySeconds: 0.08,
+  inkDelaySeconds: 0,
   camera: {
     landscape: {
-      fov: [39, 42] as const,
-      positions: [v(-4.6, 2.35, 9.0), v(-4.1, 3.05, 6.6), v(-1.6, 3.9, 4.5), v(0, 4.2, 4.15)] as const,
-      targets: [v(-7.2, 1.45, 4.4), v(-2.8, 0.55, 1.8), v(-0.4, 0.2, 0.6), v(0, 0.05, 0.05)] as const,
+      fov: [47, 42] as const,
+      positions: [v(-5.25, 1.78, 5.68), v(-3.9, 2.5, 5.75), v(-1.35, 4.65, 3.65), v(0, 5.55, 2.55)] as const,
+      targets: [v(-8.1, 1.61, 3.7), v(-4.7, .74, -.8), v(-.75, .18, -.42), v(0, .08, .12)] as const,
     },
     portrait: {
-      fov: [60, 48] as const,
-      positions: [v(-5.1, 2.5, 9.6), v(-4.8, 3.2, 6.9), v(-1.2, 4.4, 5.0), v(0, 5.0, 4.2)] as const,
-      targets: [v(-7.4, 1.35, 4.2), v(-2.7, 0.7, 1.8), v(-0.3, 0.25, 0.5), v(0, 0.05, 0.05)] as const,
+      fov: [55, 51] as const,
+      positions: [v(-4.75, 1.83, 5.53), v(-3.7, 2.95, 5.6), v(-.9, 5.35, 3.55), v(0, 6.85, 1.72)] as const,
+      targets: [v(-8.3, 1.50, 3.5), v(-4.65, .72, -.9), v(-.45, .16, -.4), v(0, .10, .12)] as const,
     },
   },
   light: {
-    sun: '#ff9d4d',
+    sun: '#ffbd7b',
     sunIntensity: 2.5,
-    sky: '#ffd9a8',
-    ground: '#4c4134',
-    hemisphere: 0.38,
-    environment: 0.17,
+    sky: '#e2ebf4',
+    ground: '#64534b',
+    hemisphere: 0.72,
+    environment: 0.26,
     exposure: 1.02,
-    fog: '#e5cdae',
-    fogStart: 0.03,
+    fog: '#b1a497',
+    fogStart: 0.014,
     fogEnd: 0.008,
     /** The low sun outside the window; the same position in stills and live. */
     position: v(-9, 2.05, 3.7),
   },
   /** The close-up offset from the ink contact, away from the leaning shaft. */
-  closeup: v(0.22, 0.22, 0.34),
+  closeup: v(.012, .077, .024),
 } as const;
 
 export type DeskAssets = { images: HTMLImageElement[]; surfaces: DeskSurfaces };
@@ -70,7 +72,7 @@ let assetsPromise: Promise<DeskAssets> | null = null;
 export function loadDeskAssets(): Promise<DeskAssets> {
   if (!assetsPromise) {
     assetsPromise = Promise.all([
-      Promise.all([shenlongUrl, grainUrl, normalUrl].map(async url => {
+      Promise.all([shenlongUrl, grainUrl, normalUrl, courtyardUrl].map(async url => {
         const image = new Image();
         image.src = url;
         await image.decode();
@@ -120,14 +122,14 @@ export function createClassroom(
   const scene = new T.Scene();
   scene.background = new T.Color(OPENING.light.fog);
   scene.fog = new T.FogExp2(OPENING.light.fog, OPENING.light.fogStart);
-  const camera = new T.PerspectiveCamera(OPENING.camera.landscape.fov[0], 1, 0.05, 120);
-  const [facsimile, grain, normal] = assets.images.map(image => {
+  const camera = new T.PerspectiveCamera(OPENING.camera.landscape.fov[0], 1, 0.018, 120);
+  const [facsimile, grain, normal, courtyard] = assets.images.map(image => {
     const texture = new T.Texture(image);
     texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     texture.needsUpdate = true;
     return texture;
   });
-  facsimile.colorSpace = grain.colorSpace = T.SRGBColorSpace;
+  facsimile.colorSpace = grain.colorSpace = courtyard.colorSpace = T.SRGBColorSpace;
   const [wool, fibre] = [assets.surfaces.felt, assets.surfaces.paper].map(source => {
     const texture = new T.Texture(source);
     texture.colorSpace = T.SRGBColorSpace;
@@ -135,13 +137,13 @@ export function createClassroom(
     texture.needsUpdate = true;
     return texture;
   });
-  const textures = [facsimile, grain, normal, wool, fibre];
+  const textures = [facsimile, grain, normal, courtyard, wool, fibre];
   const pigment = (color: string) => new T.MeshStandardMaterial({ color });
   const oak = new T.MeshStandardMaterial({map:grain, normalMap:normal, normalScale:new T.Vector2(.48,.48), roughness:.62});
   const felt = new T.MeshStandardMaterial({map:wool,bumpMap:wool,bumpScale:.0016,roughness:1});
   const paper = new T.MeshStandardMaterial({map:fibre,bumpMap:fibre,bumpScale:.00065,roughness:.96});
   const frame = pigment('#3b352b'), ivory = pigment('#e2d6ba');
-  const bamboo = new T.MeshStandardMaterial({color:'#d6b078',map:grain,roughness:.39});
+  const bamboo = new T.MeshStandardMaterial({color:'#bc874a',roughness:.46,bumpMap:grain,bumpScale:.0006});
   const ink = new T.MeshPhysicalMaterial({color:'#070808',roughness:.095,clearcoat:1,clearcoatRoughness:.05});
   const studio = new RoomEnvironment();
   const pmrem = new T.PMREMGenerator(renderer);
@@ -150,6 +152,7 @@ export function createClassroom(
   scene.environmentIntensity = OPENING.light.environment;
   studio.dispose(); pmrem.dispose();
   const boxShape = new T.BoxGeometry();
+  const softenedEdge = new RoundedBoxGeometry(1, 1, 1, 1, .018);
   // The room is hidden for the final ink close-up: only the desk, sheet,
   // brush and wash remain, so the push-in does not draw the whole classroom.
   const room = new T.Group();
@@ -162,17 +165,26 @@ export function createClassroom(
     return item;
   }
   function box(parent: T.Object3D, mat: T.Material | T.Material[], x: number, y: number, z: number, w: number, h: number, d: number) {
-    const item = mesh(parent, boxShape, mat, x, y, z);
+    const item = mesh(parent, mat === oak ? softenedEdge : boxShape, mat, x, y, z);
     item.scale.set(w, h, d);
     return item;
   }
   function desk(x: number, z: number, width: number, depth: number, parent: T.Object3D = room) {
     box(parent, oak, x, -.12, z, width, .24, depth);
+    // The shallow apron and book shelf are visible during the crossing shot.
+    for (const side of [-1, 1]) {
+      box(parent, oak, x, -.32, z + side * (depth / 2 - .20), width - .32, .20, .10);
+    }
+    box(parent, oak, x, -.57, z, width - .42, .075, depth - .40);
     for (const i of [-1, 1]) for (const j of [-1, 1])
       box(parent, frame, x + i * (width / 2 - .22), -1.1, z + j * (depth / 2 - .22), .12, 1.9, .12);
   }
-  box(room, ivory, 0, -2.1, -3, 35, .2, 34);
-  box(room, ivory, 0, 2, -12, 34, 10, .18);
+  const floor = pigment('#a19c8d'), grout = pigment('#817d71');
+  box(room, floor, 1.0, -2.1, -2, 18, .2, 24);
+  for (let x = -8; x <= 10; x += 2) box(room, grout, x, -1.997, -2, .012, .004, 24);
+  for (let z = -14; z <= 10; z += 2) box(room, grout, 1, -1.997, z, 18, .004, .012);
+  box(room, ivory, 1, 2, -12, 18, 10, .18);
+  box(room, frame, 1, -1.88, -11.89, 18, .24, .06);
   box(room, frame, 1, 2, -11.8, 8, 2.9, .14);
   // Framed board, chalk ledge, storage shelves and ceiling strip lights.
   box(room, oak, 1, .54, -11.55, 8.18, .09, .43);
@@ -193,64 +205,54 @@ export function createClassroom(
   mesh(room, new T.PlaneGeometry(.93,2.72), new T.MeshStandardMaterial({map:hangingMap}), -4.45, 1.93,-11.7);
   for (const y of [.52,3.33]) box(room, oak,-4.45,y,-11.68,1.1,.09,.1);
 
-  // A warm sky sits just outside the window wall. The panes stay translucent,
-  // so the low sun is seen through the glass instead of painted on it.
-  const sky = document.createElement('canvas');
-  sky.width = 512; sky.height = 256;
-  const glow = sky.getContext('2d')!;
-  const wash = glow.createLinearGradient(0, 0, 0, 256);
-  wash.addColorStop(0, '#a95f3c');
-  wash.addColorStop(.36, '#d8894f');
-  wash.addColorStop(.62, '#f4ae68');
-  wash.addColorStop(.8, '#ffd096');
-  wash.addColorStop(1, '#c98c5b');
-  glow.fillStyle = wash; glow.fillRect(0, 0, 512, 256);
-  const horizon = glow.createRadialGradient(215, 172, 4, 215, 172, 120);
-  horizon.addColorStop(0, 'rgba(255, 238, 196, .95)');
-  horizon.addColorStop(.5, 'rgba(255, 198, 128, .38)');
-  horizon.addColorStop(1, 'rgba(255, 180, 110, 0)');
-  glow.fillStyle = horizon; glow.fillRect(50, 30, 340, 226);
-  const skyMap = new T.CanvasTexture(sky); skyMap.colorSpace = T.SRGBColorSpace;
-  textures.push(skyMap);
-  const skyPlane = mesh(room, new T.PlaneGeometry(26, 11), new T.MeshBasicMaterial({map:skyMap}), -9.4, 3.1, 0);
-  skyPlane.rotation.y = Math.PI / 2;
-  skyPlane.castShadow = false;
+  // A distant courtyard seen through the real sash. Keep the sky away from
+  // the glazing so the frame moves against the hills as the camera turns.
+  const outside = new T.Mesh(new T.PlaneGeometry(46, 16),
+    new T.MeshBasicMaterial({ map: courtyard, toneMapped: false, fog: false }));
+  outside.rotation.y = Math.PI / 2;
+  outside.position.set(-17, 3.24, -2);
+  room.add(outside);
 
-  // The sun itself is a soft disc just outside the wall, at the same low angle
-  // as the directional light. The wall occludes it everywhere but the panes.
   const sunFace = document.createElement('canvas');
-  sunFace.width = 128; sunFace.height = 128;
+  sunFace.width = sunFace.height = 128;
   const face = sunFace.getContext('2d')!;
-  const core = face.createRadialGradient(64, 64, 2, 64, 64, 62);
-  core.addColorStop(0, '#fffaf0');
-  core.addColorStop(.18, '#ffefc7');
-  core.addColorStop(.34, 'rgba(255, 214, 150, .72)');
-  core.addColorStop(.7, 'rgba(255, 190, 120, .16)');
-  core.addColorStop(1, 'rgba(255, 180, 110, 0)');
-  face.fillStyle = core; face.fillRect(0, 0, 128, 128);
-  const sunMap = new T.CanvasTexture(sunFace); sunMap.colorSpace = T.SRGBColorSpace;
-  textures.push(sunMap);
-  const sunDisc = new T.Mesh(new T.PlaneGeometry(1.25, 1.25),
-    new T.MeshBasicMaterial({ map: sunMap, transparent: true, depthWrite: false }));
-  sunDisc.position.set(-9.05, 1.45, 2.8);
-  sunDisc.rotation.y = Math.PI / 2;
+  const halo = face.createRadialGradient(64, 64, 0, 64, 64, 64);
+  halo.addColorStop(0, '#ffeed0');
+  halo.addColorStop(.26, '#fff2cd');
+  halo.addColorStop(.29, 'rgba(255,224,161,.65)');
+  halo.addColorStop(.43, 'rgba(255,197,133,.20)');
+  halo.addColorStop(1, 'rgba(255,193,128,0)');
+  face.fillStyle = halo; face.fillRect(0, 0, 128, 128);
+  const sunMap = new T.CanvasTexture(sunFace);
+  sunMap.colorSpace = T.SRGBColorSpace; textures.push(sunMap);
+  const sunDisc = new T.Sprite(new T.SpriteMaterial({ map: sunMap, depthWrite: false, fog: false, toneMapped: false }));
+  sunDisc.scale.set(1.42, 1.42, 1);
+  sunDisc.position.set(-15, 2.36, -.82);
   room.add(sunDisc);
 
   // A real window wall: piers, a sill course and a warm plaster face give the
   // bright outside something to be seen against.
-  const plaster = new T.MeshStandardMaterial({ color: '#b99772', roughness: .96 });
+  const plaster = new T.MeshStandardMaterial({ color: '#c5baab', roughness: .96, bumpMap: fibre, bumpScale: .0009 });
   box(room, plaster, -8.08, -.75, -1.5, .2, 2.7, 21);
   box(room, plaster, -8.08, 5.6, -1.5, .2, 2.2, 21);
   for (let z = -12.5; z <= 9.5; z += 3) {
     box(room, plaster, -8.02, 2.6, z, .2, 4, .14);
     box(room, frame, -7.92, 2.6, z, .09, 4, .1);
   }
+  const rebate = new T.MeshStandardMaterial({ color: '#6d5139', roughness: .72, map: grain });
+  const brass = new T.MeshStandardMaterial({ color: '#917657', metalness: .48, roughness: .45 });
   const glass = new T.MeshBasicMaterial({ color: '#fff4dc', transparent: true, opacity: .04, depthWrite: false });
   for (let z = -11; z <= 8; z += 3) {
     const pane = box(room, glass, -7.94, 2.6, z, .04, 4, 2.92);
     pane.castShadow = false;
     box(room, frame, -7.88, 2.4, z, .09, .08, 3);
-    box(room, ivory, -7.86, .5, z, .45, .14, 3);
+    box(room, oak, -7.86, .5, z, .45, .14, 3);
+    for (const side of [-1, 1]) {
+      box(room, rebate, -7.865, 2.55, z + side * 1.40, .07, 3.86, .055);
+    }
+    box(room, rebate, -7.86, .64, z, .09, .09, 2.85);
+    box(room, brass, -7.81, 1.67, z + 1.36, .04, .16, .055);
+    box(room, brass, -7.77, 1.71, z + 1.30, .07, .028, .16);
   }
   for (const z of [-8,-3]) {
     box(room, ivory, .4, 5.1, z, 3.8, .12, .36).castShadow = false;
@@ -266,14 +268,14 @@ export function createClassroom(
       box(room, frame, x+dx, -1.55, z+1.36+dz, .07, .9, .07);
   }
   // The nearest empty desk gives the window still its foreground corner.
-  desk(-5.8, 5.35, 3.0, 1.5);
-  box(room, felt, -5.8, .018, 5.35, 2.3, .035, 1.15);
-  box(room, paper, -6.05, .05, 5.35, .95, .025, .66);
+  desk(-6.68, 2.32, 2.15, 1.55);
+  box(room, felt, -6.68, .018, 2.32, 1.86, .035, 1.26);
+  box(room, paper, -6.49, .05, 2.31, .95, .025, .66);
 
   const table = new T.Group();
   scene.add(table);
   desk(0, 0, 7.3, 4.5, table);
-  box(table, felt, 0, .025, 0, 7.3, .05, 4.5);
+  box(table, felt, .02, .018, -.02, 6.89, .036, 4.09);
   const sheets = new T.Group();
   scene.add(sheets);
   for (let i = 0; i < 4; i++) {
@@ -293,7 +295,6 @@ export function createClassroom(
   const top = mesh(sheets,topSheet,paper,-.263,.101,-.04);
   top.rotation.x=-Math.PI/2;
   const book = new T.Group();
-  book.position.set(-1.78, .104, .10); book.rotation.y = -.074;
   scene.add(book);
   // Six concertina leaves carry contiguous slices of the same credited plate.
   const board = pigment('#393f39'), pageEdge = pigment('#d9c9a7');
@@ -351,18 +352,31 @@ export function createClassroom(
     mesh(brush, new T.CylinderGeometry(radius * .96, radius, length, 32), mat, 0, y, 0);
   }
   shaft(.42, .14, .065, frame); shaft(1.20, 1.46, .054, bamboo); shaft(1.94, .1, .056, frame);
-  for (const y of [.48, .51, 1.85]) shaft(y, .014, .057, ivory);
-  // The room's shadow map is baked once. The brush is a moving caster that
-  // would force a full shadow pass every frame, so it is lit without a cast
-  // shadow; the tip and the ink give the contact its weight.
-  brush.traverse(child => { if (child instanceof T.Mesh) child.castShadow = false; });
+  for (const y of [.48, .51, 1.85]) shaft(y, .012, .057, brass);
+  shaft(1.56, .025, .058, bamboo);
+  const cord = mesh(brush, new T.TorusGeometry(.045, .008, 5, 18), frame, 0, 2.035, 0);
+  cord.scale.y = 1.45;
+  // Keep the long shadow of the resting shaft. Refresh the baked shadow
+  // once as it lifts, then use a small soft contact shadow for the nib.
+  const tipShadeMaterial = new T.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    uniforms: { strength: { value: 0 } },
+    vertexShader: `varying vec2 offset;
+      void main() { offset = uv * 2. - 1.; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+    fragmentShader: `varying vec2 offset; uniform float strength;
+      void main() { gl_FragColor = vec4(.065,.047,.036, strength * (1. - smoothstep(0.,1.,length(offset)))); }`,
+  });
+  const tipShade = new T.Mesh(new T.PlaneGeometry(.18,.10), tipShadeMaterial);
+  tipShade.rotation.x = -Math.PI / 2;
+  scene.add(tipShade);
   const stain = paperInk(); scene.add(stain.mark);
   // Compile the wash shader with the scene: otherwise its first visible pixel
   // owns a long shader compile right as the brush touches the paper.
   stain.mark.visible = true;
   const rest = new T.Vector3(2.29, .34, -.47);
   const contact = new T.Vector3(.42, .112, .39);
-  const restRotation = new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0), new T.Vector3(.34,-.12,.94).normalize());
+  const restRotation = new T.Quaternion();
+  const brushAxis = v(0, 1, 0);
   const writingRotation = new T.Quaternion().setFromEuler(new T.Euler(-.28, 0, -.29));
   brush.position.copy(rest); brush.quaternion.copy(restRotation);
 
@@ -388,7 +402,7 @@ export function createClassroom(
   let lastPaper = '';
 
   function layout() {
-    const next = camera.aspect < .85;
+    const next = camera.aspect <= .85;
     if (next !== portrait) {
       portrait = next;
       const set = portrait ? OPENING.camera.portrait : OPENING.camera.landscape;
@@ -398,18 +412,23 @@ export function createClassroom(
     table.rotation.y = portrait ? Math.PI / 2 : 0;
     sheets.rotation.y = portrait ? Math.PI / 2 : 0;
     if (portrait) {
-      book.position.set(-.4, .104, -1.2); book.rotation.y = Math.PI / 2;
-      dish.position.set(.55, 0, 1.45);
+      book.position.set(-.60, .104, -1.12); book.rotation.y = -.13;
+      book.scale.setScalar(.58);
+      dish.scale.setScalar(.72);
+      brush.scale.setScalar(.76);
+      dish.position.set(.92, .035, -1.03);
       // Keep the wash in the clear band between the plate's lower edge and
       // the dish, so neither object covers it and the close-up shows ink.
-      contact.set(.15, .112, .6);
-      rest.copy(dish.position).add(new T.Vector3(-.05, .34, .42));
+      contact.set(.12, .112, .44);
+      rest.copy(dish.position).add(v(-.07, .19, .13));
     } else {
-      book.position.set(-1.78, .104, .10); book.rotation.y = -.074;
+      book.position.set(-1.80, .104, -.40); book.rotation.y = -.10;
+      book.scale.setScalar(.91); dish.scale.setScalar(1); brush.scale.setScalar(1);
       dish.position.set(2.34, 0, -.87);
       contact.set(.42, .112, .39);
-      rest.copy(dish.position).add(new T.Vector3(-.05, .34, .40));
+      rest.copy(dish.position).add(v(-.06, .245, .18));
     }
+    restRotation.setFromUnitVectors(brushAxis, v(portrait ? .19 : .39, .09, .94).normalize());
     if (!strikeAt) { brush.position.copy(rest); brush.quaternion.copy(restRotation); }
   }
 
@@ -429,18 +448,10 @@ export function createClassroom(
     const key = [cx, cy, width, height].map(n => n.toFixed(4)).join('|');
     if (key === lastPaper) return;
     lastPaper = key;
-    const w = canvas.clientWidth, h = canvas.clientHeight;
     surface.style.setProperty('--paper-cx', (50 + 50 * cx) + '%');
     surface.style.setProperty('--paper-cy', (50 - 50 * cy) + '%');
-    surface.style.setProperty('--paper-w', (width * .92) + '%');
-    surface.style.setProperty('--paper-h', (height * .9) + '%');
-    // In the tall frame the book hides the sheet's upper left; keep the two
-    // lines in the clear band below it rather than across the facsimile.
-    surface.style.setProperty('--words-w', (w * width / 100 * (portrait ? .32 : .55)) + 'px');
-    surface.style.setProperty('--words-h', (h * height / 100 * .72) + 'px');
-    surface.style.setProperty('--words-shift', '0px');
-    surface.style.setProperty('--words-shift-x',
-      (portrait ? -1 : 1) * (w * width / 100 * (portrait ? .15 : .24)) + 'px');
+    surface.style.setProperty('--paper-w', width * .92 + '%');
+    surface.style.setProperty('--paper-h', height * .90 + '%');
   }
 
   function cameraAt(travel: number) {
@@ -482,21 +493,24 @@ export function createClassroom(
       // A hair of nib pressure while the wash blooms, released as it lifts.
       const press = ease((elapsed - .72) / .12) * (1 - ease((elapsed - 1.0) / .2));
       brush.position.y -= .012 * press;
-      const liftOff = ease((elapsed - 1.02) / .34);
+      const liftOff = ease((elapsed - .97) / .34);
       brush.position.y += .52 * liftOff;
-      brush.position.x += .1 * liftOff;
+      brush.position.x += .24 * liftOff;
+      tipShade.position.set(brush.position.x + .038, contact.y + .001, brush.position.z - .012);
+      tipShadeMaterial.uniforms.strength.value = .31 * ease((elapsed - .47) / .22) * (1 - liftOff);
     } else {
       room.visible = true;
       travel = began ? ease((now - start - OPENING.holdMs) / (OPENING.travelMs - OPENING.holdMs)) : 0;
       if (began) cameraAt(travel);
       else { cameraAt(0); }
     }
+    sunDisc.position.y = 2.36 - .20 * travel;
     (scene.fog as T.FogExp2).density = T.MathUtils.lerp(OPENING.light.fogStart, OPENING.light.fogEnd, travel);
     const inkAge = strikeAt ? elapsed - OPENING.contactMs / 1000 - OPENING.inkDelaySeconds : 0;
     stain.age.value = Math.max(0, inkAge);
     stain.mark.visible = stain.age.value > 0;
     stain.mark.position.set(contact.x, contact.y + .003, contact.z);
-    setPaperFromCamera();
+    if (!strikeAt && travel === 1) setPaperFromCamera();
     renderer.render(scene, camera);
     if (!settled && began && !strikeAt && travel >= 1) {
       settled = true;
@@ -526,7 +540,8 @@ export function createClassroom(
     renderer.setSize(w, h, false);
     lastPaper = '';
     renderer.shadowMap.needsUpdate = true;
-    draw(performance.now());
+    if (warmed) draw(performance.now());
+    else cameraAt(0);
   }
   canvas.addEventListener('webglcontextlost', lose);
   const observer = new ResizeObserver(resize);
@@ -562,6 +577,8 @@ export function createClassroom(
       if (disposed || !settled || strikeAt) return { x: 50, y: 50 };
       strikeAt = performance.now();
       strikeIntro = 1;
+      brush.traverse(part => { if (part instanceof T.Mesh) part.castShadow = false; });
+      renderer.shadowMap.needsUpdate = true;
       // The last second is an ink close-up ending in black; render it at a
       // lower backing resolution so the fallback timer is not held up by fill.
       renderer.setPixelRatio(.75);
@@ -597,7 +614,7 @@ export function createClassroom(
         for (const mat of [obj.material].flat()) materials.add(mat);
       }});
       geometries.forEach(g => g.dispose()); materials.forEach(m => m.dispose());
-      reflections.dispose(); textures.forEach(t => t.dispose()); sun.shadow.dispose(); renderer.dispose();
+      reflections.dispose(); textures.forEach(t => t.dispose()); sunDisc.material.dispose(); sun.shadow.dispose(); renderer.dispose();
     },
   };
 

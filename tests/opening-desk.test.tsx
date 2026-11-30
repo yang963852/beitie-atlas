@@ -170,6 +170,15 @@ describe('opening desk lifecycle', () => {
     expect(mocks.createClassroom).not.toHaveBeenCalled();
   });
 
+  it('honours reduced motion on a return visit as well', () => {
+    enableScene({ reduced: true });
+    window.sessionStorage.setItem('beitie.opening.seen', '1');
+    render(<App />);
+    fireEvent.click(screen.getByRole('link', { name: '案头所临，如今藏在何处？' }));
+    expect(window.location.hash).toBe('#/collections');
+    expect(document.querySelector('.desk__ink')).toBeNull();
+  });
+
   it('keeps the still desk clickable without WebGL', () => {
     vi.useFakeTimers();
     render(<App />);
