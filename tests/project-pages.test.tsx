@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import App from '../src/App';
 
@@ -54,8 +54,9 @@ describe('About and Join in', () => {
   it('keeps the desk opening and adds discoverable About / Join in links', () => {
     render(<App />);
 
-    expect(screen.getByRole('link', { name: /案头所临，如今藏在何处[\s\S]*打开访碑图/ }))
-      .toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '案头所临，如今藏在何处' })).toBeInTheDocument();
+    const doors = document.querySelector('.desk__entry') as HTMLElement;
+    expect(within(doors).getByRole('link', { name: /访碑/ }).getAttribute('href')).toBe('#/collections');
     expect(screen.getByRole('link', { name: '关于' }).getAttribute('href')).toBe('#/about');
     expect(screen.getByRole('link', { name: '共建' }).getAttribute('href')).toBe('#/join');
     expect(screen.getByText('从案头一帖，走向更广阔的书法世界。')).toBeInTheDocument();
@@ -71,7 +72,6 @@ describe('About and Join in', () => {
       window.dispatchEvent(new HashChangeEvent('hashchange'));
     });
 
-    expect(screen.getByRole('link', { name: /案头所临，如今藏在何处[\s\S]*打开访碑图/ }))
-      .toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '案头所临，如今藏在何处' })).toBeInTheDocument();
   });
 });

@@ -61,10 +61,15 @@ describe('record links', () => {
 });
 
 describe('opening desk', () => {
-  it('keeps the visible words inside the link accessible name', () => {
+  it('keeps every visible door label inside its accessible name', () => {
     render(<App />);
-    const paper = screen.getByRole('link', { name: /案头所临，如今藏在何处[\s\S]*打开访碑图/ });
-    expect(paper.querySelector('.desk__words')?.textContent).toBe('案头所临，如今藏在何处');
+    expect(screen.getByRole('heading', { name: '案头所临，如今藏在何处' })).toBeInTheDocument();
+    const doors = document.querySelector('.desk__entry') as HTMLElement;
+    for (const label of ['读帖', '访碑', '编年']) {
+      const link = within(doors).getByRole('link', { name: new RegExp(label) });
+      expect(link.textContent).toContain(label);
+    }
+    expect(screen.getByRole('link', { name: /观看落墨/ }).textContent).toContain('观看落墨');
   });
 });
 

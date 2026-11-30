@@ -8,7 +8,7 @@ Write for a reader at the copying desk. Use concrete details from the inscriptio
 
 Show the artifact and its location first. Use strong hierarchy, consistent alignment, whitespace, and progressive disclosure. Keep search, selection, source access, and recovery discoverable. Do not equate simplicity with hiding necessary controls.
 
-The opening camera descends from a misty classroom to the copying desk. The question floats above the practice sheet. Clicking the scene or pressing Enter brings the brush from the ink dish to the paper. After contact, the camera moves closer to the spreading wash before revealing the 访碑 atlas. Desktop readers move from earlier to later works horizontally in 编年; narrow layouts follow the same sequence vertically. A work opens in a reading dialog. Its individual witnesses link to their own extant map and sourced transmission narrative. Reduced motion enters immediately. Shared links land on the corresponding record. The camera, brush, hand and ink-spread timing are the scene's core; visual work stays in lighting, colour, texture and the surrounding page chrome.
+The opening desk is a still photograph of the practice sheet. The question and its three doors — 读帖, 访碑 and 编年 — are visible and usable in the first paint, before any film. The classroom film is optional: “Watch the ink fall” loads the 3D scene, descends from the misty classroom to the copying desk, brings the brush from the ink dish to the paper, moves closer to the spreading wash and then reveals the 访碑 atlas. Reduced motion, a missing WebGL context or a scene that fails to load follows the atlas link immediately. Leaving during the film stops the loop and frees the scene. Desktop readers move from earlier to later works horizontally in 编年; narrow layouts follow the same sequence vertically. A work opens in a reading dialog. Its individual witnesses link to their own extant map and sourced transmission narrative. Shared links land on the corresponding record. The camera, brush, hand and ink-spread timing are the scene's core; visual work stays in lighting, colour, texture and the surrounding page chrome.
 
 The 读帖 library remains the reference reading page. A work or person page leads with its title and authored text. Name the edition and observer for a close reading. Keep source, review state and a route back to the subject visible. Reading and following links must work when the subject has no map point, portrait or surviving witness. Present the beta edition label and a feedback route in the reading experience.
 
@@ -28,7 +28,7 @@ Interface copy: controlled-value labels come from `src/domain/labels.ts`; a one-
 | Corners | 2–4 px cards, sheets and controls; doubles and hairlines carry the book structure |
 | Body | 16 px, line height 1.65; reading prose 17–18 px at 1.95–2.0 |
 | Secondary information | 12.5–14 px; avoid tiny 11 px reference paragraphs |
-| Motion | 120–200 ms for state changes; the opening keeps its authored sequence; honor reduced motion |
+| Motion | 120–200 ms for state changes; the opening's authored sequence plays only when the reader chooses it; honor reduced motion |
 | Entrance | one orchestrated reveal per view: catalogue rows stagger 20 ms up to 140 ms, panes and the tablet leaf enter in 180–200 ms; no scroll-driven motion |
 
 Define reusable CSS variables and shared button/input states. Use Song serif for reading text, Kai for captions and small labels, and a local system sans only for technical or provider chrome. Chinese artwork headings may use a restrained local serif fallback. Do not download or redistribute fonts or icons without the relevant license; system fallback usage is sufficient.
@@ -49,7 +49,7 @@ The three entries — 访碑, 编年 and 读帖 — share one masthead and secti
 | Paragraphs | 2 em first-line indent; Chinese justified, English left aligned |
 | Catalogue | Chinese numerals in Chinese, Arabic numerals in English; dynasty shelf count at the right rule |
 | Map plate | 4 px double rule, paper grid, seal markers; the provider basemap keeps its own cartography |
-| Opening desk | paper-light scene, filmic tone mapping, vignette and grain over the canvas; the camera and brush core stay unchanged |
+| Opening desk | the desk photograph is the default surface; the filmic scene, vignette and grain appear only during the optional film, and the camera and brush core stay unchanged |
 
 The vermilion accent is not reused for decorative flourishes. Focus remains a visible 2 px seal-coloured outline. The 390, 768 and 1440 layouts and the 200% zoom equivalent must keep readable measure, 44 px controls and no horizontal overflow. Dark mode remains out of scope.
 
@@ -61,7 +61,7 @@ The vermilion accent is not reused for decorative flourishes. Focus remains a vi
 - Draft and uncertainty notices remain concise and visible; visual simplification must not make tentative claims look certain.
 - Sources use a compact “Sources (N)” control near the supported claim. Preserve specific citations when expanded. Collapse repeated details, not the evidence itself.
 - User-facing map fallback: “Map unavailable. You can still explore the records.” Show Retry for recoverable failures. Owner setup instructions belong in the runbook.
-- Route loading: the opening desk is the first paint. Each route that reads the compiled corpus fetches it on demand, keeping the masthead, the language switch and the edition footer visible while it arrives. A chunk that fails to load states the failure and offers Reload instead of blanking the page.
+- Route loading: the opening desk is stored as static markup and is the first paint; its question and doors work before the entry script, and the optional film fetches the 3D scene only after the reader asks. Each route that reads the compiled corpus fetches it on demand, keeping the masthead, the language switch and the edition footer visible while it arrives. A chunk that fails to load states the failure and offers Reload instead of blanking the page.
 
 ## Layout and behavior
 

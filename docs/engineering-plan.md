@@ -59,7 +59,7 @@ flowchart TB
   reader --> timeline["AtlasTimeline · 年代、作品册与传本"]
   reader --> library["KnowledgeLibrary · 作品、书家、读帖"]
   reader --> shell["AppShell · 检索、选择与实物详情"]
-  desk -->|可见且设备支持时加载| scene["classroom-scene · Three.js"]
+  desk -->|读者点按观看时加载| scene["classroom-scene · Three.js"]
   library --> lib["domain/library · 合并目录与导读"]
   timeline --> lib
   lib --> data["domain/data 与 knowledge · 本地档案及文章"]
@@ -69,7 +69,7 @@ flowchart TB
   map --> adapter["map/tianditu · 对接天地图"]
 ```
 
-网址中 `#` 后的部分是浏览器的页内地址。例如 `#/work/yan-qinli-bei` 打开知识条目，`#/object/dpm-rubbing-xin00045406` 打开实物详情。刷新时主机仍返回同一个入口网页。读者切换馆藏、搜索、选择记录时，React 在本机保存当前界面状态。中英界面词在 `src/i18n/`；历史材料保留所录语言。开场支持减少动态效果和直接进入目录。地图脚本或底图小块（瓦片）加载失败时仍可读地点和实物记录。[入口分流](../src/App.tsx) · [知识目录](../src/domain/library.ts) · [开场](../src/components/OpeningDesk.tsx) · [地图面板](../src/components/MapPanel.tsx)
+网址中 `#` 后的部分是浏览器的页内地址。例如 `#/work/yan-qinli-bei` 打开知识条目，`#/object/dpm-rubbing-xin00045406` 打开实物详情。刷新时主机仍返回同一个入口网页。读者切换馆藏、搜索、选择记录时，React 在本机保存当前界面状态。中英界面词在 `src/i18n/`；历史材料保留所录语言。首页把问句与读帖、访碑、编年三个入口作为静态页面直接送达；课堂动画只由读者主动选择后才加载，减少动态效果、缺少 WebGL 或资源失败时直接进入访碑。地图脚本或底图小块（瓦片）加载失败时仍可读地点和实物记录。[入口分流](../src/App.tsx) · [知识目录](../src/domain/library.ts) · [开场](../src/components/OpeningDesk.tsx) · [地图面板](../src/components/MapPanel.tsx)
 
 ### 4 · 一次资料改动怎样到达读者（数据流，已实现）
 
@@ -297,7 +297,7 @@ Three properties decided the shape, not fashion:
 | 作品阅读、实物检索、年代页共享档案，却各自处理搜索范围、网址和界面状态。[实物搜索](../src/domain/search.ts) · [知识库搜索](../src/domain/library.ts) · [年代页](../src/components/AtlasTimeline.tsx) | 页面间通过网址和稳定编号协作，耦合中等。改名、修改筛选或返回逻辑可能影响旧链接；两个搜索的查找对象不同。 | 从书家到作品，再到实物；复制链接刷新，浏览器后退，用键盘回到原处。分别用书家名与实物馆藏名检查预期结果。 |
 | 地图面板借适配器调用天地图；历史点位与实物事件共用参照地点字段，不另设专用 JSON。[普通地图](../src/components/MapPanel.tsx) · [历史点位](../src/components/HistoryPoints.tsx) | 地点规则与地图服务之间耦合较低；事件与参照地标共享字段，重复维护风险已降低。 | 对同一个地点检查无键、脚本失败、瓦片失败和文字入口；新增地图视图时先确认事件已有 `referencePlace` 和可引用坐标。 |
 | 作品署名、实物级摹写/题跋署名、文章中的人物编号、人物间具名关系与 claim 各有来源；生成目录与网页共读编译接口。[资料类型](../src/domain/types.ts) · [作者格式](../scripts/lib/knowledge-schema.ts) | 姓名与人物身份之间存在编辑判断。仅按同名自动连线会把不同人混在一起；claim 让意见与事实分开，但增加录入成本。 | 需要合并身份时列出受影响的引用与旧链接，人工核对角色及来源。生成目录与网页都应能追到同一证据。 |
-| 动画场景延迟加载，页面仍依赖书桌入口完成跳转。[书桌](../src/components/OpeningDesk.tsx) | 动画资源与正文分开加载，耦合较低；开场若拖慢进入目录，读者仍会承担体验成本。 | 分别测直接打开作品和从首页进入目录；检查减少动态效果、设备缺少图形能力时的入口。 |
+| 动画场景只在读者选择观看时加载；问句与三个入口不依赖动画。[书桌](../src/components/OpeningDesk.tsx) | 动画资源与正文分开加载，耦合较低；动效若加载慢或失败，只影响观看，不耽误进入读帖、访碑或编年。 | 分别测直接打开作品和从首页进入三个栏目；检查减少动态效果、设备缺少图形能力、资源失败及播放中离开。 |
 
 本次复核（2026-11-29，`6a15bb9`）的 `npm run check` 产物：入口 267.1 kB（gzip 87.0 kB）、记录 chunk 1,052.4 / 317.0 kB、文章 chunk 879.1 / 289.9 kB、Three.js 536.5 / 135.5 kB。预渲染另生成 451 页、4.78 MB HTML，构建增加约 3–6 秒。文件大小仍只能作比较起点；手机实际传输与首次可读时间以 `scripts/perf/measure.mjs` 的测量为准。
 
