@@ -1,3 +1,4 @@
+import { contentHref } from '../domain/route';
 import { useLocale } from '../i18n';
 import { useDocumentMetadata } from '../i18n/document';
 import { BUILD_STAMP } from '../domain/version';
@@ -14,7 +15,6 @@ import './project-page.css';
 export type ProjectPageKind = 'about' | 'join';
 
 const REPO = 'https://github.com/yang963852/beitie-atlas';
-const SITE = 'https://yang963852.github.io/beitie-atlas/';
 const KNOWLEDGE_ISSUE = `${REPO}/issues/new?template=knowledge.yml`;
 const FEEDBACK_ISSUE = `${REPO}/issues/new?template=beta-feedback.yml`;
 
@@ -65,7 +65,7 @@ const COPY: Record<'zh' | 'en', Copy> = {
       ],
       links: [
         { href: `${REPO}/blob/main/docs/PROJECT.md`, label: '阅读完整项目理念' },
-        { href: `${SITE}#/join`, label: '参与共建' },
+        { href: contentHref({ type: 'join' }), label: '参与共建' },
       ],
     },
     join: {
@@ -138,7 +138,7 @@ const COPY: Record<'zh' | 'en', Copy> = {
       ],
       links: [
         { href: `${REPO}/blob/main/docs/PROJECT.en.md`, label: 'Read the full project philosophy' },
-        { href: `${SITE}#/join`, label: 'Join in' },
+        { href: contentHref({ type: 'join' }), label: 'Join in' },
       ],
     },
     join: {

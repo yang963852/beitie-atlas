@@ -22,6 +22,7 @@ describe('entry bundle boundary', () => {
     expect(entry).toMatch(/lazy\(\s*\(\)\s*=>\s*import\(/);
     expect(entry).toMatch(/import\(['"]\.\/AtlasApp['"]\)/);
     expect(entry).toMatch(/import\(['"]\.\/components\/AtlasTimeline['"]\)/);
+    expect(entry).toMatch(/import\(['"]\.\/components\/LibraryIndex['"]\)/);
     expect(entry).toMatch(/import\(['"]\.\/components\/KnowledgeLibrary['"]\)/);
   });
 
@@ -33,5 +34,17 @@ describe('entry bundle boundary', () => {
     const knowledge = readFileSync('src/domain/knowledge.ts', 'utf8');
     expect(knowledge).toMatch(/knowledge-articles-v1\.json/);
     expect(knowledge).toMatch(/from\s+['"]\.\/data['"]/);
+  });
+
+  it('keeps the catalogue index off the full records and articles', () => {
+    const index = readFileSync('src/components/LibraryIndex.tsx', 'utf8');
+    for (const specifier of ['../domain/library', '../domain/data', '../domain/knowledge']) {
+      expect(index).not.toContain(`from '${specifier}'`);
+      expect(index).not.toContain(`from "${specifier}"`);
+    }
+    const data = readFileSync('src/domain/catalogue-data.ts', 'utf8');
+    expect(data).toMatch(/knowledge-catalogue-v1\.json/);
+    expect(data).not.toMatch(/knowledge-articles-v1\.json/);
+    expect(data).not.toMatch(/knowledge-v1\.json/);
   });
 });

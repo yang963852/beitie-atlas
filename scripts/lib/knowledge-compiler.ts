@@ -2,12 +2,14 @@
  * Read-only compiler from `knowledge/` Markdown to the versioned interface.
  *
  * The compiler never writes a source file. `npm run knowledge:compile` writes
- * only `data/index/knowledge-v1.json`; `--check` compares the expected bytes
- * with that file. The browser imports the compiled interface, not this module.
+ * the record, article and catalogue interfaces under `data/index/`; `--check`
+ * compares the expected bytes with those files. The browser imports the
+ * compiled interfaces, not this module.
  */
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
+import { buildCatalogue, type CatalogueEntry } from '../../src/domain/catalogue';
 import { formatReport, validateDataset, type ValidationIssue, type ValidationReport } from '../../src/domain/validate';
 import { noteCategories, notePeriods, type KnowledgeArticle, type KnowledgeQuality, type KnowledgeRelation } from '../../src/domain/knowledge-types';
 import type { Dataset, MediaItem } from '../../src/domain/types';
@@ -75,6 +77,12 @@ export interface CompileResult {
 export const COMPILED_PATH = 'data/index/knowledge-v1.json';
 /** Articles compile separately so the reading workspace never downloads them. */
 export const ARTICLES_PATH = 'data/index/knowledge-articles-v1.json';
+/**
+ * The reading-room index needs titles, aliases, names and note openings, not
+ * article bodies. This third, derived file keeps the catalogue's first request
+ * off the full records and articles.
+ */
+export const CATALOGUE_PATH = 'data/index/knowledge-catalogue-v1.json';
 
 export interface CompiledRecords {
   formatVersion: string;
@@ -93,6 +101,12 @@ export interface CompiledArticles {
   formatVersion: string;
   schemaVersion: number;
   articles: KnowledgeArticle[];
+}
+
+export interface CompiledCatalogue {
+  formatVersion: string;
+  schemaVersion: number;
+  entries: CatalogueEntry[];
 }
 
 function directory(root: string, kind: string): string {
@@ -562,6 +576,14 @@ export function articlesView(knowledge: CompiledKnowledge): CompiledArticles {
   };
 }
 
+export function catalogueView(knowledge: CompiledKnowledge): CompiledCatalogue {
+  return {
+    formatVersion: knowledge.formatVersion,
+    schemaVersion: knowledge.schemaVersion,
+    entries: buildCatalogue(knowledge.works, knowledge.articles),
+  };
+}
+
 export function compiledText(result: CompileResult): string {
   assertCompiled(result);
   return compiledFullText(result.knowledge);
@@ -577,6 +599,11 @@ export function compiledArticlesText(result: CompileResult): string {
   return canonical(articlesView(result.knowledge));
 }
 
+export function compiledCatalogueText(result: CompileResult): string {
+  assertCompiled(result);
+  return canonical(catalogueView(result.knowledge));
+}
+
 export function writeCompiledKnowledge(root: string = process.cwd(), result?: CompileResult): CompileResult {
   // A caller that already holds a fresh CompileResult (for example the
   // compile CLI, which prints the report before writing) passes it in so the
@@ -585,6 +612,7 @@ export function writeCompiledKnowledge(root: string = process.cwd(), result?: Co
   mkdirSync(join(root, 'data', 'index'), { recursive: true });
   writeFileSync(join(root, COMPILED_PATH), compiledRecordsText(compile), 'utf8');
   writeFileSync(join(root, ARTICLES_PATH), compiledArticlesText(compile), 'utf8');
+  writeFileSync(join(root, CATALOGUE_PATH), compiledCatalogueText(compile), 'utf8');
   return compile;
 }
 
@@ -611,6 +639,7 @@ export function checkCompiledKnowledge(root: string = process.cwd()): { ok: bool
   const expected: Array<[string, string]> = [
     [COMPILED_PATH, compiledRecordsText(result)],
     [ARTICLES_PATH, compiledArticlesText(result)],
+    [CATALOGUE_PATH, compiledCatalogueText(result)],
   ];
   for (const [file, text] of expected) {
     const path = join(root, file);

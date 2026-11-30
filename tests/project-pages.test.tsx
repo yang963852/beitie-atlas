@@ -21,7 +21,7 @@ describe('About and Join in', () => {
     expect(screen.getByText('人人为我，我为人人。')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: '阅读完整项目理念' }).getAttribute('href'))
       .toContain('docs/PROJECT.md');
-    expect(screen.getByRole('link', { name: '共建' }).getAttribute('href')).toBe('#/join');
+    expect(screen.getByRole('link', { name: '共建' }).getAttribute('href')).toBe('/join/');
   });
 
   it('switches About to English without leaving the shared link', () => {
@@ -48,7 +48,7 @@ describe('About and Join in', () => {
     const links = screen.getAllByRole('link');
     expect(links.some((link) => link.getAttribute('href')?.includes('template=knowledge.yml')))
       .toBe(true);
-    expect(links.some((link) => link.getAttribute('href') === '#/about')).toBe(true);
+    expect(links.some((link) => link.getAttribute('href') === '/about/')).toBe(true);
   });
 
   it('keeps the desk opening and adds discoverable About / Join in links', () => {
@@ -57,8 +57,8 @@ describe('About and Join in', () => {
     expect(screen.getByRole('heading', { name: '案头所临，如今藏在何处' })).toBeInTheDocument();
     const doors = document.querySelector('.desk__entry') as HTMLElement;
     expect(within(doors).getByRole('link', { name: /访碑/ }).getAttribute('href')).toBe('#/collections');
-    expect(screen.getByRole('link', { name: '关于' }).getAttribute('href')).toBe('#/about');
-    expect(screen.getByRole('link', { name: '共建' }).getAttribute('href')).toBe('#/join');
+    expect(screen.getByRole('link', { name: '关于' }).getAttribute('href')).toBe('/about/');
+    expect(screen.getByRole('link', { name: '共建' }).getAttribute('href')).toBe('/join/');
     expect(screen.getByText('从案头一帖，走向更广阔的书法世界。')).toBeInTheDocument();
     expect(screen.getByText('人人为我，我为人人。')).toBeInTheDocument();
   });

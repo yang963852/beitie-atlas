@@ -28,9 +28,9 @@ const compilerUrl = pathToFileURL(join(root, 'scripts', 'lib', 'knowledge-compil
 
 /** Compiles the copied corpus in its own process and returns both output files. */
 function compileInChild(): string {
-  const code = 'import { compileKnowledge, compiledRecordsText, compiledArticlesText } from ' + JSON.stringify(compilerUrl)
+  const code = 'import { compileKnowledge, compiledRecordsText, compiledArticlesText, compiledCatalogueText } from ' + JSON.stringify(compilerUrl)
     + '; const result = compileKnowledge(' + JSON.stringify(work) + ');'
-    + 'process.stdout.write(compiledRecordsText(result) + "\\u0000" + compiledArticlesText(result));';
+    + 'process.stdout.write(compiledRecordsText(result) + "\\u0000" + compiledArticlesText(result) + "\\u0000" + compiledCatalogueText(result));';
   const result = spawnSync(process.execPath, [tsxCli, '-e', code], {
     cwd: root,
     encoding: 'utf8',
@@ -110,7 +110,7 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  'Reproducibility check passed: ' + before.size + ' source files, identical records and articles twice, '
+  'Reproducibility check passed: ' + before.size + ' source files, identical records, articles and catalogue twice, '
   + (readOnly ? 'read-only copy' : 'copy could not be marked read-only')
   + '.',
 );

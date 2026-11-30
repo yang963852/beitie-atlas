@@ -11,6 +11,7 @@ import { renderToString } from 'react-dom/server';
 import App, { type CorpusViews } from './App';
 import AtlasApp from './AtlasApp';
 import { AtlasTimeline } from './components/AtlasTimeline';
+import { KnowledgeCatalogue } from './components/LibraryIndex';
 import { KnowledgeLibrary } from './components/KnowledgeLibrary';
 import { ObjectLanding } from './components/ObjectLanding';
 import { RootErrorBoundary } from './components/RootErrorBoundary';
@@ -19,6 +20,7 @@ import type { Route } from './domain/route';
 const VIEWS: CorpusViews = {
   workspace: AtlasApp,
   timeline: AtlasTimeline,
+  catalogue: KnowledgeCatalogue,
   library: KnowledgeLibrary,
   objectLanding: ObjectLanding,
 };

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { useLocale } from '../i18n';
 import { isReleaseBuild } from '../domain/build';
-import { href, navigate, type Route } from '../domain/route';
+import { contentHref, navigate, type Route } from '../domain/route';
 import { useDocumentMetadata } from '../i18n/document';
 import { EDITION_LABEL } from '../domain/version';
 import type { createClassroom } from './classroom-scene';
@@ -164,7 +164,7 @@ export function OpeningDesk({ enter, openPlate }: { enter: () => void; openPlate
     <li>
       <a
         className="desk__entry-link"
-        href={href(route)}
+        href={contentHref(route)}
         onClick={(event) => {
           // The href is the real destination for a new tab, a middle click or
           // a reader without JavaScript; the plain click stays in the app.
@@ -189,11 +189,11 @@ export function OpeningDesk({ enter, openPlate }: { enter: () => void; openPlate
       <nav className="desk__library" aria-label={locale === 'zh' ? '项目入口' : 'Project links'}>
         {!isReleaseBuild && <span>{EDITION_LABEL[locale]}</span>}
         <LocaleSwitch className="langswitch langswitch--desk" />
-        <a href={href({ type: 'about' })}>{strings.navAbout}</a>
-        <a href={href({ type: 'join' })}>{strings.navJoin}</a>
-        <a href={href({ type: 'library' })}><span className="desk__seal" aria-hidden="true">碑</span>{locale === 'zh' ? '读帖' : 'Reading room'}</a>
+        <a href={contentHref({ type: 'about' })}>{strings.navAbout}</a>
+        <a href={contentHref({ type: 'join' })}>{strings.navJoin}</a>
+        <a href={contentHref({ type: 'library' })}><span className="desk__seal" aria-hidden="true">碑</span>{locale === 'zh' ? '读帖' : 'Reading room'}</a>
       </nav>
-      <a className="desk__credit" href={href({ type: 'object', id: 'witness-lanting' })} onClick={event => {
+      <a className="desk__credit" href={contentHref({ type: 'object', id: 'witness-lanting' })} onClick={event => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         openPlate();
@@ -213,7 +213,7 @@ export function OpeningDesk({ enter, openPlate }: { enter: () => void; openPlate
           <p className="desk__play">
             <a
               className="desk__play-action"
-              href={href({ type: 'collections' })}
+              href={contentHref({ type: 'collections' })}
               onClick={play}
               aria-disabled={busy || undefined}
               aria-describedby="desk-play-note"

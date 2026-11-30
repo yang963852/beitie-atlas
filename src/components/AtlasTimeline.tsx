@@ -5,7 +5,7 @@ import { knowledgeArticles } from '../domain/knowledge';
 import { DYNASTIES, findDynasty } from '../domain/dynasties';
 import { dateSortValue, formatDate } from '../domain/dates';
 import { formatAttribution } from '../domain/attribution';
-import { href, navigate, recordCredit, type Route } from '../domain/route';
+import { contentHref, href, navigate, recordCredit, type Route } from '../domain/route';
 import { useDocumentMetadata } from '../i18n/document';
 import type { ObjectRecord } from '../domain/types';
 import { useLocale, type Locale } from '../i18n';
@@ -198,7 +198,7 @@ function WorkFolio({ entry, close }: { entry: LibraryEntry; close: () => void })
       </li>)}</ul> : <p>{zh ? '本项目尚未收录可定位的具体实物。' : 'No physical witness is catalogued for this work yet.'}</p>}
       {entry.guide ? <KnowledgeProse guide={entry.guide} /> : <p className="folio__prose">{zh ? entry.work?.backgroundZh ?? entry.work?.background : entry.work?.background}</p>}
       <SourceList ids={[...new Set([...(entry.work?.sourceRefs ?? []),...(entry.guide?.sources ?? [])])]} compact />
-      <a href={href({ type: 'work', id: entry.id })}>{zh ? '阅读完整条目' : 'Read the full entry'}</a>
+      <a href={contentHref({ type: 'work', id: entry.id })}>{zh ? '阅读完整条目' : 'Read the full entry'}</a>
     </div>
   </dialog>;
 }
@@ -219,7 +219,7 @@ function Transmission({ object }: { object: ObjectRecord }) {
     <p className="atlas-kicker">{strings.objectTypeLabels[object.objectType]} · {zh ? '流传' : 'Transmission'}</p>
     <h1 ref={heading} tabIndex={-1}>{object.titles[locale]}</h1>
     <p className="atlas-journey__place">{strings.locationKindLabels[object.currentCollection.locationKind]} · {holding(object,locale)}</p>
-    <a href={href({ type: 'object', id: object.id })}>{zh ? '查看实物档案' : 'Open witness record'}</a>
+    <a href={contentHref({ type: 'object', id: object.id })}>{zh ? '查看实物档案' : 'Open witness record'}</a>
     <div className="atlas-journey__columns"><div className="atlas-journey__map">
       {markers.length ? <MapPanel markers={markers} objects={objects} originalsOnly={false} selectedPlaceId={markers[0].placeId}
         onOpenObject={id => navigate({ type: 'object', id })} /> :

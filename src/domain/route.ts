@@ -85,6 +85,10 @@ const STORED_PATH: Partial<Record<Route['type'], string>> = {
 };
 
 export function storedPathFor(route: Route): string | null {
+  // Only the default reading-room tab has a stored page. The people and notes
+  // tabs are app views, so they must keep the hash address rather than link
+  // every tab to the works index.
+  if (route.type === 'library' && route.kind) return null;
   const base = STORED_PATH[route.type];
   if (base == null) return null;
   return 'id' in route ? base + route.id + '/' : base;
@@ -124,10 +128,29 @@ export function href(route: Route): string {
   return 'id' in route ? base + route.id : base;
 }
 
-/** Push a route and notify hash listeners the same way a native link does. */
+function deploymentBase(): string {
+  return ((import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/').replace(/\/$/, '');
+}
+
+/**
+ * A link a reader can open in a new tab, bookmark or follow without
+ * JavaScript. Records with a stored page get their real path under the Pages
+ * base; views that only exist in the app keep their hash address.
+ */
+export function contentHref(route: Route): string {
+  const stored = storedPathFor(route);
+  return stored == null ? href(route) : deploymentBase() + stored;
+}
+
+/** Parse a browser pathname, accepting either the root or the deployment base. */
+export function parsePublicPath(pathname: string): Route | null {
+  return parsePath(stripBase(pathname));
+}
+
+/** Push a route and notify route listeners the same way a native link does. */
 export function navigate(route: Route, state?: unknown): void {
-  window.history.pushState(state ?? null, '', href(route));
-  window.dispatchEvent(new HashChangeEvent('hashchange'));
+  window.history.pushState(state ?? null, '', contentHref(route));
+  window.dispatchEvent(new PopStateEvent('popstate'));
 }
 
 /** Cached snapshot: `useSyncExternalStore` needs a stable object per address. */
@@ -135,10 +158,13 @@ let snapshotKey: string | null = null;
 let snapshotRoute: Route = { type: 'home' };
 
 /** Strip the deployment base so `/beitie-atlas/work/…` parses like `/work/…`. */
+function stripBase(pathname: string): string {
+  const base = deploymentBase();
+  return base && (pathname === base || pathname.startsWith(base + '/')) ? pathname.slice(base.length) : pathname;
+}
+
 function locationPath(): string {
-  const base = ((import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/').replace(/\/$/, '');
-  const path = window.location.pathname;
-  return base && (path === base || path.startsWith(base + '/')) ? path.slice(base.length) : path;
+  return stripBase(window.location.pathname);
 }
 
 /** Hydration requires the selected route to match the page served at this path. */
