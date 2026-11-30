@@ -12,6 +12,8 @@ The opening camera descends from a misty classroom to the copying desk. The ques
 
 The 读帖 library remains the reference reading page. A work or person page leads with its title and authored text. Name the edition and observer for a close reading. Keep source, review state and a route back to the subject visible. Reading and following links must work when the subject has no map point, portrait or surviving witness. Present the beta edition label and a feedback route in the reading experience.
 
+Interface copy: controlled-value labels come from `src/domain/labels.ts`; a one-off sentence may use an inline bilingual ternary, but anything reused belongs in `src/i18n`.
+
 ## Starting tokens (project decisions)
 
 | Token | Initial value/use |

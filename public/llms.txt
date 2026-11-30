@@ -28,8 +28,8 @@
 
 - [Markdown 知识库](https://github.com/yang963852/beitie-atlas/tree/main/knowledge)：作者源，唯一的人工编辑入口。`knowledge/works`、`objects`、`people`、`places`、`sources`、`notes` 各目录一类记录，`relations.md` 记录人物与作品之间带来源的关系。
 - [完整知识库 ZIP](https://yang963852.github.io/beitie-atlas/download/beitie-knowledge.zip)：与上述 Markdown 同构，可用任意 Markdown 编辑器打开。
-- [编译接口 JSON](https://yang963852.github.io/beitie-atlas/data/knowledge-v1.json)：网站与下游工具读取的稳定地址，由 `knowledge/` 确定性编译生成。单文件 JSON，`formatVersion` 为 `beitie-knowledge/1`，含 `works`、`objects`、`places`、`sources`、`articles`、`relations` 等数组，记录以稳定 ID 命名，未知值保留为 `null`。
-- 网站与地图读取的是同一份编译产物（构建输入为 `data/index/knowledge-v1.json`），由 `npm run knowledge:compile` 从 Markdown 确定性生成，不在仓库里人工维护。
+- [编译接口 JSON](https://yang963852.github.io/beitie-atlas/data/knowledge-v1.json)：供下游工具使用的稳定地址，由 `knowledge/` 确定性编译生成。单文件 JSON，`formatVersion` 为 `beitie-knowledge/1`，含 `works`、`objects`、`places`、`sources`、`articles`、`relations` 等数组，记录以稳定 ID 命名，未知值保留为 `null`。
+- 网站按页面读取记录和文章两份构建产物。记录来自 `data/index/knowledge-v1.json`，文章来自 `data/index/knowledge-articles-v1.json`。两份文件均由 `npm run knowledge:compile` 从 Markdown 生成。
 - 记录中的未知值以 `null` 保留；来源访问日期不是实物核验日期；作品与实物之间不复制出处。
 
 ## 参与

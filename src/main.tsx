@@ -1,18 +1,52 @@
 import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
-import App from './App';
+import { createRoot, hydrateRoot } from 'react-dom/client';
+import App, { type CorpusViews } from './App';
 import { RootErrorBoundary } from './components/RootErrorBoundary';
+import { currentRoute, matchesServedPath, type Route } from './domain/route';
+import { initialLocale } from './i18n';
 import './styles.css';
 
-const container = document.getElementById('root');
-if (!container) {
+const rootElement = document.getElementById('root');
+if (!rootElement) {
   throw new Error('Root element #root is missing from index.html.');
 }
+const container: HTMLElement = rootElement;
 
-createRoot(container).render(
-  <StrictMode>
-    <RootErrorBoundary>
-      <App />
-    </RootErrorBoundary>
-  </StrictMode>,
-);
+/**
+ * A prerendered page already carries Chinese markup. Load the same view chunk
+ * before hydrating so React does not suspend into a fallback, and return no
+ * views for the pages whose tree is already eager.
+ */
+async function viewsForPrerenderedPage(route: Route): Promise<CorpusViews | undefined> {
+  if (route.type === 'work' || route.type === 'person' || route.type === 'note' || route.type === 'library') {
+    const { KnowledgeLibrary } = await import('./components/KnowledgeLibrary');
+    return { library: KnowledgeLibrary };
+  }
+  if (route.type === 'object') {
+    const { ObjectLanding } = await import('./components/ObjectLanding');
+    return { objectLanding: ObjectLanding };
+  }
+  return undefined;
+}
+
+async function start(): Promise<void> {
+  // A named hash can override the served path, and a saved English preference
+  // can override the server's language. Both need a fresh client tree.
+  const route = currentRoute();
+  const hydrate = container.hasChildNodes() && initialLocale() === 'zh' && matchesServedPath(route);
+  const views = hydrate ? await viewsForPrerenderedPage(route) : undefined;
+  const tree = (
+    <StrictMode>
+      <RootErrorBoundary>
+        <App views={views} landing={hydrate && route.type === 'object'} />
+      </RootErrorBoundary>
+    </StrictMode>
+  );
+  if (hydrate) {
+    hydrateRoot(container, tree);
+  } else {
+    createRoot(container).render(tree);
+  }
+}
+
+void start();

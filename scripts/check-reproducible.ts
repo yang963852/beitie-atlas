@@ -26,10 +26,11 @@ const copy = join(work, 'knowledge');
 const tsxCli = join(root, 'node_modules', 'tsx', 'dist', 'cli.mjs');
 const compilerUrl = pathToFileURL(join(root, 'scripts', 'lib', 'knowledge-compiler.ts')).href;
 
-/** Compiles the copied corpus in its own process and returns the exact bytes. */
+/** Compiles the copied corpus in its own process and returns both output files. */
 function compileInChild(): string {
-  const code = 'import { compileKnowledge, compiledText } from ' + JSON.stringify(compilerUrl)
-    + '; process.stdout.write(compiledText(compileKnowledge(' + JSON.stringify(work) + ')));';
+  const code = 'import { compileKnowledge, compiledRecordsText, compiledArticlesText } from ' + JSON.stringify(compilerUrl)
+    + '; const result = compileKnowledge(' + JSON.stringify(work) + ');'
+    + 'process.stdout.write(compiledRecordsText(result) + "\\u0000" + compiledArticlesText(result));';
   const result = spawnSync(process.execPath, [tsxCli, '-e', code], {
     cwd: root,
     encoding: 'utf8',
@@ -109,7 +110,7 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  'Reproducibility check passed: ' + before.size + ' source files, identical output twice, '
+  'Reproducibility check passed: ' + before.size + ' source files, identical records and articles twice, '
   + (readOnly ? 'read-only copy' : 'copy could not be marked read-only')
   + '.',
 );

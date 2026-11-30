@@ -5,7 +5,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const root = resolve(process.cwd());
-const interfacePath = join(root, 'data', 'index', 'knowledge-v1.json');
+const recordsPath = join(root, 'data', 'index', 'knowledge-v1.json');
+const articlesPath = join(root, 'data', 'index', 'knowledge-articles-v1.json');
 const countBegin = '<!-- knowledge-counts:begin -->';
 const countEnd = '<!-- knowledge-counts:end -->';
 
@@ -71,27 +72,34 @@ function renderCountsBlock(counts) {
 }
 
 function loadKnowledge() {
-  if (!existsSync(interfacePath)) {
-    problems.push('data/index/knowledge-v1.json is missing. Run npm run knowledge:build.');
-    return null;
+  const files = [
+    [recordsPath, 'data/index/knowledge-v1.json'],
+    [articlesPath, 'data/index/knowledge-articles-v1.json'],
+  ];
+  const parsed = [];
+  for (const [path, label] of files) {
+    if (!existsSync(path)) {
+      problems.push(`${label} is missing. Run npm run knowledge:build.`);
+      return null;
+    }
+    try {
+      parsed.push(JSON.parse(readFileSync(path, 'utf8')));
+    } catch (error) {
+      problems.push(`${label} is not valid JSON: ${error.message}`);
+      return null;
+    }
   }
-
-  let knowledge;
-  try {
-    knowledge = JSON.parse(readFileSync(interfacePath, 'utf8'));
-  } catch (error) {
-    problems.push(`data/index/knowledge-v1.json is not valid JSON: ${error.message}`);
-    return null;
-  }
+  const [records, articlesFile] = parsed;
+  const knowledge = { ...records, articles: articlesFile.articles };
 
   for (const key of ['works', 'objects', 'places', 'sources', 'articles']) {
     if (!Array.isArray(knowledge[key])) {
-      problems.push(`data/index/knowledge-v1.json field "${key}" must be an array.`);
+      problems.push(`compiled interface field "${key}" must be an array.`);
       return null;
     }
   }
   if (!knowledge.counts || typeof knowledge.counts !== 'object') {
-    problems.push('data/index/knowledge-v1.json field "counts" must be an object.');
+    problems.push('compiled interface field "counts" must be an object.');
     return null;
   }
   if (knowledge.objects.some((object) => !Array.isArray(object.provenanceEvents))) {
@@ -109,7 +117,7 @@ function loadKnowledge() {
   for (const field of COUNT_FIELDS) {
     if (knowledge.counts[field.key] !== expectedCounts[field.key]) {
       problems.push(
-        `data/index/knowledge-v1.json counts.${field.key} is ${knowledge.counts[field.key]}, `
+        `compiled interface counts.${field.key} is ${knowledge.counts[field.key]}, `
         + `but the compiled records contain ${expectedCounts[field.key]}.`,
       );
     }

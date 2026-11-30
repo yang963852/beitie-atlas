@@ -12,8 +12,7 @@ import { currentPlaceId, isCurrentLocation } from './collection';
 import { type Dynasty, dynastyOrder, findDynasty } from './dynasties';
 import { findProvince, type Province, type ProvinceId } from './provinces';
 import type { Dataset, MediaItem, ObjectRecord, ObjectType, Place, Source, Work } from './types';
-import type { KnowledgeQuality } from './knowledge-types';
-import { knowledgeArticles, knowledgeRelations } from './knowledge';
+import type { KnowledgeQuality, KnowledgeRelation } from './knowledge-types';
 
 const compiled = compiledFile as unknown as {
   works: Work[];
@@ -21,6 +20,7 @@ const compiled = compiledFile as unknown as {
   places: Place[];
   sources: Source[];
   media: MediaItem[];
+  relations: KnowledgeRelation[];
   quality: KnowledgeQuality;
 };
 
@@ -116,25 +116,8 @@ export function getQuality(): KnowledgeQuality {
   return compiled.quality;
 }
 
-let cachedDrafts: boolean | null = null;
-
-/**
- * Whether any reader-facing record is still awaiting editorial review.
- *
- * A preview may show a draft, but only when it says so. The notice and the
- * per-record labels are driven by this check, so a fully reviewed corpus shows
- * neither.
- */
-export function hasDraftRecords(): boolean {
-  if (cachedDrafts !== null) return cachedDrafts;
-  const { works, objects } = getDataset();
-  cachedDrafts =
-    works.some((work) => work.review.state === 'draft') ||
-    objects.some((object) => object.review.state === 'draft') ||
-    knowledgeArticles.some((article) => article.state === 'draft') ||
-    knowledgeRelations.some((relation) => relation.state === 'draft');
-  return cachedDrafts;
-}
+/** Relations stay in the record file; only article text lives in the articles file. */
+export const knowledgeRelations = compiled.relations;
 
 export function getWork(id: string): Work | undefined {
   return getIndex().works.get(id);

@@ -7,7 +7,7 @@
  */
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, posix } from 'node:path';
+import { join, posix } from 'node:path';
 import { formatReport, validateDataset, type ValidationIssue, type ValidationReport } from '../../src/domain/validate';
 import { noteCategories, notePeriods, type KnowledgeArticle, type KnowledgeQuality, type KnowledgeRelation } from '../../src/domain/knowledge-types';
 import type { Dataset, MediaItem } from '../../src/domain/types';
@@ -73,6 +73,27 @@ export interface CompileResult {
 }
 
 export const COMPILED_PATH = 'data/index/knowledge-v1.json';
+/** Articles compile separately so the reading workspace never downloads them. */
+export const ARTICLES_PATH = 'data/index/knowledge-articles-v1.json';
+
+export interface CompiledRecords {
+  formatVersion: string;
+  schemaVersion: number;
+  counts: CompiledKnowledge['counts'];
+  quality: KnowledgeQuality;
+  works: Dataset['works'];
+  objects: Dataset['objects'];
+  places: Dataset['places'];
+  sources: Dataset['sources'];
+  media: MediaItem[];
+  relations: KnowledgeRelation[];
+}
+
+export interface CompiledArticles {
+  formatVersion: string;
+  schemaVersion: number;
+  articles: KnowledgeArticle[];
+}
 
 function directory(root: string, kind: string): string {
   return join(root, 'knowledge', kind);
@@ -492,11 +513,65 @@ function readNoteRecord(input: MarkdownRecord) {
   };
 }
 
-export function compiledText(result: CompileResult): string {
+function assertCompiled(result: CompileResult): void {
   if (result.issues.length) {
     throw new Error(result.issues.map((issue) => issue.path + ': ' + issue.message).join('\n'));
   }
-  return canonical(result.knowledge);
+}
+
+/** The one public interface: records plus articles, with the same shape as before the split. */
+export function compiledFullText(knowledge: CompiledKnowledge): string {
+  return canonical({
+    formatVersion: knowledge.formatVersion,
+    schemaVersion: knowledge.schemaVersion,
+    counts: knowledge.counts,
+    quality: knowledge.quality,
+    works: knowledge.works,
+    objects: knowledge.objects,
+    places: knowledge.places,
+    sources: knowledge.sources,
+    media: knowledge.media,
+    articles: knowledge.articles,
+    relations: knowledge.relations,
+  });
+}
+
+export function recordsView(knowledge: CompiledKnowledge): CompiledRecords {
+  return {
+    formatVersion: knowledge.formatVersion,
+    schemaVersion: knowledge.schemaVersion,
+    counts: knowledge.counts,
+    quality: knowledge.quality,
+    works: knowledge.works,
+    objects: knowledge.objects,
+    places: knowledge.places,
+    sources: knowledge.sources,
+    media: knowledge.media,
+    relations: knowledge.relations,
+  };
+}
+
+export function articlesView(knowledge: CompiledKnowledge): CompiledArticles {
+  return {
+    formatVersion: knowledge.formatVersion,
+    schemaVersion: knowledge.schemaVersion,
+    articles: knowledge.articles,
+  };
+}
+
+export function compiledText(result: CompileResult): string {
+  assertCompiled(result);
+  return compiledFullText(result.knowledge);
+}
+
+export function compiledRecordsText(result: CompileResult): string {
+  assertCompiled(result);
+  return canonical(recordsView(result.knowledge));
+}
+
+export function compiledArticlesText(result: CompileResult): string {
+  assertCompiled(result);
+  return canonical(articlesView(result.knowledge));
 }
 
 export function writeCompiledKnowledge(root: string = process.cwd(), result?: CompileResult): CompileResult {
@@ -504,23 +579,42 @@ export function writeCompiledKnowledge(root: string = process.cwd(), result?: Co
   // compile CLI, which prints the report before writing) passes it in so the
   // corpus is parsed once per invocation instead of twice.
   const compile = result ?? compileKnowledge(root, { releaseMode: false });
-  const target = join(root, COMPILED_PATH);
-  mkdirSync(dirname(target), { recursive: true });
-  writeFileSync(target, compiledText(compile), 'utf8');
+  mkdirSync(join(root, 'data', 'index'), { recursive: true });
+  writeFileSync(join(root, COMPILED_PATH), compiledRecordsText(compile), 'utf8');
+  writeFileSync(join(root, ARTICLES_PATH), compiledArticlesText(compile), 'utf8');
   return compile;
 }
 
 export function readCompiledKnowledge(root: string = process.cwd()): CompiledKnowledge {
-  return JSON.parse(readFileSync(join(root, COMPILED_PATH), 'utf8')) as CompiledKnowledge;
+  const records = JSON.parse(readFileSync(join(root, COMPILED_PATH), 'utf8')) as CompiledRecords;
+  const articles = JSON.parse(readFileSync(join(root, ARTICLES_PATH), 'utf8')) as CompiledArticles;
+  return {
+    formatVersion: records.formatVersion,
+    schemaVersion: records.schemaVersion,
+    counts: records.counts,
+    quality: records.quality,
+    works: records.works,
+    objects: records.objects,
+    places: records.places,
+    sources: records.sources,
+    media: records.media,
+    articles: articles.articles,
+    relations: records.relations,
+  };
 }
 
 export function checkCompiledKnowledge(root: string = process.cwd()): { ok: boolean; message: string } {
   const result = compileKnowledge(root, { releaseMode: false });
-  const expected = compiledText(result);
-  const file = join(root, COMPILED_PATH);
-  if (!existsSync(file)) return { ok: false, message: COMPILED_PATH + ' is missing. Run npm run knowledge:compile.' };
-  const actual = readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
-  if (actual !== expected) return { ok: false, message: COMPILED_PATH + ' is stale. Run npm run knowledge:compile.' };
+  const expected: Array<[string, string]> = [
+    [COMPILED_PATH, compiledRecordsText(result)],
+    [ARTICLES_PATH, compiledArticlesText(result)],
+  ];
+  for (const [file, text] of expected) {
+    const path = join(root, file);
+    if (!existsSync(path)) return { ok: false, message: file + ' is missing. Run npm run knowledge:compile.' };
+    const actual = readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
+    if (actual !== text) return { ok: false, message: file + ' is stale. Run npm run knowledge:compile.' };
+  }
   return { ok: true, message: 'Compiled interface is current: ' + result.knowledge.counts.works + ' works, ' + result.knowledge.counts.objects + ' objects.' };
 }
 

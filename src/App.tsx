@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, type ErrorInfo, type ReactNode } from 'react';
+import { Component, lazy, Suspense, useEffect, useState, type ComponentType, type ErrorInfo, type ReactNode } from 'react';
 import { OpeningDesk } from './components/OpeningDesk';
 import { ProjectPage, type ProjectPageKind } from './components/ProjectPage';
 import { ReaderHeader } from './components/ReaderHeader';
@@ -19,6 +19,28 @@ const AtlasTimeline = lazy(() =>
 const KnowledgeLibrary = lazy(() =>
   import('./components/KnowledgeLibrary').then((module) => ({ default: module.KnowledgeLibrary })),
 );
+const ObjectLandingView = lazy(() =>
+  import('./components/ObjectLanding').then((module) => ({ default: module.ObjectLanding })),
+);
+
+/**
+ * The corpus views can be supplied eagerly by the prerender build and by the
+ * hydration entry. The default stays lazy so the opening desk never downloads
+ * the compiled corpus.
+ */
+export interface CorpusViews {
+  workspace?: ComponentType<{ route: Route }>;
+  timeline?: ComponentType<{ route: Route }>;
+  library?: ComponentType<{ route: Route }>;
+  objectLanding?: ComponentType<{ route: Route }>;
+}
+
+const LAZY_VIEWS: CorpusViews = {
+  workspace: AtlasWorkspace,
+  timeline: AtlasTimeline,
+  library: KnowledgeLibrary,
+  objectLanding: ObjectLandingView,
+};
 
 /** Which lazy view owns each route; an unknown hash lands on the workspace. */
 const ROUTE_VIEW: Partial<Record<Route['type'], 'project' | 'home' | 'timeline' | 'library'>> = {
@@ -90,9 +112,32 @@ class RouteErrorBoundary extends Component<
   }
 }
 
-function Reader() {
+function Reader({
+  routeOverride,
+  views = LAZY_VIEWS,
+  landing = false,
+}: {
+  routeOverride?: Route;
+  views?: CorpusViews;
+  /** The first render of a prerendered object page uses the detail-only shell. */
+  landing?: boolean;
+}) {
   const { locale } = useLocale();
-  const route = useRoute();
+  const liveRoute = useRoute();
+  const route = routeOverride ?? liveRoute;
+  const [staticLanding, setStaticLanding] = useState(landing);
+
+  useEffect(() => {
+    if (!staticLanding) return;
+    const leave = () => setStaticLanding(false);
+    window.addEventListener('hashchange', leave);
+    window.addEventListener('popstate', leave);
+    return () => {
+      window.removeEventListener('hashchange', leave);
+      window.removeEventListener('popstate', leave);
+    };
+  }, [staticLanding]);
+
   const view = ROUTE_VIEW[route.type] ?? 'workspace';
   if (view === 'project') return <ProjectPage page={route.type as ProjectPageKind} />;
   if (view === 'home') {
@@ -104,23 +149,52 @@ function Reader() {
       />
     </main>;
   }
+  const Timeline = views.timeline ?? AtlasTimeline;
+  const Library = views.library ?? KnowledgeLibrary;
+  const Workspace = views.workspace ?? AtlasWorkspace;
+  const Landing = views.objectLanding ?? ObjectLandingView;
+  const landingObject = staticLanding && route.type === 'object';
+  const content = landingObject
+    ? <Landing route={route} />
+    : view === 'timeline'
+      ? <Timeline route={route} />
+      : view === 'library'
+        ? <Library route={route} />
+        : <Workspace route={route} />;
+  // A prerendered page hydrates an eagerly supplied view. Keeping a Suspense
+  // boundary around it would make React expect fallback markers the static
+  // markup never had, so the boundary is only used for a lazy view.
+  const eager = landingObject
+    ? Boolean(views.objectLanding)
+    : view === 'timeline'
+      ? Boolean(views.timeline)
+      : view === 'library'
+        ? Boolean(views.library)
+        : Boolean(views.workspace);
   return (
     <RouteErrorBoundary locale={locale}>
-      <Suspense fallback={<RouteFallback />}>
-        {view === 'timeline'
-          ? <AtlasTimeline route={route} />
-          : view === 'library'
-            ? <KnowledgeLibrary route={route} />
-            : <AtlasWorkspace route={route} />}
-      </Suspense>
+      {eager ? content : <Suspense fallback={<RouteFallback />}>{content}</Suspense>}
     </RouteErrorBoundary>
   );
 }
 
-export default function App() {
+export default function App({
+  routeOverride,
+  views,
+  locale,
+  landing,
+}: {
+  /** Fixed route for a prerendered page; the browser reads the location. */
+  routeOverride?: Route;
+  views?: CorpusViews;
+  /** Fixed language for the prerender build. */
+  locale?: Locale;
+  /** A shared object link opens the detail-only shell first. */
+  landing?: boolean;
+} = {}) {
   return (
-    <LocaleProvider>
-      <Reader />
+    <LocaleProvider initialLocale={locale}>
+      <Reader routeOverride={routeOverride} views={views} landing={landing} />
     </LocaleProvider>
   );
 }

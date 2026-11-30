@@ -90,6 +90,7 @@ export default defineConfig(({ command, mode }) => {
     build: {
       outDir: 'dist',
       sourcemap: true,
+      manifest: true,
     },
     test: {
       environment: 'jsdom',

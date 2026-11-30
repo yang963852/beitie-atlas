@@ -6,13 +6,10 @@ aliases: []
 studyCategory: bei
 dynastyId: tang
 dynastyQualifier: null
-# 日期只写有出处的部分；dateMeaning 说明这个年份是创作、刊行还是补跋。
+# 日期只写有出处的部分。single 只写 dateStart（需要月份时写 dateMonth），
+# 不再重复写 dateEnd/dateEndMonth；dateMeaning 说明这个年份是创作、刊行还是补跋。
 dateKind: single
 dateStart: 779
-dateMonth: null
-dateEnd: 779
-dateEndMonth: null
-dateEra: null
 dateOriginal: 来源原文的年代写法
 dateCertainty: documented
 dateMeaning: composition
