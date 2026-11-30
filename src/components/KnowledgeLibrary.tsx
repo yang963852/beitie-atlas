@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { enNoteVocab, zhNoteVocab } from '../domain/labels';
 import { useLocale } from '../i18n';
 import { useLibraryStrings } from '../i18n/library';
@@ -32,15 +32,70 @@ const totals = {
   people: libraryEntries.filter((entry) => entry.kind === 'people').length,
   notes: libraryEntries.filter((entry) => entry.kind === 'notes').length,
 };
-function EntryLink({ entry }: { entry: LibraryEntry }) {
+
+/**
+ * What the reader had in one catalogue visit. The index unmounts while a
+ * record is open, so the query, the note period, the scroll offset and the
+ * focused row are kept here instead of in component state. `sessionStorage`
+ * keeps the visit inside one browser tab: a catalogue opened in another tab
+ * starts clean.
+ */
+interface CatalogueVisit {
+  kind: KnowledgeKind;
+  query: string;
+  period: NotePeriod | 'all';
+  scrollY: number;
+  focusId: string | null;
+}
+
+const VISIT_KEY = 'beitie:catalogue-visit:v1';
+const ENTRY_KIND: Partial<Record<Route['type'], KnowledgeKind>> = {
+  work: 'works',
+  person: 'people',
+  note: 'notes',
+};
+
+function readCatalogueVisit(kind: KnowledgeKind): CatalogueVisit | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.sessionStorage.getItem(VISIT_KEY);
+    if (!raw) return null;
+    const visit = JSON.parse(raw) as Partial<CatalogueVisit> | null;
+    if (!visit || visit.kind !== kind || typeof visit.query !== 'string'
+      || typeof visit.scrollY !== 'number' || typeof visit.period !== 'string') return null;
+    return {
+      kind,
+      query: visit.query,
+      period: visit.period as CatalogueVisit['period'],
+      scrollY: visit.scrollY,
+      focusId: typeof visit.focusId === 'string' ? visit.focusId : null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function saveCatalogueVisit(visit: CatalogueVisit): void {
+  try {
+    window.sessionStorage.setItem(VISIT_KEY, JSON.stringify(visit));
+  } catch {
+    // Storage can be unavailable; the reader still sees every row.
+  }
+}
+
+function EntryLink({ entry, linkRef, onClick }: {
+  entry: LibraryEntry;
+  linkRef?: (node: HTMLAnchorElement | null) => void;
+  onClick?: () => void;
+}) {
   const { locale } = useLocale();
-  return <a href={libraryHref(entry)}>{locale === 'zh' ? entry.titleZh : entry.titleEn || entry.titleZh}</a>;
+  return <a href={libraryHref(entry)} ref={linkRef} onClick={onClick}>{locale === 'zh' ? entry.titleZh : entry.titleEn || entry.titleZh}</a>;
 }
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return <section className="library-section"><h2>{title}</h2>{children}</section>;
 }
 
-function Index({ kind }: { kind: KnowledgeKind }) {
+function Index({ kind, visit }: { kind: KnowledgeKind; visit: CatalogueVisit | null }) {
   const { locale } = useLocale();
   const t = useLibraryStrings();
   const noteLabels = locale === 'zh' ? zhNoteVocab : enNoteVocab;
@@ -49,8 +104,20 @@ function Index({ kind }: { kind: KnowledgeKind }) {
   const notePeriodsList = Object.keys(notePeriodLabels) as NotePeriod[];
   const zh = locale === 'zh';
   const isNotes = kind === 'notes';
-  const [query, setQuery] = useState('');
-  const [period, setPeriod] = useState<NotePeriod | 'all'>('all');
+  const [query, setQuery] = useState(visit?.query ?? '');
+  const [period, setPeriod] = useState<NotePeriod | 'all'>(visit?.period ?? 'all');
+  const rowRefs = useRef(new Map<string, HTMLAnchorElement>());
+  const rowRef = (id: string) => (node: HTMLAnchorElement | null) => {
+    if (node) rowRefs.current.set(id, node);
+    else rowRefs.current.delete(id);
+  };
+  const rememberVisit = (id: string) => saveCatalogueVisit({
+    kind,
+    query,
+    period: isNotes ? period : 'all',
+    scrollY: window.scrollY,
+    focusId: id,
+  });
   const searching = Boolean(query.trim());
   const notePeriodOptions = notePeriodsList.filter((value) =>
     libraryNotes.some((entry) => entry.guide?.period === value));
@@ -71,6 +138,12 @@ function Index({ kind }: { kind: KnowledgeKind }) {
     groups.set(label, group);
   }
   const reset = () => { setQuery(''); setPeriod('all'); };
+  useIsomorphicLayoutEffect(() => {
+    if (!visit) return;
+    window.scrollTo(0, visit.scrollY);
+    const row = visit.focusId ? rowRefs.current.get(visit.focusId) : undefined;
+    (row ?? document.getElementById('reading-main'))?.focus({ preventScroll: true });
+  }, []);
   return <>
     <header className="library-head">
       <h1>{isNotes ? t.notes : kind === 'works' ? t.title : t[kind]}</h1>
@@ -88,7 +161,7 @@ function Index({ kind }: { kind: KnowledgeKind }) {
             {notePeriodOptions.map((value) => <option key={value} value={value}>{notePeriodLabels[value]}</option>)}
           </select>
         </label>}
-        <input type="search" aria-label={t.search} placeholder={t.search} value={query} onChange={(event) => setQuery(event.target.value)} />
+        <input type="search" aria-label={t.search[kind]} placeholder={t.search[kind]} value={query} onChange={(event) => setQuery(event.target.value)} />
       </div>
     </div>
     {Array.from(groups, ([label, group]) => <section className="library-shelf" key={label}>
@@ -97,8 +170,8 @@ function Index({ kind }: { kind: KnowledgeKind }) {
         const guide = entry.guide;
         return <li key={entry.id}>
           {isNotes
-            ? <a href={libraryHref(entry)}>{noteDisplayTitle(locale === 'zh' ? entry.titleZh : entry.titleEn || entry.titleZh)}</a>
-            : <EntryLink entry={entry} />}
+            ? <a href={libraryHref(entry)} ref={rowRef(entry.id)} onClick={() => rememberVisit(entry.id)}>{noteDisplayTitle(locale === 'zh' ? entry.titleZh : entry.titleEn || entry.titleZh)}</a>
+            : <EntryLink entry={entry} linkRef={rowRef(entry.id)} onClick={() => rememberVisit(entry.id)} />}
           {isNotes
             ? <small>{guide?.period ? notePeriodLabels[guide.period] : (zh ? '跨代' : 'Cross-period')}</small>
             : entry.work ? <small>{dynastyLabel(entry.work.dynastyId, locale, entry.work.dynastyQualifier)}</small> : null}
@@ -239,6 +312,18 @@ export function KnowledgeLibrary({ route }: { route: Route }) {
     ? findEntry(kind, route.id)
     : undefined;
   const indexKind = route.type === 'library' ? (route.kind ?? 'works') : 'works';
+  // Which route immediately preceded this one inside the reading room. Leaving
+  // for the atlas, the chronology or an object record unmounts this view, so a
+  // catalogue reopened from elsewhere starts as a new visit.
+  const previousRoute = useRef<Route | null>(null);
+  const cameFrom = useRef<Route | null>(null);
+  if (previousRoute.current !== route) {
+    cameFrom.current = previousRoute.current;
+    previousRoute.current = route;
+  }
+  const visit = isIndex ? readCatalogueVisit(indexKind) : null;
+  const returning = Boolean(visit)
+    && ENTRY_KIND[cameFrom.current?.type ?? 'home'] === indexKind;
   const record = entry && (route.type === 'work' || route.type === 'person' || route.type === 'note')
     ? {
       kind: route.type,
@@ -248,15 +333,16 @@ export function KnowledgeLibrary({ route }: { route: Route }) {
     : undefined;
   useDocumentMetadata(route, record);
   useIsomorphicLayoutEffect(() => {
+    if (returning) return;
     const heading = document.getElementById('reading-main');
     heading?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
-  }, [route]);
+  }, [route, returning]);
   return <div className="reading-room">
     <ReaderHeader active="library" />
     <main className="reading-main" id="reading-main" tabIndex={-1}>
       {!isIndex && <nav className="library-back" aria-label={t.title}><a href={tabHref(kind)}>← {t.home}</a></nav>}
-      {isIndex ? <Index key={indexKind} kind={indexKind} /> : entry ? <Entry entry={entry} /> : <h1>{t.none}</h1>}
+      {isIndex ? <Index key={indexKind} kind={indexKind} visit={returning ? visit : null} /> : entry ? <Entry entry={entry} /> : <h1>{t.none}</h1>}
     </main>
     <footer className="reading-footer">{isIndex && <a href={downloadHref} download>{t.download}</a>}<a href={github + '/tree/main/knowledge'}>{t.github}</a>
       <a href={github + '/issues/new?template=knowledge.yml'}>{t.contribute}</a>

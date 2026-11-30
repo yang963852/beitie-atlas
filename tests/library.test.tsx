@@ -15,6 +15,7 @@ function navigate(hash: string) {
 
 beforeEach(() => {
   localStorage.clear();
+  window.sessionStorage.clear();
   window.history.replaceState(null, '', '#/library');
 });
 
@@ -170,6 +171,96 @@ describe('reading notes index', () => {
     const shelves = Array.from(document.querySelectorAll('.library-shelf h2'), (heading) => heading.textContent?.trim());
     expect(shelves).toEqual(['Period topics 8', 'Reading paths 6', 'Close readings 14']);
     expect(document.querySelectorAll('.library-index--notes .library-index__note')).toHaveLength(28);
+  });
+});
+
+describe('returning to a catalogue visit', () => {
+  it('keeps the search and the row after Back, and Forward opens the work again', () => {
+    render(<App />);
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: '颜勤礼' } });
+    fireEvent.click(screen.getByRole('link', { name: '颜勤礼碑' }));
+    navigate('#/work/yan-qinli-bei');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('颜勤礼碑');
+
+    navigate('#/library');
+    expect(screen.getByRole('searchbox')).toHaveValue('颜勤礼');
+    expect(screen.getByRole('link', { name: '颜勤礼碑' })).toHaveFocus();
+
+    navigate('#/work/yan-qinli-bei');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('颜勤礼碑');
+  });
+
+  it('keeps the keyboard on the row the reader left through the in-page return', () => {
+    render(<App />);
+    const row = screen.getByRole('link', { name: '颜勤礼碑' });
+    row.focus();
+    fireEvent.click(row);
+    navigate('#/work/yan-qinli-bei');
+    fireEvent.click(screen.getByRole('link', { name: /返回读帖/ }));
+    navigate('#/library');
+
+    expect(screen.getByRole('link', { name: '颜勤礼碑' })).toHaveFocus();
+  });
+
+  it('keeps the note period when a note is opened and left', () => {
+    render(<App />);
+    navigate('#/library/notes');
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'song' } });
+    fireEvent.click(screen.getByRole('link', { name: '宋代——刻帖、墨迹与士人书' }));
+    navigate('#/note/essay-06-song');
+    navigate('#/library/notes');
+
+    expect(screen.getByRole('combobox')).toHaveValue('song');
+    expect(screen.getByRole('link', { name: '宋代——刻帖、墨迹与士人书' })).toBeVisible();
+  });
+
+  it('starts a catalogue opened from another section without the old query', () => {
+    render(<App />);
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: '颜勤礼' } });
+    fireEvent.click(screen.getByRole('link', { name: '颜勤礼碑' }));
+    navigate('#/work/yan-qinli-bei');
+    navigate('#/library');
+    expect(screen.getByRole('searchbox')).toHaveValue('颜勤礼');
+
+    navigate('#/about');
+    navigate('#/library');
+    expect(screen.getByRole('searchbox')).toHaveValue('');
+  });
+
+  it('starts a newly opened document clean even after an earlier visit', () => {
+    const first = render(<App />);
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: '颜勤礼' } });
+    fireEvent.click(screen.getByRole('link', { name: '颜勤礼碑' }));
+    navigate('#/work/yan-qinli-bei');
+    navigate('#/library');
+    expect(screen.getByRole('searchbox')).toHaveValue('颜勤礼');
+
+    first.unmount();
+    render(<App />);
+    expect(screen.getByRole('searchbox')).toHaveValue('');
+  });
+
+  it('offers a catalogue return from a directly opened work', () => {
+    window.history.replaceState(null, '', '#/work/yan-qinli-bei');
+    render(<App />);
+    const back = screen.getByRole('link', { name: /返回读帖/ });
+    expect(back).toHaveAttribute('href', '#/library');
+    fireEvent.click(back);
+    navigate('#/library');
+
+    expect(screen.getByRole('searchbox')).toHaveValue('');
+    expect(screen.getByRole('link', { name: '颜勤礼碑' })).toBeVisible();
+  });
+
+  it('names the searched column in the visible hint and the accessible name', () => {
+    render(<App />);
+    expect(screen.getByRole('searchbox', { name: '搜索作品' })).toBeVisible();
+    navigate('#/library/people');
+    expect(screen.getByRole('searchbox', { name: '搜索书家' })).toBeVisible();
+    navigate('#/library/notes');
+    expect(screen.getByRole('searchbox', { name: '搜索读帖笔记' })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'EN' }));
+    expect(screen.getByRole('searchbox', { name: 'Search reading notes' })).toBeVisible();
   });
 });
 
