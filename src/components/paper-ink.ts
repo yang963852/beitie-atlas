@@ -32,10 +32,10 @@ export function paperInk() {
         float fibre = noise(p*vec2(44.,195.));
         float uneven = .62*noise(13.*p+4.) + .26*noise(46.*p) + .12*fibre;
         float d = length(p*vec2(.89,1.23)) * (1.30-.59*uneven) + .007*(.5-grain);
-        float water = .020 + .33*sqrt(1.-exp(-1.85*age));
-        float pigment = .013 + .21*(1.-exp(-2.6*age));
-        float fringe = 1.-smoothstep(water-.063,water+.016,d);
-        float body = 1.-smoothstep(.012,pigment+.034,d);
+        float water = .015 + .32*sqrt(1.-exp(-1.85*age));
+        float pigment = .013 + .24*sqrt(1.-exp(-2.4*age));
+        float fringe = 1.-smoothstep(water-.046,water+.009,d);
+        float body = 1.-smoothstep(pigment*.42,pigment+.021,d);
         float tide = exp(-70.*abs(d-water+.018))*fringe;
         float density = fringe*(.22+.11*fibre+.05*grain+.34*(1.-smoothstep(.01,water,d))) + .74*body + .12*tide;
         gl_FragColor = vec4(.045,.044,.037,clamp(density,0.,.98)*smoothstep(0.,.035,age));

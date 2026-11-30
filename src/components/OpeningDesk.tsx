@@ -35,15 +35,15 @@ interface StillLayout {
 }
 
 // Measured from the two desk captures in the same scene (1440×900 and, at
-// phone DPR 2, 780×1687). The paper anchor is the projected practice sheet.
+// phone DPR 1.5, 585×1266). The paper anchor is the projected practice sheet.
 const STILLS: Record<'landscape' | 'portrait', StillLayout> = {
   landscape: {
     width: 1440, height: 900,
-    paper: { x: 0.45591, y: 0.51708, w: 0.71422, h: 0.45804 },
+    paper: { x: 0.46072, y: 0.49369, w: 0.58536, h: 0.50693 },
   },
   portrait: {
-    width: 780, height: 1687,
-    paper: { x: 0.48023, y: 0.59117, w: 1.41361, h: 0.62315 },
+    width: 585, height: 1266,
+    paper: { x: 0.48585, y: 0.54371, w: 0.93095, h: 0.57212 },
   },
 };
 
@@ -80,12 +80,6 @@ function placeStill(section: HTMLElement, portrait: boolean): void {
   section.style.setProperty('--paper-cy', top + paper.y * shownHeight + 'px');
   section.style.setProperty('--paper-w', paper.w * shownWidth + 'px');
   section.style.setProperty('--paper-h', paper.h * shownHeight + 'px');
-  const words = Math.min(paper.w * shownWidth * (portrait ? 0.32 : 0.55), width * 0.72);
-  section.style.setProperty('--words-w', words + 'px');
-  section.style.setProperty('--words-h', paper.h * shownHeight * 0.76 + 'px');
-  section.style.setProperty('--words-shift', '0px');
-  section.style.setProperty('--words-shift-x',
-    (portrait ? -1 : 1) * paper.w * shownWidth * (portrait ? 0.15 : 0.24) + 'px');
 }
 
 export function OpeningDesk({ enter }: { enter: () => void }) {
@@ -156,6 +150,7 @@ export function OpeningDesk({ enter }: { enter: () => void }) {
     let disposed = false;
     let slow = 0;
     let first = 0;
+    let preloadStill = 0;
     const mountedAt = performance.now();
     const pause = () => scene.current?.visibility(document.visibilityState !== 'hidden');
     document.addEventListener('visibilitychange', pause);
@@ -165,6 +160,7 @@ export function OpeningDesk({ enter }: { enter: () => void }) {
       disposed = true;
       window.clearTimeout(slow);
       window.clearTimeout(first);
+      window.clearTimeout(preloadStill);
       document.removeEventListener('visibilitychange', pause);
       scene.current?.dispose();
       scene.current = null;
@@ -181,6 +177,7 @@ export function OpeningDesk({ enter }: { enter: () => void }) {
         onFirstFrame() {
           if (disposed) return;
           window.clearTimeout(slow);
+          window.clearTimeout(preloadStill);
           // The first live frame is the poster pose: show it while the poster
           // is still underneath, then start the camera after the hold.
           setLive(true);
@@ -209,12 +206,17 @@ export function OpeningDesk({ enter }: { enter: () => void }) {
 
     // The desk still answers a slow frame or a lost context; fetch it while
     // the window is still playing rather than at the moment it is needed.
-    later(() => { const preload = new Image(); preload.src = deskLandscape; }, 1200);
+    preloadStill = window.setTimeout(() => {
+      const image = new Image();
+      image.fetchPriority = 'low';
+      image.src = window.matchMedia('(max-aspect-ratio: 17/20)').matches ? deskPortrait : deskLandscape;
+    }, 1200);
 
     return () => {
       disposed = true;
       window.clearTimeout(slow);
       window.clearTimeout(first);
+      window.clearTimeout(preloadStill);
       clearLater();
       document.removeEventListener('visibilitychange', pause);
       scene.current?.dispose();
@@ -235,14 +237,6 @@ export function OpeningDesk({ enter }: { enter: () => void }) {
     return () => window.removeEventListener('resize', place);
   }, [phase]);
 
-  // A return or a reduced-motion visit needs the desk still immediately; start
-  // its request with the first render instead of at the fallback moment.
-  useEffect(() => {
-    if (!initial.still) return;
-    const image = new Image();
-    image.src = window.matchMedia?.('(max-aspect-ratio: 17/20)').matches ? deskPortrait : deskLandscape;
-  }, [initial.still]);
-
   useEffect(() => () => clearLater(), []);
 
   function staticEnter() {
@@ -250,7 +244,7 @@ export function OpeningDesk({ enter }: { enter: () => void }) {
     entered.current = true;
     void preloadAtlas();
     markSeen();
-    if (stillReason === 'reduced') { finish(); return; }
+    if (stillReason === 'reduced' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { finish(); return; }
     setInk(true);
     later(() => setBlack(true), 720);
     later(finish, 1040);

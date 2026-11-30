@@ -1,3 +1,6 @@
+import feltUrl from '../assets/desk-felt.webp';
+import paperUrl from '../assets/desk-paper.webp';
+
 export type DeskSurface = 'felt' | 'paper';
 export type DeskSurfaces = { felt: TexImageSource; paper: TexImageSource };
 
@@ -23,7 +26,7 @@ export function paintDeskSurface(
   const random = () => ((seed = (1664525 * seed + 1013904223) >>> 0) / 4294967296);
   const wool = surface === 'felt';
   const scale = width / 1024;
-  ctx.fillStyle = wool ? '#55503f' : '#decfae';
+  ctx.fillStyle = wool ? '#484d47' : '#e8d8b9';
   ctx.fillRect(0, 0, width, height);
   // Soft clumps beneath individual strands break up the uniform digital grain.
   for (let i = 0; i < 560; i++) {
@@ -37,9 +40,9 @@ export function paintDeskSurface(
   for (let i = 0; i < strands; i++) {
     const x = random()*width, y = random()*height;
     const angle = random()*Math.PI + .48*Math.sin(x/70+y/180);
-    const length = ((wool ? 1.8 : 2.4) + random()*(wool ? 9 : 16))*scale;
+    const length = ((wool ? 1.8 : 2.4) + random()*(wool ? 5 : 9))*scale;
     const dx = length*Math.cos(angle), dy = length*Math.sin(angle);
-    ctx.strokeStyle = random()>.48 ? (wool ? '#ebe8d32e' : '#fff7d52e') : (wool ? '#141b1838' : '#79644729');
+    ctx.strokeStyle = random()>.48 ? (wool ? '#dce1d025' : '#fff7d524') : (wool ? '#141b182f' : '#7964471b');
     ctx.lineWidth = (.42 + random()*.72)*scale;
     ctx.beginPath(); ctx.moveTo(x,y);
     ctx.quadraticCurveTo(x+dx*.5-dy*.17,y+dy*.5+dx*.17,x+dx,y+dy); ctx.stroke();
@@ -54,10 +57,20 @@ let cached: Promise<DeskSurfaces> | null = null;
 export function loadDeskSurfaces(): Promise<DeskSurfaces> {
   if (!cached) {
     const size = textureSize();
-    cached = (typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined'
-      ? workerSurfaces(size).catch(() => fallbackSurfaces(size))
-      : fallbackSurfaces(size)
-    ).catch(error => { cached = null; throw error; });
+    const decode = async (url: string) => {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      return image;
+    };
+    // These small WebPs are rendered by paintDeskSurface. Decode off the
+    // opening's critical CPU path; retain the painter for a missing asset.
+    cached = Promise.all([decode(feltUrl), decode(paperUrl)])
+      .then(([felt, paper]) => ({ felt, paper }))
+      .catch(() => typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined'
+        ? workerSurfaces(size).catch(() => fallbackSurfaces(size))
+        : fallbackSurfaces(size))
+      .catch(error => { cached = null; throw error; });
   }
   return cached;
 }

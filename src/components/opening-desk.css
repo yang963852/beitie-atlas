@@ -11,10 +11,6 @@
   --paper-cy: 55%;
   --paper-w: 48%;
   --paper-h: 32%;
-  --words-w: min(42vw, 34vh);
-  --words-h: 28vh;
-  --words-shift: 0px;
-  --words-shift-x: 0px;
   position: relative;
   isolation: isolate;
   overflow: clip;
@@ -43,6 +39,21 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* Window light travels across the sill while the first GPU frame prepares. */
+.desk__still--window::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(166deg, transparent 52%, #f4c38824 63%, #40332920 68%, transparent 76%);
+  animation: desk-window-light 2.4s ease-out both;
+}
+
+@keyframes desk-window-light {
+  from { transform: translateY(-2%); opacity: .25; }
+  to { transform: translateY(2%); opacity: .75; }
 }
 
 /* The live frame is at the same pose as the poster, so the cross-fade cannot
@@ -130,16 +141,17 @@
 }
 
 .desk__words {
-  width: var(--words-w);
+  width: 53%;
+  max-width: 80vw;
   margin: 0;
-  transform: translate(var(--words-shift-x, 0px), var(--words-shift, 0px));
+  transform: translate(24%, 8%);
   color: #292a22;
   font-family: "Kaiti SC", STKaiti, KaiTi, serif;
   font-weight: 500;
-  font-size: clamp(.95rem, calc(var(--words-w) * .125), 4.2rem);
+  font-size: clamp(1.15rem, min(3.4vw, 5vh), 3.6rem);
   line-height: 1.62;
   letter-spacing: .035em;
-  text-align: left;
+  text-align: center;
   text-wrap: balance;
 }
 
@@ -147,7 +159,7 @@
    the two lower-case lines a book-like cadence. */
 .desk .desk__words:lang(en) {
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(.85rem, calc(var(--words-w) * .095), 2.5rem);
+  font-size: clamp(.86rem, min(2.6vw, 4vh), 2.5rem);
   line-height: 1.45;
   letter-spacing: 0;
 }
@@ -186,11 +198,13 @@
   pointer-events: none;
   background: url('../assets/ink-wash.webp') center / contain no-repeat;
   transform: translate(-50%, -50%) scale(.12);
-  animation: desk-bloom .78s cubic-bezier(.2, .6, .3, 1) both;
+  animation: desk-bloom .94s both;
 }
 
 @keyframes desk-bloom {
-  to { transform: translate(-50%, -50%) scale(1); }
+  0% { transform: translate(-50%, -50%) scale(.025); }
+  49% { transform: translate(-50%, -50%) scale(.66); }
+  100% { transform: translate(-50%, -50%) scale(12); }
 }
 
 .desk__veil {
@@ -223,7 +237,7 @@
    -------------------------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .desk *, .desk *::before {
+  .desk *, .desk *::before, .desk *::after {
     transition: none !important;
     animation: none !important;
   }
@@ -231,15 +245,12 @@
 }
 
 @media (max-aspect-ratio: 17/20) {
-  .desk {
-    --words-w: 70vw;
+  .desk__words {
+    width: 83%;
+    transform: translate(0, 19%);
+    font-size: clamp(1.35rem, 6.5vw, 2.8rem);
+    line-height: 1.85;
+    letter-spacing: .09em;
   }
-}
-
-/* A short landscape phone still needs the sheet readable above the browser
-   chrome; the scene itself keeps the whole desk in frame. */
-@media (max-height: 520px) and (min-aspect-ratio: 17/20) {
-  .desk {
-    --words-w: min(34vw, 44vh);
-  }
+  .desk .desk__words:lang(en) { font-size: clamp(1rem, 4.6vw, 2.1rem); }
 }
