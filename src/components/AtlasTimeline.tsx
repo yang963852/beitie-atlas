@@ -3,7 +3,7 @@ import { getDataset, getObject, getPlace } from '../domain/data';
 import { findEntry, libraryEntries, matchesQuery, type LibraryEntry } from '../domain/library';
 import { knowledgeArticles } from '../domain/knowledge';
 import { DYNASTIES, findDynasty } from '../domain/dynasties';
-import { formatDate } from '../domain/dates';
+import { dateSortValue, formatDate } from '../domain/dates';
 import { formatAttribution } from '../domain/attribution';
 import { href, navigate, recordCredit, type Route } from '../domain/route';
 import { useDocumentMetadata } from '../i18n/document';
@@ -21,9 +21,8 @@ import { ProvenanceEvents } from './ProvenanceEvents';
 import { ClaimSection } from './ClaimSection';
 import { SourceList } from './SourceList';
 import { copyingNotesFor, copyingPeopleFor, WorkCopyingEntry } from './WorkCopyingEntry';
+import { mediaUrl } from './local-media';
 import './atlas-timeline.css';
-
-const localMedia = import.meta.glob<string>('../assets/*.webp', { eager: true, query: '?url', import: 'default' });
 
 const dataset = getDataset();
 const works = libraryEntries.filter(entry => entry.kind === 'works');
@@ -34,8 +33,8 @@ function period(entry: LibraryEntry) {
 }
 const ordered = [...works].sort((a,b) =>
   (period(a)?.order ?? Infinity) - (period(b)?.order ?? Infinity) ||
-  (a.work?.compositionDate.startYear ?? a.guide?.timelineYear ?? Infinity) -
-  (b.work?.compositionDate.startYear ?? b.guide?.timelineYear ?? Infinity) ||
+  (a.work ? dateSortValue(a.work.compositionDate) : a.guide?.timelineYear ?? Infinity) -
+  (b.work ? dateSortValue(b.work.compositionDate) : b.guide?.timelineYear ?? Infinity) ||
   a.titleZh.localeCompare(b.titleZh,'zh-Hans'));
 function dateLine(entry: LibraryEntry, locale: Locale) {
   if (entry.work) {
@@ -172,10 +171,17 @@ function WorkFolio({ entry, close }: { entry: LibraryEntry; close: () => void })
         onOpenObject={(objectId) => navigate({ type: 'transmission', id: objectId }, { fromFolio: entry.id })}
       />
       {dataset.media.filter(media => witnesses.some(object => object.id === media.objectId)).map(media => {
-        const url = localMedia[media.assetPathOrUrl.replace(/^src\//, '../')];
+        const url = mediaUrl(media);
         if (!url) return null;
         const witness = witnesses.find(object => object.id === media.objectId)!;
-        return <figure key={media.id}><img src={url} alt={witness.titles[locale]} />
+        return <figure key={media.id}><img
+          src={url}
+          alt={witness.titles[locale]}
+          width={media.width ?? undefined}
+          height={media.height ?? undefined}
+          loading="lazy"
+          decoding="async"
+        />
           <figcaption>{witness.titles[locale]} · <a href={media.rightsEvidence}>{media.credit}</a></figcaption></figure>;
       })}
       <h3>{zh ? '实物与流传' : 'Witnesses and transmission'}</h3>

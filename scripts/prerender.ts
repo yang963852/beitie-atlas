@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path';
 import { createServer, type Manifest } from 'vite';
 import type { Route } from '../src/domain/route';
 import { readCompiledKnowledge } from './lib/knowledge-compiler';
-import { injectPage, metadataFor, prerenderPages } from './lib/prerender';
+import { injectPage, metadataFor, prerenderPages, sitemapXml } from './lib/prerender';
 
 // The browser hydrates a production bundle, so the server renderer must be the
 // production build too: the development renderer inserts markers the client
@@ -71,6 +71,9 @@ try {
   await server.close();
 }
 
+// The sitemap uses the same public URL function as each page's canonical link.
+writeFileSync(join(dist, 'sitemap.xml'), sitemapXml(pages), 'utf8');
+
 console.log(
-  '[prerender] ' + rendered + ' pages in ' + ((Date.now() - started) / 1000).toFixed(1) + 's.',
+  '[prerender] ' + rendered + ' pages and sitemap.xml in ' + ((Date.now() - started) / 1000).toFixed(1) + 's.',
 );

@@ -73,8 +73,10 @@
    and gives the two links the same paper, ink and seal language as the atlas.
    ========================================================================== */
 
+/* If the poster fails to load and WebGL is unavailable, the dark ink copy sits
+   on this paper fallback rather than the old dark brown field. */
 .desk {
-  background-color: #6f6858;
+  background-color: #e9dfc8;
 }
 
 /* Vignette and laid-paper grain over the rendered scene, below the links. */

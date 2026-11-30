@@ -37,6 +37,8 @@ describe('application shell', () => {
     renderApp(true);
     const paper = screen.getByRole('link', { name: /案头所临，如今藏在何处[\s\S]*打开访碑图/ });
     expect(paper.querySelector('.desk__words')?.textContent).toBe('案头所临，如今藏在何处');
+    // Without JavaScript the same link must reach the route the click opens.
+    expect(paper.getAttribute('href')).toBe('#/collections');
     expect(document.querySelector('.desk__ink')).toBeNull();
     vi.useFakeTimers();
     try {
@@ -65,6 +67,24 @@ describe('application shell', () => {
     expect(document.activeElement).toBe(document.getElementById('detail'));
     expect(within(screen.getByRole('article')).getAllByText(/至元壬午（1282）/).length).toBeGreaterThan(0);
     expect(within(screen.getByRole('article')).getAllByText(/至元癸未（1283）/).length).toBeGreaterThan(0);
+  });
+
+  it('shows the Shenlong image with its credit and a readable load failure', () => {
+    window.history.replaceState(null, '', '#/object/witness-lanting');
+    renderApp();
+    const article = screen.getByRole('article');
+    const image = within(article).getByRole('img', { name: /兰亭序（唐摹神龙本/ });
+    expect(image).toHaveAttribute('src', expect.stringContaining('shenlong-opening'));
+    expect(image).toHaveAttribute('width', '1152');
+    expect(image).toHaveAttribute('height', '887');
+    expect(image).toHaveAttribute('loading', 'lazy');
+    expect(article.querySelector('.object-media__caption')).toHaveTextContent(/Wikimedia Commons/);
+
+    fireEvent.error(image);
+    const fallback = article.querySelector('.object-media__fallback') as HTMLElement;
+    expect(fallback).toHaveTextContent('此图未在站内载入');
+    expect(within(fallback).getByRole('link', { name: '原始文件与权利说明' }))
+      .toHaveAttribute('href', 'https://commons.wikimedia.org/wiki/File:LantingXu.jpg');
   });
 
   it('opens the Yan Qinli record from the retired journey address, before and after a reload', () => {

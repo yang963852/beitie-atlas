@@ -5,10 +5,10 @@
  * The browser still owns routing after hydration; these pages only give a
  * shared link, a crawler or a reader without JavaScript the real record.
  */
+import { publicUrl } from '../../src/domain/public-url';
 import {
   documentDescription,
   documentTitle,
-  href,
   recordCredit,
   type RecordDocument,
   type Route,
@@ -24,6 +24,8 @@ export interface PrerenderPage {
 export interface PageMetadata {
   title: string;
   description: string;
+  /** The canonical absolute URL for this stored page. */
+  url: string;
   /** Serialised JSON-LD, safe to embed inside a `<script>` element. */
   jsonLd: string;
 }
@@ -97,20 +99,36 @@ export function metadataFor(route: Route, knowledge: CompiledKnowledge): PageMet
   const title = documentTitle(route, 'zh', record);
   const description = documentDescription(route, 'zh', record);
   const type = route.type === 'person' ? 'Person' : 'CreativeWork';
+  const url = publicUrl(route);
   const jsonLd = JSON.stringify({
     '@context': 'https://schema.org',
     '@type': type,
     identifier: 'id' in route ? route.id : route.type,
     name: title,
     description,
-    url: href(route),
+    url,
     inLanguage: 'zh-Hans',
   }).replace(/</g, '\\u003c');
-  return { title, description, jsonLd };
+  return { title, description, url, jsonLd };
 }
 
 const escapeAttribute = (value: string): string =>
   value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+const escapeXmlText = (value: string): string =>
+  value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/** The home page plus every stored page, each named by `publicUrl`. */
+export function sitemapXml(pages: readonly PrerenderPage[]): string {
+  const urls = [publicUrl({ type: 'home' }), ...pages.map((page) => publicUrl(page.route))];
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...urls.map((url) => '  <url><loc>' + escapeXmlText(url) + '</loc></url>'),
+    '</urlset>',
+    '',
+  ].join('\n');
+}
 
 function replaceOnce(html: string, pattern: RegExp | string, replacement: string, label: string): string {
   const present = typeof pattern === 'string' ? html.includes(pattern) : pattern.test(html);
@@ -140,6 +158,18 @@ export function injectPage(
   );
   html = replaceOnce(
     html,
+    /<link\s+rel="canonical"[\s\S]*?\/>/,
+    '<link rel="canonical" href="' + escapeAttribute(metadata.url) + '" />',
+    'canonical link',
+  );
+  html = replaceOnce(
+    html,
+    /<meta\s+property="og:url"[\s\S]*?\/>/,
+    '<meta property="og:url" content="' + escapeAttribute(metadata.url) + '" />',
+    'og:url meta tag',
+  );
+  html = replaceOnce(
+    html,
     /<meta\s+property="og:title"[\s\S]*?\/>/,
     '<meta property="og:title" content="' + escapeAttribute(metadata.title) + '" />',
     'og:title meta tag',
@@ -162,6 +192,14 @@ export function injectPage(
     styles.map(asset => '    <link rel="stylesheet" href="' + escapeAttribute(asset) + '" />\n').join('')
       + '    <script type="application/ld+json">' + metadata.jsonLd + '</script>\n  </head>',
     '</head>',
+  );
+  // A record page already has its own h1 in the server markup. The no-script
+  // navigation below it keeps its title, but not a second top-level heading.
+  html = replaceOnce(
+    html,
+    '<h1 id="no-script-title">碑帖之间</h1>',
+    '<p class="no-script-entry__title">碑帖之间</p>',
+    'no-script heading',
   );
   return replaceOnce(
     html,

@@ -72,6 +72,24 @@ export function parsePath(pathname: string): Route | null {
   return record ? { type: record[1] as IdRouteType, id: record[2] } : null;
 }
 
+/** The inverse of `parsePath`, for canonical URLs and the sitemap. */
+const STORED_PATH: Partial<Record<Route['type'], string>> = {
+  home: '/',
+  library: '/library/',
+  about: '/about/',
+  join: '/join/',
+  object: '/object/',
+  work: '/work/',
+  person: '/person/',
+  note: '/note/',
+};
+
+export function storedPathFor(route: Route): string | null {
+  const base = STORED_PATH[route.type];
+  if (base == null) return null;
+  return 'id' in route ? base + route.id + '/' : base;
+}
+
 export function parseHash(hash: string): Route {
   const value = hash || '#';
   if (STATIC[value]) return STATIC[value];

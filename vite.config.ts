@@ -7,6 +7,7 @@ import { loadEnv, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { runReleaseGate } from './scripts/lib/release-gate';
 import { knowledgePlugin } from './scripts/lib/knowledge-plugin';
+import { publicUrl } from './src/domain/public-url';
 
 // Keep esbuild's scratch files inside the project. On Windows a sandboxed or
 // antivirus-locked system temp directory can refuse the delete that esbuild
@@ -63,6 +64,25 @@ function buildModePlugin(mode: 'preview' | 'release'): Plugin {
   };
 }
 
+/**
+ * The home shell is not passed through the prerender injection, so give it the
+ * same canonical pair from the one public URL definition. Record shells are
+ * replaced again per page by `injectPage`.
+ */
+function publicUrlPlugin(): Plugin {
+  const home = publicUrl({ type: 'home' });
+  return {
+    name: 'beitie-public-url',
+    transformIndexHtml(html) {
+      return html.replace(
+        '</head>',
+        `    <link rel="canonical" href="${home}" />\n`
+          + `    <meta property="og:url" content="${home}" />\n  </head>`,
+      );
+    },
+  };
+}
+
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
 
@@ -86,7 +106,7 @@ export default defineConfig(({ command, mode }) => {
       __BUILD_TIME__: JSON.stringify(buildTime),
     },
     server: { watch: { ignored: ['**/.private/**'] } },
-    plugins: [react(), knowledgePlugin(process.cwd()), buildModePlugin(buildMode)],
+    plugins: [react(), knowledgePlugin(process.cwd()), buildModePlugin(buildMode), publicUrlPlugin()],
     build: {
       outDir: 'dist',
       sourcemap: true,
