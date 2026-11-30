@@ -118,6 +118,32 @@ class RouteErrorBoundary extends Component<
   }
 }
 
+/**
+ * The atlas is the opening's destination. On a slow connection the module and
+ * its corpus may take many seconds; the route must still reveal the existing
+ * shell immediately rather than holding the black frame on the home. This
+ * wrapper renders that shell until the chunk has arrived, then swaps in the
+ * timeline. The import is the same one `preloadAtlas` started on the click.
+ */
+function TimelineRoute({ route }: { route: Route }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let live = true;
+    import('./components/AtlasTimeline').then(() => {
+      if (!live) return;
+      // Let the shell paint once before the (possibly large) atlas render.
+      window.setTimeout(() => { if (live) setReady(true); }, 0);
+    }).catch(() => { if (live) setReady(true); });
+    return () => { live = false; };
+  }, []);
+  if (!ready) return <RouteFallback />;
+  return (
+    <Suspense fallback={<RouteFallback />}>
+      <AtlasTimeline route={route} />
+    </Suspense>
+  );
+}
+
 function Reader({
   routeOverride,
   views = LAZY_VIEWS,
@@ -179,10 +205,7 @@ function Reader({
   if (view === 'home') {
     return <main>
       <a className="skip-link" href={href({ type: 'collections' })}>{locale === 'en' ? 'Skip to the atlas' : '直接进入访碑'}</a>
-      <OpeningDesk
-        enter={() => navigate({ type: 'collections' })}
-        openPlate={() => navigate({ type: 'object', id: 'witness-lanting' })}
-      />
+      <OpeningDesk enter={() => navigate({ type: 'collections' })} />
     </main>;
   }
   const Timeline = views.timeline ?? AtlasTimeline;
@@ -191,15 +214,6 @@ function Reader({
   const Workspace = views.workspace ?? AtlasWorkspace;
   const Landing = views.objectLanding ?? ObjectLandingView;
   const landingObject = staticLanding && route.type === 'object';
-  const content = landingObject
-    ? <Landing route={route} />
-    : view === 'timeline'
-      ? <Timeline route={route} />
-      : view === 'catalogue'
-        ? <Catalogue route={route} />
-        : view === 'library'
-          ? <Library route={route} />
-          : <Workspace route={route} />;
   // A prerendered page hydrates an eagerly supplied view. Keeping a Suspense
   // boundary around it would make React expect fallback markers the static
   // markup never had, so the boundary is only used for a lazy view.
@@ -212,6 +226,19 @@ function Reader({
         : view === 'library'
           ? Boolean(views.library)
           : Boolean(views.workspace);
+  // Only the home→atlas hand-off needs the preload shell: deep links and
+  // later in-atlas moves keep the existing lazy/Suspense behaviour.
+  const enteredFromHome = previousRoute.current?.type === 'home' && route.type === 'collections';
+  const eagerTimeline = Boolean(views.timeline) && views.timeline !== AtlasTimeline;
+  const content = landingObject
+    ? <Landing route={route} />
+    : view === 'timeline'
+      ? (enteredFromHome && !eagerTimeline ? <TimelineRoute route={route} /> : <Timeline route={route} />)
+      : view === 'catalogue'
+        ? <Catalogue route={route} />
+        : view === 'library'
+          ? <Library route={route} />
+          : <Workspace route={route} />;
   return (
     <RouteErrorBoundary locale={locale}>
       <RouteHistoryContext.Provider value={previousRoute.current}>

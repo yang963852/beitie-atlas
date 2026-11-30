@@ -4,6 +4,8 @@ This file records formal editions. Merging a checked change to `main` deploys th
 
 ## Unreleased · 未发布
 
+- The home is now an immersive sunset classroom. A window still is the first paint, the live camera settles over the copying desk and stops, and the reader's click on the paper inks the sheet before the atlas opens. Each tab plays the opening once; reduced motion, missing WebGL or a live frame that takes too long uses the same still desk.
+
 ## v2.0.0 · 2.0 版
 
 Edition prepared on 2026-11-30.

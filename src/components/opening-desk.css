@@ -1,318 +1,68 @@
-.desk {
-  position: relative; isolation: isolate; overflow: clip; height: 100svh; min-height: 300px;
-  background: #797566 url('../assets/classroom-desk.webp') center / cover no-repeat;
-}
-.desk__scene, .desk__veil { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* The canvas fades in over the poster so the first rendered frame never pops. */
-.desk__scene { opacity: 0; transition: opacity .9s ease; }
-.desk[data-scene="approach"] .desk__scene, .desk[data-scene="desk"] .desk__scene { opacity: 1; }
-.desk__library {
-  position: absolute; z-index: 3;
-  right: calc(clamp(12px,4vw,58px) + var(--safe-right, 0px));
-  top: calc(clamp(14px,3vh,38px) + var(--safe-top, 0px));
-  display: flex; align-items: center; flex-wrap: wrap; gap: .85rem;
-  padding: .35rem .85rem; background: #faf5e6f5; color: #4a493c; font-size: .86rem;
-}
-.desk__library a { color: #373d34; padding: .5rem 0; }
-.desk h1 { margin: 0; }
-.desk__words span { display: block; }
-.desk[data-scene="approach"] .desk__words { visibility: hidden; }
-@media (max-aspect-ratio: 17/20) { .desk { background-image: url('../assets/classroom-portrait.webp'); } }
-.desk[data-entering="true"] .desk__words { opacity: 0; }
-.desk__ink { position: absolute; width: clamp(64px,12vmin,160px); aspect-ratio: 1; pointer-events: none;
-  background: url('../assets/ink-wash.webp') center/contain no-repeat;
-  animation: desk-bloom .87s .73s cubic-bezier(.23,.55,.37,1) both; }
-@keyframes desk-bloom { from {transform:translate(-50%,-50%) scale(0)} to {transform:translate(-50%,-50%) scale(1)} }
-@keyframes desk-veil { from {opacity:0} to {opacity:1} }
-@media (prefers-reduced-motion:reduce) { .desk *, .desk *::before { transition:none!important; animation:none!important; } }
-.desk__credit { position:absolute; z-index:2; bottom:calc(14px + var(--safe-bottom, 0px)); left:calc(clamp(12px,3vw,48px) + var(--safe-left, 0px)); padding:.45rem .65rem; color:#38372e; background:#f8f2e3ed; font-size:.78rem; }
-
-.desk[data-entering="true"] :is(.desk__library,.desk__credit,.desk__intro) {opacity:0;pointer-events:none;transition:opacity .3s;}
-
-.desk {
-  --sheet-x: 60%;
-  --sheet-y: 46%;
-  --letter-width: min(27vw, 39vh);
-}
-.desk__sheet {
-  position: absolute; left: var(--sheet-x); top: var(--sheet-y);
-  width: var(--letter-width);
-  transform: translate(-50%,-50%);
-  z-index: 2;
-}
-
-.desk__words {
-  margin: 0;
-  font-family: "Kaiti SC", STKaiti, KaiTi, serif; font-weight: 500;
-  transition: opacity .3s;
-  font-size: clamp(.94rem,calc(var(--letter-width) * .138),4.4rem);
-  line-height: 1.65; letter-spacing: .035em; text-align: left;
-  text-shadow: none;
-}
-.desk__words:lang(en) { font-family: Georgia, serif; font-size: clamp(.87rem,calc(var(--letter-width) * .102),2.6rem); letter-spacing: 0; }
-
-/* --------------------------------------------------------------------------
-   The three doors and the optional film
-   The question stays centred on the practice sheet; the doors hang below it
-   as paper slips. Only the film row survives once the camera starts moving.
-   -------------------------------------------------------------------------- */
-
-.desk__entry {
-  position: absolute;
-  top: calc(100% + clamp(10px, 2vh, 22px));
-  left: 50%;
-  transform: translateX(-50%);
-  display: grid;
-  justify-items: center;
-  gap: .45rem;
-  width: max-content;
-  max-width: min(38rem, 88vw);
-}
-
-.desk__actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: .55rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.desk__entry-link {
-  display: flex;
-  align-items: center;
-  gap: .5rem;
-  min-height: 44px;
-  padding: .35rem .7rem;
-  border: 1px solid var(--line, #d9ccb4);
-  border-bottom: 3px double var(--line, #d9ccb4);
-  background: rgba(250, 245, 230, 0.95);
-  color: var(--ink, #2a251e);
-  font: 0.86rem/1.25 var(--font-kai, 'KaiTi', serif);
-  letter-spacing: 0.05em;
-  text-decoration: none;
-  box-shadow: 0 2px 10px -6px rgba(42, 33, 22, 0.4);
-}
-
-.desk__entry-link:hover,
-.desk__entry-link:focus-visible {
-  border-color: var(--accent, #8f2f22);
-  color: var(--accent, #8f2f22);
-}
-
-.desk__entry-link:focus-visible {
-  outline: 2px solid var(--accent, #8f2f22);
-  outline-offset: 2px;
-}
-
-.desk__entry-seal {
-  display: grid;
-  place-items: center;
-  width: 1.25rem;
-  height: 1.25rem;
-  flex: none;
-  border-radius: 1px;
-  background: var(--accent, #8f2f22);
-  color: #faf3e3;
-  font: 600 0.7rem/1 var(--font-kai, 'KaiTi', serif);
-  letter-spacing: 0;
-}
-
-.desk__entry-text {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-.desk__entry-label {
-  font-weight: 600;
-}
-
-.desk__entry-hint {
-  color: var(--ink-3, #756a58);
-  font-size: 0.8rem;
-  line-height: 1.25;
-  letter-spacing: 0.02em;
-}
-
-.desk__play {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.2rem 0.65rem;
-  margin: 0;
-  max-width: min(36rem, 86vw);
-}
-
-.desk__play-action {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  min-height: 44px;
-  padding: 0.2rem 0.35rem;
-  border-bottom: 1px solid transparent;
-  color: var(--ink-2, #554b3d);
-  font: 0.8rem/1.4 var(--font-kai, 'KaiTi', serif);
-  letter-spacing: 0.05em;
-  text-decoration: none;
-}
-
-.desk__play-action:hover,
-.desk__play-action:focus-visible {
-  border-color: var(--accent, #8f2f22);
-  color: var(--accent, #8f2f22);
-}
-
-.desk__play-action:focus-visible {
-  outline: 2px solid var(--accent, #8f2f22);
-  outline-offset: 2px;
-}
-
-.desk__play-action[aria-disabled='true'] {
-  color: var(--ink-3, #756a58);
-  cursor: default;
-}
-
-.desk__play-mark {
-  color: var(--accent, #8f2f22);
-  font-size: 0.66rem;
-}
-
-.desk__play-note {
-  max-width: 30rem;
-  min-height: 2.6em;
-  text-align: center;
-  color: var(--ink-3, #756a58);
-  font: 0.78rem/1.45 var(--font-kai, 'KaiTi', serif);
-  letter-spacing: 0.03em;
-}
-
-/* Over the moving scene the film controls sit on their own paper slip. */
-.desk[data-scene='approach'] .desk__play,
-.desk[data-scene='desk'] .desk__play {
-  padding: 0.25rem 0.55rem;
-  border: 1px solid var(--line, #d9ccb4);
-  border-bottom: 3px double var(--line, #d9ccb4);
-  background: rgba(250, 245, 230, 0.94);
-  box-shadow: 0 2px 10px -6px rgba(42, 33, 22, 0.5);
-}
-
-.desk__skip {
-  min-height: 2.2rem;
-  padding: 0.25rem 0.6rem;
-  border: 1px solid var(--line, #d9ccb4);
-  background: rgba(250, 245, 230, 0.95);
-  color: var(--accent, #8f2f22);
-  font: 0.72rem/1 var(--font-kai, 'KaiTi', serif);
-  letter-spacing: 0.04em;
-  cursor: pointer;
-}
-
-.desk__skip:hover,
-.desk__skip:focus-visible {
-  border-color: var(--accent, #8f2f22);
-}
-
-.desk__skip:focus-visible {
-  outline: 2px solid var(--accent, #8f2f22);
-  outline-offset: 2px;
-}
-
-/* The film takes the sheet; the doors wait until the reader is back on the poster. */
-.desk[data-scene='approach'] .desk__actions,
-.desk[data-scene='desk'] .desk__actions {
-  visibility: hidden;
-}
-
-.desk[data-entering='true'] .desk__entry {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .desk__play {
-    display: none;
-  }
-}
-.desk[data-scene="desk"] .desk__words span {
-  animation: desk-lettering 1.15s ease-out both;
-}
-.desk[data-scene="desk"] .desk__words span + span { animation-delay: .23s; }
-@keyframes desk-lettering {
-  from { opacity: 0; filter: blur(1.7px); color: #9b8165; }
-  48% { opacity: .72; color: #695b46; }
-  to { opacity: 1; filter: blur(0); color: #282920; }
-}
-.desk__veil { z-index: 4; pointer-events: none; background: #080908; animation: desk-veil .49s 2.35s both; }
-.desk__reveal {
-  position: fixed; inset: 0; z-index: 100; pointer-events: none;
-  background: #080908; animation: desk-unveil .56s ease-in-out both;
-}
-@keyframes desk-unveil { to { opacity: 0; } }
-@media (max-aspect-ratio: 17/20) {
-  .desk { --sheet-x: 50%; --sheet-y: 56%; --letter-width: 50vw; }
-
-  .desk__entry {
-    top: calc(100% + 10px);
-    width: min(19rem, 66vw);
-    max-width: none;
-    gap: .35rem;
-  }
-
-  .desk__actions {
-    gap: .35rem;
-  }
-
-  .desk__entry-link {
-    min-height: 44px;
-    padding: .25rem .45rem;
-    gap: .35rem;
-  }
-
-  .desk__entry-seal {
-    width: 1rem;
-    height: 1rem;
-    font-size: .6rem;
-  }
-
-  .desk__entry-label {
-    font-size: .8rem;
-  }
-
-  .desk__entry-hint {
-    display: none;
-  }
-
-  .desk__play {
-    flex-direction: column;
-    width: 100%;
-    gap: .15rem;
-  }
-
-  .desk__play-note {
-    width: 100%;
-    max-width: none;
-    min-height: 0;
-  }
-}
-@media (prefers-reduced-motion:reduce) { .desk__reveal { display: none; } }
-
 /* ==========================================================================
-   Reading-room chrome around the 3D desk
-   The camera, brush, hand and wash stay unchanged; this layer warms the frame
-   and gives the two links the same paper, ink and seal language as the atlas.
+   The opening desk
+   A still of the window covers the first paint; the live classroom fades in
+   over it, sweeps to the copying desk and waits. The reader's click on the
+   paper starts the brush. There is no page chrome in this scene: the only
+   visible control is the practice sheet itself.
    ========================================================================== */
 
-/* If the poster fails to load and WebGL is unavailable, the dark ink copy sits
-   on this paper fallback rather than the old dark brown field. */
 .desk {
-  background-color: #e9dfc8;
+  --paper-cx: 50%;
+  --paper-cy: 55%;
+  --paper-w: 48%;
+  --paper-h: 32%;
+  --words-w: min(42vw, 34vh);
+  --words-h: 28vh;
+  --words-shift: 0px;
+  --words-shift-x: 0px;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  height: 100svh;
+  min-height: 300px;
+  background: #6d6454;
 }
 
-/* Vignette and laid-paper grain over the rendered scene, below the links. */
+.desk__still,
+.desk__scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.desk__still {
+  z-index: 0;
+  object-fit: cover;
+  user-select: none;
+  pointer-events: none;
+}
+
+.desk__still img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The live frame is at the same pose as the poster, so the cross-fade cannot
+   jump; it only begins after the first real frame has been drawn. */
+.desk__scene {
+  z-index: 0;
+  opacity: 0;
+  transition: opacity .45s ease;
+  pointer-events: none;
+}
+
+.desk[data-live] .desk__scene {
+  opacity: 1;
+}
+
+.desk[data-phase='still'] .desk__scene {
+  display: none;
+}
+
+/* Vignette and laid-paper grain over the rendered scene, below the sheet. */
 .desk::after {
   content: '';
   position: absolute;
@@ -320,151 +70,176 @@
   z-index: 1;
   pointer-events: none;
   background-image:
-    radial-gradient(120% 78% at 50% 44%, rgba(255, 248, 232, 0) 42%, rgba(42, 33, 22, 0.26) 100%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='0.07'/%3E%3C/svg%3E");
+    radial-gradient(120% 78% at 50% 44%, rgba(255, 248, 232, 0) 42%, rgba(42, 33, 22, 0.24) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='0.06'/%3E%3C/svg%3E");
   background-size: auto, 180px 180px;
   mix-blend-mode: multiply;
 }
 
-.desk__library {
-  padding: 0.5rem 0.85rem;
-  border: 1px solid var(--line, #d9ccb4);
-  border-bottom: 3px double var(--line, #d9ccb4);
-  background: rgba(251, 246, 233, 0.95);
-  color: var(--ink-3, #756a58);
-  font: 0.78rem/1.6 var(--font-kai, 'KaiTi', serif);
-  letter-spacing: 0.06em;
-  box-shadow: 0 2px 10px -6px rgba(42, 33, 22, 0.4);
-}
+/* --------------------------------------------------------------------------
+   The practice sheet: the question and the only click target
+   -------------------------------------------------------------------------- */
 
-.desk__library a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-height: 44px;
-  border-bottom: 1px solid transparent;
-  color: var(--ink, #2a251e);
-  text-decoration: none;
-}
-
-.desk__library a:hover {
-  border-color: var(--accent, #8f2f22);
-  color: var(--accent, #8f2f22);
-}
-
-.desk__seal {
+.desk__paper {
+  position: absolute;
+  z-index: 2;
+  left: var(--paper-cx);
+  top: var(--paper-cy);
+  width: var(--paper-w);
+  height: var(--paper-h);
+  transform: translate(-50%, -50%);
   display: grid;
   place-items: center;
-  width: 1.3rem;
-  height: 1.3rem;
-  flex: none;
-  border-radius: 1px;
-  background: var(--accent, #8f2f22);
-  color: #faf3e3;
-  font: 600 0.72rem/1 var(--font-kai, 'KaiTi', serif);
-  letter-spacing: 0;
-}
-
-.desk__credit {
-  padding: 0.4rem 0.65rem;
-  border: 1px solid var(--line, #d9ccb4);
-  background: rgba(250, 245, 230, 0.92);
-  color: var(--ink-2, #554b3d);
-  font: 0.72rem/1.5 var(--font-kai, 'KaiTi', serif);
-  letter-spacing: 0.05em;
+  padding: 0;
+  color: #292a22;
   text-decoration: none;
+  outline: none;
 }
 
-.desk__credit::before {
-  content: '◆';
-  margin-right: 0.45rem;
-  color: var(--accent, #8f2f22);
-  font-size: 0.5rem;
-  vertical-align: 0.15em;
+.desk[data-phase='opening'] .desk__paper {
+  visibility: hidden;
+  pointer-events: none;
 }
 
-.desk__credit:hover {
-  border-color: var(--accent, #8f2f22);
-  color: var(--accent, #8f2f22);
+.desk[data-phase='entering'] .desk__paper {
+  pointer-events: none;
+}
+
+/* The question gives way to the wash as the brush touches the sheet. */
+.desk[data-phase='entering'] .desk__words {
+  opacity: 0;
+  transition: opacity .32s ease .45s;
+}
+
+.desk[data-phase='ready'] .desk__paper,
+.desk[data-phase='still'] .desk__paper {
+  visibility: visible;
+  cursor: pointer;
+}
+
+
+
+.desk[data-phase='ready'] .desk__paper:hover .desk__words,
+.desk[data-phase='ready'] .desk__paper:focus-visible .desk__words {
+  color: #14150f;
+}
+
+.desk__paper:focus-visible {
+  outline: 2px solid #8f2f22;
+  outline-offset: 6px;
 }
 
 .desk__words {
-  color: var(--ink, #2a251e);
+  width: var(--words-w);
+  margin: 0;
+  transform: translate(var(--words-shift-x, 0px), var(--words-shift, 0px));
+  color: #292a22;
+  font-family: "Kaiti SC", STKaiti, KaiTi, serif;
+  font-weight: 500;
+  font-size: clamp(.95rem, calc(var(--words-w) * .125), 4.2rem);
+  line-height: 1.62;
+  letter-spacing: .035em;
+  text-align: left;
+  text-wrap: balance;
+}
+
+/* The English dictionary keeps the project's own translation; Georgia gives
+   the two lower-case lines a book-like cadence. */
+.desk .desk__words:lang(en) {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(.85rem, calc(var(--words-w) * .095), 2.5rem);
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+
+.desk__words span {
+  display: block;
+}
+
+.desk[data-phase='ready'] .desk__words,
+.desk[data-phase='still'] .desk__words {
+  animation: desk-words .7s ease-out both;
+}
+
+.desk[data-phase='ready'] .desk__words span + span,
+.desk[data-phase='still'] .desk__words span + span {
+  animation: desk-words .7s ease-out .12s both;
+}
+
+@keyframes desk-words {
+  from { opacity: 0; filter: blur(1.4px); color: #9b8165; }
+  54% { opacity: .78; color: #65573f; }
+  to { opacity: 1; filter: blur(0); color: #292a22; }
 }
 
 /* --------------------------------------------------------------------------
-   Project statement on the opening desk
-   A light paper slip: the WebGL scene, the practice sheet and the ink spread
-   stay untouched. It carries no controls, so the entry links stay reachable.
+   Ink, black and the route change
    -------------------------------------------------------------------------- */
 
-.desk__library {
-  justify-content: flex-end;
-  max-width: calc(100% - 24px);
-}
-
-.desk__intro {
+.desk__ink {
   position: absolute;
-  z-index: 2;
-  right: clamp(12px, 3vw, 48px);
-  bottom: calc(3.6rem + var(--safe-bottom, 0px));
-  width: min(22rem, 54vw);
-  padding: 0.85rem 1rem;
-  border: 1px solid var(--line, #d9ccb4);
-  border-bottom: 3px double var(--line, #d9ccb4);
-  background: rgba(250, 245, 230, 0.94);
-  color: var(--ink-2, #554b3d);
-  font: 0.82rem/1.7 var(--font-kai, 'KaiTi', serif);
-  letter-spacing: 0.04em;
+  z-index: 3;
+  left: var(--paper-cx);
+  top: var(--paper-cy);
+  width: clamp(88px, 34vmin, 300px);
+  aspect-ratio: 1;
   pointer-events: none;
-  box-shadow: 0 2px 10px -6px rgba(42, 33, 22, 0.4);
+  background: url('../assets/ink-wash.webp') center / contain no-repeat;
+  transform: translate(-50%, -50%) scale(.12);
+  animation: desk-bloom .78s cubic-bezier(.2, .6, .3, 1) both;
 }
 
-.desk__intro p {
-  margin: 0;
+@keyframes desk-bloom {
+  to { transform: translate(-50%, -50%) scale(1); }
 }
 
-.desk__intro .desk__intro-lead {
-  color: var(--ink, #2a251e);
-  font-size: 0.98rem;
-  font-weight: 600;
+.desk__veil {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: #080908;
+  opacity: 0;
+  transition: opacity .16s linear;
 }
 
-.desk__intro .desk__intro-motto {
-  margin-top: 0.6rem;
-  padding-top: 0.55rem;
-  border-top: 1px solid var(--line, #d9ccb4);
-  color: var(--accent, #8f2f22);
-  font-weight: 600;
+.desk[data-black] .desk__veil {
+  opacity: 1;
+}
+
+.desk__reveal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  background: #080908;
+  animation: desk-unveil .56s ease-in-out both;
+}
+
+@keyframes desk-unveil { to { opacity: 0; } }
+
+/* --------------------------------------------------------------------------
+   Motion and viewport adaptations
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .desk *, .desk *::before {
+    transition: none !important;
+    animation: none !important;
+  }
+  .desk__reveal { display: none; }
 }
 
 @media (max-aspect-ratio: 17/20) {
-  .desk__intro {
-    right: 12px;
-    bottom: calc(3.4rem + var(--safe-bottom, 0px));
-    width: min(20rem, calc(100% - 24px));
-    font-size: 0.78rem;
-  }
-
-  .desk__intro .desk__intro-lead {
-    font-size: 0.9rem;
+  .desk {
+    --words-w: 70vw;
   }
 }
 
-@media (max-height: 560px) {
-  .desk__intro {
-    bottom: calc(3.1rem + var(--safe-bottom, 0px));
-    width: min(18rem, 46vw);
-    padding: 0.5rem 0.7rem;
-    font-size: 0.72rem;
-  }
-
-  .desk__intro .desk__intro-lead {
-    font-size: 0.82rem;
-  }
-
-  .desk__intro .desk__intro-motto {
-    margin-top: 0.3rem;
-    padding-top: 0.3rem;
+/* A short landscape phone still needs the sheet readable above the browser
+   chrome; the scene itself keeps the whole desk in frame. */
+@media (max-height: 520px) and (min-aspect-ratio: 17/20) {
+  .desk {
+    --words-w: min(34vw, 44vh);
   }
 }

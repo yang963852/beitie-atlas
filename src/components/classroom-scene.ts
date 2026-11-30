@@ -9,6 +9,57 @@ import { loadDeskSurfaces, type DeskSurfaces } from './classroom-textures';
 // Smootherstep: zero velocity and acceleration at both ends, so the camera
 // settles without the visible stop of a cubic ease.
 const ease = (n: number) => { const t = T.MathUtils.clamp(n, 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); };
+const v = (x: number, y: number, z: number) => new T.Vector3(x, y, z);
+
+/**
+ * One place for the opening's tuning values. The poster stills, the live
+ * camera, the light and the ink must agree; changing a pose or a time here
+ * changes every consumer, so a later lighting pass only edits this table.
+ */
+export const OPENING = {
+  /** Camera travel from the window to the settled desk, in milliseconds. */
+  travelMs: 2700,
+  /** The live camera holds the poster pose for this long before moving. */
+  holdMs: 180,
+  /** The wash starts this long after the click, with the tip on the paper. */
+  contactMs: 780,
+  /** The push-in starts after the ink has been visible for a moment. */
+  pushMs: 1020,
+  pushEndMs: 1780,
+  /** The screen turns black here; the reader's route changes just after. */
+  blackMs: 1840,
+  endMs: 2100,
+  /** Ink wash growth, in seconds after contact. */
+  inkDelaySeconds: 0.08,
+  camera: {
+    landscape: {
+      fov: [39, 42] as const,
+      positions: [v(-4.6, 2.35, 9.0), v(-4.1, 3.05, 6.6), v(-1.6, 3.9, 4.5), v(0, 4.2, 4.15)] as const,
+      targets: [v(-7.2, 1.45, 4.4), v(-2.8, 0.55, 1.8), v(-0.4, 0.2, 0.6), v(0, 0.05, 0.05)] as const,
+    },
+    portrait: {
+      fov: [60, 48] as const,
+      positions: [v(-5.1, 2.5, 9.6), v(-4.8, 3.2, 6.9), v(-1.2, 4.4, 5.0), v(0, 5.0, 4.2)] as const,
+      targets: [v(-7.4, 1.35, 4.2), v(-2.7, 0.7, 1.8), v(-0.3, 0.25, 0.5), v(0, 0.05, 0.05)] as const,
+    },
+  },
+  light: {
+    sun: '#ff9d4d',
+    sunIntensity: 2.5,
+    sky: '#ffd9a8',
+    ground: '#4c4134',
+    hemisphere: 0.38,
+    environment: 0.17,
+    exposure: 1.02,
+    fog: '#e5cdae',
+    fogStart: 0.03,
+    fogEnd: 0.008,
+    /** The low sun outside the window; the same position in stills and live. */
+    position: v(-9, 2.05, 3.7),
+  },
+  /** The close-up offset from the ink contact, away from the leaning shaft. */
+  closeup: v(0.22, 0.22, 0.34),
+} as const;
 
 export type DeskAssets = { images: HTMLImageElement[]; surfaces: DeskSurfaces };
 
@@ -32,28 +83,44 @@ export function loadDeskAssets(): Promise<DeskAssets> {
   return assetsPromise;
 }
 
+export interface ClassroomOptions {
+  /** The first real frame (the poster pose) has been drawn. */
+  onFirstFrame?: () => void;
+  /** The camera has settled over the desk; the question may appear. */
+  onSettled?: () => void;
+  /** The ink has filled the frame; the route may change. */
+  onBlack?: () => void;
+  /** The GPU context was lost; `navigating` says whether a strike had begun. */
+  onContextLost?: (navigating: boolean) => void;
+}
+
+export interface Classroom {
+  begin(): void;
+  strike(): { x: number; y: number };
+  visibility(value: boolean): void;
+  dispose(): void;
+}
+
 export function createClassroom(
   canvas: HTMLCanvasElement,
-  onReady: () => void,
   assets: DeskAssets,
-  /** Called once the first frame has been drawn; the film fades in then. */
-  onWarm?: () => void,
-) {
+  options: ClassroomOptions = {},
+): Classroom {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'low-power' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
   // The room is static; only the brush moves. Bake the shadow map once and
-  // refresh it during the strike instead of re-rendering it every frame.
+  // refresh it while the light drifts or the brush is striking.
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
   // A filmic curve keeps the warm paper highlights from clipping.
   renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.02;
+  renderer.toneMappingExposure = OPENING.light.exposure;
   const scene = new T.Scene();
-  scene.background = new T.Color('#e8e0cc');
-  scene.fog = new T.FogExp2('#e8e0cc', .072);
-  const camera = new T.PerspectiveCamera(39, 1, .1, 100);
+  scene.background = new T.Color(OPENING.light.fog);
+  scene.fog = new T.FogExp2(OPENING.light.fog, OPENING.light.fogStart);
+  const camera = new T.PerspectiveCamera(OPENING.camera.landscape.fov[0], 1, 0.05, 120);
   const [facsimile, grain, normal] = assets.images.map(image => {
     const texture = new T.Texture(image);
     texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
@@ -80,9 +147,13 @@ export function createClassroom(
   const pmrem = new T.PMREMGenerator(renderer);
   const reflections = pmrem.fromScene(studio,.04);
   scene.environment = reflections.texture;
-  scene.environmentIntensity = .42;
+  scene.environmentIntensity = OPENING.light.environment;
   studio.dispose(); pmrem.dispose();
   const boxShape = new T.BoxGeometry();
+  // The room is hidden for the final ink close-up: only the desk, sheet,
+  // brush and wash remain, so the push-in does not draw the whole classroom.
+  const room = new T.Group();
+  scene.add(room);
   function mesh(parent: T.Object3D, geometry: T.BufferGeometry, material: T.Material | T.Material[], x: number, y: number, z: number) {
     const item = new T.Mesh(geometry, material);
     item.position.set(x, y, z);
@@ -95,20 +166,20 @@ export function createClassroom(
     item.scale.set(w, h, d);
     return item;
   }
-  function desk(x: number, z: number, width: number, depth: number, parent: T.Object3D = scene) {
+  function desk(x: number, z: number, width: number, depth: number, parent: T.Object3D = room) {
     box(parent, oak, x, -.12, z, width, .24, depth);
     for (const i of [-1, 1]) for (const j of [-1, 1])
       box(parent, frame, x + i * (width / 2 - .22), -1.1, z + j * (depth / 2 - .22), .12, 1.9, .12);
   }
-  box(scene, ivory, 0, -2.1, -3, 35, .2, 34);
-  box(scene, ivory, 0, 2, -12, 34, 10, .18);
-  box(scene, frame, 1, 2, -11.8, 8, 2.9, .14);
+  box(room, ivory, 0, -2.1, -3, 35, .2, 34);
+  box(room, ivory, 0, 2, -12, 34, 10, .18);
+  box(room, frame, 1, 2, -11.8, 8, 2.9, .14);
   // Framed board, chalk ledge, storage shelves and ceiling strip lights.
-  box(scene, oak, 1, .54, -11.55, 8.18, .09, .43);
-  for (const x of [-3.08, 5.08]) box(scene, oak, x, 2, -11.73, .12, 3, .18);
-  box(scene, oak, 1, 3.48, -11.73, 8.26, .1, .18);
-  for (const y of [-1.7, -.9, -.1, .72]) box(scene, oak, 7.3, y, -8.2, 2.8, .09, .7);
-  for (const x of [5.9,8.7]) box(scene, frame, x, -.6, -8.2, .08, 2.8, .7);
+  box(room, oak, 1, .54, -11.55, 8.18, .09, .43);
+  for (const x of [-3.08, 5.08]) box(room, oak, x, 2, -11.73, .12, 3, .18);
+  box(room, oak, 1, 3.48, -11.73, 8.26, .1, .18);
+  for (const y of [-1.7, -.9, -.1, .72]) box(room, oak, 7.3, y, -8.2, 2.8, .09, .7);
+  for (const x of [5.9,8.7]) box(room, frame, x, -.6, -8.2, .08, 2.8, .7);
   const hanging = document.createElement('canvas');
   hanging.width = 256; hanging.height = 768;
   const lettering = hanging.getContext('2d')!;
@@ -119,27 +190,86 @@ export function createClassroom(
   lettering.fillStyle = '#984f36'; lettering.fillRect(174,657,25,30);
   const hangingMap = new T.CanvasTexture(hanging); hangingMap.colorSpace = T.SRGBColorSpace;
   textures.push(hangingMap);
-  mesh(scene, new T.PlaneGeometry(.93,2.72), new T.MeshStandardMaterial({map:hangingMap}), -4.45, 1.93,-11.7);
-  for (const y of [.52,3.33]) box(scene, oak,-4.45,y,-11.68,1.1,.09,.1);
-  const glass = new T.MeshBasicMaterial({ color: '#fff9df' });
+  mesh(room, new T.PlaneGeometry(.93,2.72), new T.MeshStandardMaterial({map:hangingMap}), -4.45, 1.93,-11.7);
+  for (const y of [.52,3.33]) box(room, oak,-4.45,y,-11.68,1.1,.09,.1);
+
+  // A warm sky sits just outside the window wall. The panes stay translucent,
+  // so the low sun is seen through the glass instead of painted on it.
+  const sky = document.createElement('canvas');
+  sky.width = 512; sky.height = 256;
+  const glow = sky.getContext('2d')!;
+  const wash = glow.createLinearGradient(0, 0, 0, 256);
+  wash.addColorStop(0, '#a95f3c');
+  wash.addColorStop(.36, '#d8894f');
+  wash.addColorStop(.62, '#f4ae68');
+  wash.addColorStop(.8, '#ffd096');
+  wash.addColorStop(1, '#c98c5b');
+  glow.fillStyle = wash; glow.fillRect(0, 0, 512, 256);
+  const horizon = glow.createRadialGradient(215, 172, 4, 215, 172, 120);
+  horizon.addColorStop(0, 'rgba(255, 238, 196, .95)');
+  horizon.addColorStop(.5, 'rgba(255, 198, 128, .38)');
+  horizon.addColorStop(1, 'rgba(255, 180, 110, 0)');
+  glow.fillStyle = horizon; glow.fillRect(50, 30, 340, 226);
+  const skyMap = new T.CanvasTexture(sky); skyMap.colorSpace = T.SRGBColorSpace;
+  textures.push(skyMap);
+  const skyPlane = mesh(room, new T.PlaneGeometry(26, 11), new T.MeshBasicMaterial({map:skyMap}), -9.4, 3.1, 0);
+  skyPlane.rotation.y = Math.PI / 2;
+  skyPlane.castShadow = false;
+
+  // The sun itself is a soft disc just outside the wall, at the same low angle
+  // as the directional light. The wall occludes it everywhere but the panes.
+  const sunFace = document.createElement('canvas');
+  sunFace.width = 128; sunFace.height = 128;
+  const face = sunFace.getContext('2d')!;
+  const core = face.createRadialGradient(64, 64, 2, 64, 64, 62);
+  core.addColorStop(0, '#fffaf0');
+  core.addColorStop(.18, '#ffefc7');
+  core.addColorStop(.34, 'rgba(255, 214, 150, .72)');
+  core.addColorStop(.7, 'rgba(255, 190, 120, .16)');
+  core.addColorStop(1, 'rgba(255, 180, 110, 0)');
+  face.fillStyle = core; face.fillRect(0, 0, 128, 128);
+  const sunMap = new T.CanvasTexture(sunFace); sunMap.colorSpace = T.SRGBColorSpace;
+  textures.push(sunMap);
+  const sunDisc = new T.Mesh(new T.PlaneGeometry(1.25, 1.25),
+    new T.MeshBasicMaterial({ map: sunMap, transparent: true, depthWrite: false }));
+  sunDisc.position.set(-9.05, 1.45, 2.8);
+  sunDisc.rotation.y = Math.PI / 2;
+  room.add(sunDisc);
+
+  // A real window wall: piers, a sill course and a warm plaster face give the
+  // bright outside something to be seen against.
+  const plaster = new T.MeshStandardMaterial({ color: '#b99772', roughness: .96 });
+  box(room, plaster, -8.08, -.75, -1.5, .2, 2.7, 21);
+  box(room, plaster, -8.08, 5.6, -1.5, .2, 2.2, 21);
+  for (let z = -12.5; z <= 9.5; z += 3) {
+    box(room, plaster, -8.02, 2.6, z, .2, 4, .14);
+    box(room, frame, -7.92, 2.6, z, .09, 4, .1);
+  }
+  const glass = new T.MeshBasicMaterial({ color: '#fff4dc', transparent: true, opacity: .04, depthWrite: false });
   for (let z = -11; z <= 8; z += 3) {
-    box(scene, glass, -8, 2.6, z, .08, 4, 2.92);
-    box(scene, frame, -7.9, 2.4, z, .09, .05, 3);
-    box(scene, ivory, -7.9, .5, z, .45, .14, 3);
+    const pane = box(room, glass, -7.94, 2.6, z, .04, 4, 2.92);
+    pane.castShadow = false;
+    box(room, frame, -7.88, 2.4, z, .09, .08, 3);
+    box(room, ivory, -7.86, .5, z, .45, .14, 3);
   }
   for (const z of [-8,-3]) {
-    box(scene, ivory, .4, 5.1, z, 3.8, .12, .36).castShadow = false;
-    box(scene, glass, .4, 5.03, z, 3.7, .03, .31).castShadow = false;
+    box(room, ivory, .4, 5.1, z, 3.8, .12, .36).castShadow = false;
+    box(room, glass, .4, 5.03, z, 3.7, .03, .31).castShadow = false;
   }
   for (const z of [-8, -4.6]) for (const x of [-5, 0, 5]) {
     desk(x, z, 3.8, 1.65);
-    box(scene, felt, x, .018, z, 2.9, .035, 1.28);
-    box(scene, paper, x - .35, .05, z, 1.15, .025, .78);
-    box(scene, oak, x, -1.05, z + 1.36, 1.15, .16, .82);
-    box(scene, oak, x, -.52, z + 1.72, 1.15, .93, .12);
+    box(room, felt, x, .018, z, 2.9, .035, 1.28);
+    box(room, paper, x - .35, .05, z, 1.15, .025, .78);
+    box(room, oak, x, -1.05, z + 1.36, 1.15, .16, .82);
+    box(room, oak, x, -.52, z + 1.72, 1.15, .93, .12);
     for (const dx of [-.46,.46]) for (const dz of [-.3,.3])
-      box(scene, frame, x+dx, -1.55, z+1.36+dz, .07, .9, .07);
+      box(room, frame, x+dx, -1.55, z+1.36+dz, .07, .9, .07);
   }
+  // The nearest empty desk gives the window still its foreground corner.
+  desk(-5.8, 5.35, 3.0, 1.5);
+  box(room, felt, -5.8, .018, 5.35, 2.3, .035, 1.15);
+  box(room, paper, -6.05, .05, 5.35, .95, .025, .66);
+
   const table = new T.Group();
   scene.add(table);
   desk(0, 0, 7.3, 4.5, table);
@@ -163,7 +293,7 @@ export function createClassroom(
   const top = mesh(sheets,topSheet,paper,-.263,.101,-.04);
   top.rotation.x=-Math.PI/2;
   const book = new T.Group();
-  book.position.set(-1.54, .104, .24); book.rotation.y = -.074;
+  book.position.set(-1.78, .104, .10); book.rotation.y = -.074;
   scene.add(book);
   // Six concertina leaves carry contiguous slices of the same credited plate.
   const board = pigment('#393f39'), pageEdge = pigment('#d9c9a7');
@@ -222,139 +352,245 @@ export function createClassroom(
   }
   shaft(.42, .14, .065, frame); shaft(1.20, 1.46, .054, bamboo); shaft(1.94, .1, .056, frame);
   for (const y of [.48, .51, 1.85]) shaft(y, .014, .057, ivory);
+  // The room's shadow map is baked once. The brush is a moving caster that
+  // would force a full shadow pass every frame, so it is lit without a cast
+  // shadow; the tip and the ink give the contact its weight.
+  brush.traverse(child => { if (child instanceof T.Mesh) child.castShadow = false; });
   const stain = paperInk(); scene.add(stain.mark);
-  const rest = new T.Vector3(1.88, .325, .50);
+  // Compile the wash shader with the scene: otherwise its first visible pixel
+  // owns a long shader compile right as the brush touches the paper.
+  stain.mark.visible = true;
+  const rest = new T.Vector3(2.29, .34, -.47);
   const contact = new T.Vector3(.42, .112, .39);
-  const restRotation = new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0), new T.Vector3(.58,-.125,.80).normalize());
+  const restRotation = new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0), new T.Vector3(.34,-.12,.94).normalize());
   const writingRotation = new T.Quaternion().setFromEuler(new T.Euler(-.28, 0, -.29));
   brush.position.copy(rest); brush.quaternion.copy(restRotation);
 
-  scene.add(new T.HemisphereLight('#fff7e4', '#7d7361', 1.12));
-  const sun = new T.DirectionalLight('#ffedcf', 1.5);
-  sun.position.set(-5, 8, -4); sun.castShadow = true;
-  Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5 });
-  sun.shadow.mapSize.set(1024, 1024); sun.shadow.normalBias = .008;
+  scene.add(new T.HemisphereLight(OPENING.light.sky, OPENING.light.ground, OPENING.light.hemisphere));
+  const sun = new T.DirectionalLight(OPENING.light.sun, OPENING.light.sunIntensity);
+  // One low sun for the poster frame, the camera move and the settled desk.
+  sun.position.copy(OPENING.light.position); sun.castShadow = true;
+  sun.target.position.set(1, 0, 0); scene.add(sun.target);
+  Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12 });
+  sun.shadow.mapSize.set(1536, 1536); sun.shadow.normalBias = .008;
+  sun.shadow.bias = -.0004;
   scene.add(sun);
-  let start = 0, strike = 0, strikeIntro = 0, frameId = 0, ready = false, warmed = false;
-  let visible = true;
-  let disposed = false;
-  const duration = 3200;
+
+  const pose = { camera: new T.CatmullRomCurve3([...OPENING.camera.landscape.positions]), target: new T.CatmullRomCurve3([...OPENING.camera.landscape.targets]) };
   const closeup = new T.Vector3();
-  const textAnchor = new T.Vector3();
-  function locateLettering() {
-    camera.updateMatrixWorld();
-    const portrait = camera.aspect < .85;
-    textAnchor.set(portrait ? -.14 : .70, .12, portrait ? .96 : -.20).project(camera);
+  const cameraPosition = new T.Vector3();
+  const cameraTarget = new T.Vector3();
+  const paperCorners = [v(-2.13,-1.43,0), v(2.13,-1.43,0), v(2.13,1.43,0), v(-2.13,1.43,0)];
+  let portrait = false;
+  let start = 0, began = false, settled = false, strikeAt = 0, strikeIntro = 0;
+  let frameId = 0, warmed = false, visible = true, disposed = false, blackSent = false;
+  let pausedAt = 0;
+  let lastPaper = '';
+
+  function layout() {
+    const next = camera.aspect < .85;
+    if (next !== portrait) {
+      portrait = next;
+      const set = portrait ? OPENING.camera.portrait : OPENING.camera.landscape;
+      pose.camera = new T.CatmullRomCurve3([...set.positions]);
+      pose.target = new T.CatmullRomCurve3([...set.targets]);
+    }
+    table.rotation.y = portrait ? Math.PI / 2 : 0;
+    sheets.rotation.y = portrait ? Math.PI / 2 : 0;
+    if (portrait) {
+      book.position.set(-.4, .104, -1.2); book.rotation.y = Math.PI / 2;
+      dish.position.set(.55, 0, 1.45);
+      // Keep the wash in the clear band between the plate's lower edge and
+      // the dish, so neither object covers it and the close-up shows ink.
+      contact.set(.15, .112, .6);
+      rest.copy(dish.position).add(new T.Vector3(-.05, .34, .42));
+    } else {
+      book.position.set(-1.78, .104, .10); book.rotation.y = -.074;
+      dish.position.set(2.34, 0, -.87);
+      contact.set(.42, .112, .39);
+      rest.copy(dish.position).add(new T.Vector3(-.05, .34, .40));
+    }
+    if (!strikeAt) { brush.position.copy(rest); brush.quaternion.copy(restRotation); }
+  }
+
+  function setPaperFromCamera() {
     const surface = canvas.parentElement;
-    surface?.style.setProperty('--sheet-x', (50+50*textAnchor.x)+'%');
-    surface?.style.setProperty('--sheet-y', (50-50*textAnchor.y)+'%');
-    const sheetWidth = portrait ? 2.49 : 1.96;
-    const pixels = canvas.clientWidth*sheetWidth/(2*cameraHeight()*Math.tan(T.MathUtils.degToRad(camera.fov/2))*camera.aspect);
-    surface?.style.setProperty('--letter-width', pixels+'px');
+    if (!surface) return;
+    camera.updateMatrixWorld();
+    scene.updateMatrixWorld(true);
+    let minX = 1, maxX = -1, minY = 1, maxY = -1;
+    for (const corner of paperCorners) {
+      const point = corner.clone().applyMatrix4(top.matrixWorld).project(camera);
+      minX = Math.min(minX, point.x); maxX = Math.max(maxX, point.x);
+      minY = Math.min(minY, point.y); maxY = Math.max(maxY, point.y);
+    }
+    const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+    const width = (maxX - minX) * 50, height = (maxY - minY) * 50;
+    const key = [cx, cy, width, height].map(n => n.toFixed(4)).join('|');
+    if (key === lastPaper) return;
+    lastPaper = key;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    surface.style.setProperty('--paper-cx', (50 + 50 * cx) + '%');
+    surface.style.setProperty('--paper-cy', (50 - 50 * cy) + '%');
+    surface.style.setProperty('--paper-w', (width * .92) + '%');
+    surface.style.setProperty('--paper-h', (height * .9) + '%');
+    // In the tall frame the book hides the sheet's upper left; keep the two
+    // lines in the clear band below it rather than across the facsimile.
+    surface.style.setProperty('--words-w', (w * width / 100 * (portrait ? .32 : .55)) + 'px');
+    surface.style.setProperty('--words-h', (h * height / 100 * .72) + 'px');
+    surface.style.setProperty('--words-shift', '0px');
+    surface.style.setProperty('--words-shift-x',
+      (portrait ? -1 : 1) * (w * width / 100 * (portrait ? .15 : .24)) + 'px');
   }
-  function cameraHeight() {
-    const width = camera.aspect < .85 ? 4.45 : 5.9;
-    return Math.max(4.5, width / camera.aspect) / (2 * Math.tan(T.MathUtils.degToRad(camera.fov / 2)));
+
+  function cameraAt(travel: number) {
+    const set = portrait ? OPENING.camera.portrait : OPENING.camera.landscape;
+    pose.camera.getPoint(travel, cameraPosition);
+    pose.target.getPoint(travel, cameraTarget);
+    camera.position.copy(cameraPosition);
+    camera.lookAt(cameraTarget);
+    const fov = T.MathUtils.lerp(set.fov[0], set.fov[1], travel);
+    if (Math.abs(camera.fov - fov) > .001) { camera.fov = fov; camera.updateProjectionMatrix(); }
   }
+
   function draw(now: number) {
     if (disposed) return;
     cancelAnimationFrame(frameId);
-    const elapsed = strike ? (now - strike) / 1000 : 0;
-    const travel = strike ? strikeIntro + (1 - strikeIntro) * ease(elapsed / .46) : ease((now - start) / duration);
-    const height = cameraHeight();
-    (scene.fog as T.FogExp2).density = T.MathUtils.lerp(.055, .009, travel);
-    camera.position.set(
-      T.MathUtils.lerp(3.3, 0, travel) + .42 * Math.sin(Math.PI * travel) * (1 - travel),
-      T.MathUtils.lerp(Math.max(9.5, height + 2), height, travel),
-      T.MathUtils.lerp(10.8, .72, travel));
-    camera.lookAt(0, 0, T.MathUtils.lerp(-4, 0, travel));
-    if (strike) {
-      renderer.shadowMap.needsUpdate = true;
-      const approach = ease((elapsed - 1.29) / 1.32);
-      camera.position.lerp(closeup.set(contact.x, .24, contact.z+.012), approach);
-      camera.lookAt(contact.x*approach,contact.y*approach,T.MathUtils.lerp(-4*(1-travel),contact.z,approach));
-      const carry = ease((elapsed-.38)/.65);
-      const lower = ease((elapsed-1.01)/.23);
-      const liftOff = ease((elapsed-1.33)/.48);
-      brush.position.lerpVectors(rest,contact,carry);
-      brush.position.y += .71*Math.sin(Math.PI*carry/2)*(1-lower) + .69*liftOff;
-      brush.position.x += .12*liftOff;
-      // A hair of nib pressure while the wash blooms, released as the brush lifts.
-      brush.position.y -= .014*ease((elapsed-1.24)/.2)*(1-liftOff);
-      brush.quaternion.slerpQuaternions(restRotation,writingRotation,carry);
-    } else if (travel >= 1) {
-      // Idle breathing: a slow figure of drift keeps the room alive at ~30fps.
-      const t = now * .001;
-      camera.position.x += .05*Math.sin(t*.21);
-      camera.position.y += .035*Math.sin(t*.13+1.7);
-      camera.lookAt(0, 0, 0);
+    let travel = 1;
+    let elapsed = 0;
+    if (strikeAt) {
+      elapsed = (now - strikeAt) / 1000;
+      travel = strikeIntro + (1 - strikeIntro) * ease(elapsed / .46);
+      cameraAt(travel);
+      const push = ease((now - strikeAt - OPENING.pushMs) / (OPENING.pushEndMs - OPENING.pushMs));
+      closeup.copy(contact).add(OPENING.closeup);
+      camera.position.lerp(closeup, push);
+      // Once the lens is on the sheet the room is off-frame; hiding it keeps
+      // the close-up cheap on software renderers and slow phones.
+      room.visible = push < .62;
+      camera.lookAt(
+        T.MathUtils.lerp(cameraTarget.x, contact.x, push),
+        T.MathUtils.lerp(cameraTarget.y, contact.y, push),
+        T.MathUtils.lerp(cameraTarget.z, contact.z, push),
+      );
+      // The brush leaves the dish, turns to a writing angle and arcs over.
+      const carry = ease(elapsed / .72);
+      const lift = Math.sin(Math.PI * carry) * .36 + Math.sin(Math.PI * Math.min(1, elapsed / .18)) * .07 * (1 - carry);
+      brush.position.lerpVectors(rest, contact, carry);
+      brush.position.y += lift;
+      brush.quaternion.slerpQuaternions(restRotation, writingRotation, ease(elapsed / .6));
+      // A hair of nib pressure while the wash blooms, released as it lifts.
+      const press = ease((elapsed - .72) / .12) * (1 - ease((elapsed - 1.0) / .2));
+      brush.position.y -= .012 * press;
+      const liftOff = ease((elapsed - 1.02) / .34);
+      brush.position.y += .52 * liftOff;
+      brush.position.x += .1 * liftOff;
+    } else {
+      room.visible = true;
+      travel = began ? ease((now - start - OPENING.holdMs) / (OPENING.travelMs - OPENING.holdMs)) : 0;
+      if (began) cameraAt(travel);
+      else { cameraAt(0); }
     }
-    stain.age.value = Math.max(0,elapsed-1.24);
+    (scene.fog as T.FogExp2).density = T.MathUtils.lerp(OPENING.light.fogStart, OPENING.light.fogEnd, travel);
+    const inkAge = strikeAt ? elapsed - OPENING.contactMs / 1000 - OPENING.inkDelaySeconds : 0;
+    stain.age.value = Math.max(0, inkAge);
     stain.mark.visible = stain.age.value > 0;
-    stain.mark.position.set(contact.x,contact.y+.003,contact.z);
-    if (!strike && travel >= 1) locateLettering();
+    stain.mark.position.set(contact.x, contact.y + .003, contact.z);
+    setPaperFromCamera();
     renderer.render(scene, camera);
-    if (!ready && travel >= 1) { ready = true; onReady(); }
+    if (!settled && began && !strikeAt && travel >= 1) {
+      settled = true;
+      options.onSettled?.();
+    }
+    if (strikeAt && !blackSent && elapsed * 1000 >= OPENING.blackMs) {
+      blackSent = true;
+      options.onBlack?.();
+    }
+    if (!warmed) return;
     if (!visible) return;
-    if (strike) { if (elapsed < 2.95) frameId = requestAnimationFrame(draw); return; }
-    if (travel < 1) { frameId = requestAnimationFrame(draw); return; }
-    frameId = requestAnimationFrame(function idle(t) {
-      if (t - now >= 33) draw(t);
-      else frameId = requestAnimationFrame(idle);
-    });
+    if (strikeAt) {
+      if (elapsed * 1000 < OPENING.endMs) frameId = requestAnimationFrame(draw);
+      return;
+    }
+    if (!began || travel < 1) { frameId = requestAnimationFrame(draw); return; }
+    // Settled: no idle drift. A resize or a visibility change redraws once.
+    cancelAnimationFrame(frameId);
   }
+
   function resize() {
     if (disposed) return;
     const {clientWidth: w, clientHeight: h} = canvas;
     if (!w || !h) return;
-    camera.aspect = w/h; camera.updateProjectionMatrix();
-    const portrait = camera.aspect < .85;
-    table.rotation.y = portrait ? Math.PI / 2 : 0;
-    sheets.rotation.y = portrait ? Math.PI / 2 : 0;
-    book.position.set(portrait ? -.78 : -1.78, .104, portrait ? -1.02 : .10);
-    dish.position.set(portrait ? 1.40 : 2.34, 0, portrait ? -1.53 : -.87);
-    rest.copy(dish.position).add(new T.Vector3(-.05,.29,.40));
-    contact.set(portrait ? .05 : .42, .112, portrait ? .72 : .39);
-    if (!strike) brush.position.copy(rest);
-    renderer.setSize(w,h,false);
-    if (warmed) { renderer.shadowMap.needsUpdate = true; draw(performance.now()); }
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+    layout();
+    renderer.setSize(w, h, false);
+    lastPaper = '';
+    renderer.shadowMap.needsUpdate = true;
+    draw(performance.now());
   }
+  canvas.addEventListener('webglcontextlost', lose);
   const observer = new ResizeObserver(resize);
   observer.observe(canvas); resize();
+
   // Prewarm every shader before the first visible frame so the approach does
   // not hitch on program compilation; the loop starts only once warm.
   const warm = () => {
     if (disposed) return;
-    warmed = true;
+    warmed = false;
+    began = false;
+    settled = false;
+    cameraAt(0);
+    setPaperFromCamera();
     renderer.shadowMap.needsUpdate = true;
-    if (!visible) return;
-    if (!start && !strike) start = performance.now();
-    draw(performance.now());
-    onWarm?.();
+    renderer.render(scene, camera);
+    stain.mark.visible = false;
+    warmed = true;
+    options.onFirstFrame?.();
   };
   renderer.compileAsync(scene, camera).then(warm, warm);
+
   return {
-    visibility(value: boolean) { if (disposed) return; visible = value; if (value) { if (warmed) draw(performance.now()); } else cancelAnimationFrame(frameId); },
-    strike() {
-      if (disposed) return { x: 50, y: 50 };
-      strike = performance.now();
-      if (!start) start = strike - duration;
-      strikeIntro = ease((strike - start) / duration);
-      draw(strike);
-      const endCamera = camera.clone();
-      const height = cameraHeight();
-      endCamera.position.set(0, height, .72); endCamera.lookAt(0,0,0); endCamera.updateMatrixWorld();
-      const point = contact.clone().project(endCamera);
-      return { x: (point.x+1)*50, y: (1-point.y)*50 };
+    begin() {
+      if (disposed || began) return;
+      began = true;
+      warmed = true;
+      start = performance.now();
+      renderer.shadowMap.needsUpdate = true;
+      draw(start);
     },
-    reset() {
+    strike() {
+      if (disposed || !settled || strikeAt) return { x: 50, y: 50 };
+      strikeAt = performance.now();
+      strikeIntro = 1;
+      // The last second is an ink close-up ending in black; render it at a
+      // lower backing resolution so the fallback timer is not held up by fill.
+      renderer.setPixelRatio(.75);
+      renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+      draw(strikeAt);
+      const point = contact.clone().project(camera);
+      return { x: (point.x + 1) * 50, y: (1 - point.y) * 50 };
+    },
+    visibility(value: boolean) {
       if (disposed) return;
-      strike = 0; start = performance.now() - duration; brush.position.copy(rest); brush.quaternion.copy(restRotation); renderer.shadowMap.needsUpdate = true; draw(performance.now());
+      visible = value;
+      if (!value) {
+        pausedAt = performance.now();
+        cancelAnimationFrame(frameId);
+        return;
+      }
+      if (pausedAt && began) {
+        const paused = performance.now() - pausedAt;
+        start += paused;
+        if (strikeAt) strikeAt += paused;
+      }
+      pausedAt = 0;
+      if (warmed) draw(performance.now());
     },
     dispose() {
       if (disposed) return;
       disposed = true;
       observer.disconnect(); cancelAnimationFrame(frameId);
+      canvas.removeEventListener('webglcontextlost', lose);
       const geometries = new Set<T.BufferGeometry>(), materials = new Set<T.Material>();
       scene.traverse(obj => { if (obj instanceof T.Mesh) {
         geometries.add(obj.geometry);
@@ -362,6 +598,11 @@ export function createClassroom(
       }});
       geometries.forEach(g => g.dispose()); materials.forEach(m => m.dispose());
       reflections.dispose(); textures.forEach(t => t.dispose()); sun.shadow.dispose(); renderer.dispose();
-    }
+    },
   };
+
+  function lose(event: Event) {
+    event.preventDefault();
+    options.onContextLost?.(Boolean(strikeAt));
+  }
 }

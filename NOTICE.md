@@ -27,17 +27,13 @@ claim, and it is not an assumption that the project owns the file.
 | `wood-normal.webp` | WebP OpenGL normal map derived from the same Poly Haven scan, used as the desk normal map. | Same as `wood-grain.webp`. | Same as above; the file is loaded as `normalMap` in `src/components/classroom-scene.ts`. |
 | `copying-desk.webp` | Decorative overhead desk artwork for the first opening scene; it depicts no collection object. | Generated in-project with the built-in ImageGen tool, and the generation prompt is recorded. No third-party source and no separate licence are recorded. | `docs/delivery-031.md` (archived tag `archive-pre-hygiene-2026-11-25`); commit `06e13e4`, PR #19. |
 | `ink-wash.webp` | Procedural alpha ink wash for the ink bloom on the opening desk. | Project-made procedural texture. No third-party source and no separate licence are recorded. | `docs/delivery-031.md` ("The ink texture is a procedural alpha wash"); commit `06e13e4`, PR #19. |
-| `classroom-desk.webp` | Landscape static poster behind the WebGL classroom desk, shown before the canvas and when WebGL or motion is unavailable. | Who rendered the poster, with which tool, and under what terms is **not recorded**. The poster depicts the Shenlong crop; the PD-Art declaration above covers that crop, not the composite poster. | Introduced in commit `f4a629a` and re-rendered in `0f9e70a` (PR #26) and `38d73a6` (PR #29); `docs/source-audit.md`: "The two static desk posters also depict the crop." |
-| `classroom-portrait.webp` | Portrait static poster for the same desk, selected by `max-aspect-ratio: 17/20`. | Same as `classroom-desk.webp`; not recorded. | Same as above; selected in `src/components/opening-desk.css`. |
+| `opening-window-landscape.webp` | Landscape first frame at the classroom window, shown before the live scene and the same camera pose where the scene starts. | Rendered in-project on 2026-11-30 from the project's own Three.js classroom scene (`src/components/classroom-scene.ts`) with its credited `shenlong-opening.webp` crop; encoded to WebP with ffmpeg. No third-party source beyond the scene assets. | Task/PR 160; capture and scene parameters in the PR and `OPENING` in `classroom-scene.ts`. |
+| `opening-window-portrait.webp` | Portrait first frame for the same window pose, selected by `max-aspect-ratio: 17/20`. | Same in-project render as the landscape still. | Same as above. |
+| `opening-desk-landscape.webp` | Landscape settled desk still, used when the live scene is too slow, unavailable, or a tab returns to a settled desk. | Same in-project render of the same scene and settled camera. | Same as above; paper anchor measured from the capture in `OpeningDesk.tsx`. |
+| `opening-desk-portrait.webp` | Portrait settled desk still at phone DPR 2. | Same in-project render. | Same as above. |
 
 ### Rights still to establish
 
-- `classroom-desk.webp` and `classroom-portrait.webp`: the repository records them
-  as static renders of the same desk and states that they include the Shenlong
-  crop, but not their author, tool or terms. The maintainer must record the
-  creation method and licence, or replace them with a re-render whose provenance
-  is documented. The PD-Art status of the embedded crop does not license the
-  composite.
 - `copying-desk.webp` and `ink-wash.webp`: the repository records in-project
   generation, not a third-party rights holder. It does not state whether the
   generator's output terms allow redistribution under the repository licence.
