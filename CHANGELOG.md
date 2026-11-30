@@ -2,6 +2,24 @@
 
 This file records formal editions. Merging a checked change to `main` deploys the site, but only the maintainer decides when that work becomes a formal edition. The live site may therefore include changes newer than the first version section below; the interface shows both the edition and the revision it was built from.
 
+## Unreleased · 未发布
+
+## v2.0.0 · 2.0 版
+
+Edition prepared on 2026-11-30.
+
+Works, calligraphers, reading notes and physical witnesses now have direct page addresses. Their pages carry record-specific titles and can be read with JavaScript disabled. Existing hash bookmarks continue to resolve. An old Yan Qinli journey link opens the original stele record.
+
+### Reading and reuse
+
+- The [public knowledge JSON](https://yang963852.github.io/beitie-atlas/data/knowledge-v1.json) provides records and articles together in the existing `beitie-knowledge/1` format, with an added validation summary. The website loads record data and article text separately, so the witness workspace can open without downloading the articles.
+- Calligrapher pages derive their associated works and witnesses from the credits and guide links already recorded in the corpus. The source records preserve the roles, including copyists and colophon writers.
+- Single dates can omit the repeated ending year or month. The date templates reflect this shorthand.
+
+### Updating a person draft from an earlier download
+
+Copy your edits onto the latest person template or remove the `works` and `objects` frontmatter blocks from the person file before submitting it. The compiler now rejects those two fields on person files and derives the links instead. To propose a new association, document the credit on the relevant work or witness, or add a sourced guide link where appropriate. Reading notes still accept their own work and object fields. [Contribution guide](docs/CONTRIBUTE.zh-CN.md)
+
 ## v1.5.0 · 1.5 版
 
 The 1.5 edition makes the reading room a teaching library. Thirty-three works now carry a work guide that follows one evidence-led sequence — work, date and hand, text, script, witness, sources and a reading suggestion — across seal, clerical, regular, running and cursive script, so a reader can move from a teaching classic to its surviving object without changing method. The guide pages render those sections as one continuous reading layout.
@@ -17,10 +35,6 @@ The reading-notes index now uses the same catalogue as works and calligraphers: 
 - Eight running-and-cursive works join the library: 邓文原《章草书急就章卷》, 宋克《急就章》, 鲜于枢《行书杜工部行次昭陵诗卷》, 怀素《苦笋帖》, 杨凝式《夏热帖》, 傅山《草书孟浩然诗卷》, 祝允明《牡丹赋》 and 于右任《草书五言联》. Four calligrapher pages accompany them: 邓文原, 宋克, 傅山 and 于右任.
 
 Counts: 173 works, 188 physical witnesses, 59 people, 56 places, 373 sources, 128 events, 33 work guides and 28 notes. [Knowledge library](knowledge/README.md) · [Status report](docs/knowledge-status.md)
-
-## Unreleased · 未发布
-
-Changes merged to `main` after v1.5.0. The release owner moves them into the next edition; a contributor does not need to edit this file for every pull request.
 
 ## v1.4.1 · 1.4.1 版
 
