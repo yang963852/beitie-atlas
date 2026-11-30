@@ -118,6 +118,24 @@ const escapeAttribute = (value: string): string =>
 const escapeXmlText = (value: string): string =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+/**
+ * The SSR renderer resolves a `?url` import to its source path, while the built
+ * page must request the hashed file Vite emitted. Rewrite those source paths
+ * from the build manifest so prerendered media works before hydration as well.
+ */
+export function rewriteBundledAssets(
+  markup: string,
+  manifest: Record<string, { file?: string }>,
+  base: string,
+): string {
+  let html = markup;
+  for (const [key, entry] of Object.entries(manifest)) {
+    if (!key.startsWith('src/assets/') || !entry.file) continue;
+    html = html.split(base + key).join(base + entry.file);
+  }
+  return html;
+}
+
 /** The home page plus every stored page, each named by `publicUrl`. */
 export function sitemapXml(pages: readonly PrerenderPage[]): string {
   const urls = [publicUrl({ type: 'home' }), ...pages.map((page) => publicUrl(page.route))];

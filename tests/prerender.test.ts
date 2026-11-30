@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { readCompiledKnowledge } from '../scripts/lib/knowledge-compiler';
-import { injectPage, metadataFor, prerenderPages, sitemapXml } from '../scripts/lib/prerender';
+import {
+  injectPage,
+  metadataFor,
+  prerenderPages,
+  rewriteBundledAssets,
+  sitemapXml,
+} from '../scripts/lib/prerender';
 
 const compiled = readCompiledKnowledge(process.cwd());
 
@@ -73,6 +79,19 @@ describe('prerender page plan', () => {
     expect(html).toContain('<div id="root"><h1>记录 $&</h1></div>');
     expect(html).toContain('<p class="no-script-entry__title">碑帖之间</p>');
     expect(html).not.toContain('<h1 id="no-script-title">');
+  });
+
+  it('rewrites an SSR source asset path to the file Vite emitted', () => {
+    const manifest = {
+      'src/assets/shenlong-opening.webp': { file: 'assets/shenlong-opening-abc.webp' },
+      'src/components/Thing.tsx': { file: 'assets/Thing-abc.js' },
+    };
+    const html = rewriteBundledAssets(
+      '<img src="/beitie-atlas/src/assets/shenlong-opening.webp" />',
+      manifest,
+      '/beitie-atlas/',
+    );
+    expect(html).toBe('<img src="/beitie-atlas/assets/shenlong-opening-abc.webp" />');
   });
 
   it('refuses to inject into a shell without the placeholders', () => {

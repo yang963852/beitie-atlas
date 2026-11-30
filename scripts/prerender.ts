@@ -11,7 +11,13 @@ import { dirname, join } from 'node:path';
 import { createServer, type Manifest } from 'vite';
 import type { Route } from '../src/domain/route';
 import { readCompiledKnowledge } from './lib/knowledge-compiler';
-import { injectPage, metadataFor, prerenderPages, sitemapXml } from './lib/prerender';
+import {
+  injectPage,
+  metadataFor,
+  prerenderPages,
+  rewriteBundledAssets,
+  sitemapXml,
+} from './lib/prerender';
 
 // The browser hydrates a production bundle, so the server renderer must be the
 // production build too: the development renderer inserts markers the client
@@ -59,7 +65,7 @@ try {
     renderRoute(route: Route): string;
   };
   for (const page of pages) {
-    const markup = entry.renderRoute(page.route);
+    const markup = rewriteBundledAssets(entry.renderRoute(page.route), manifest, server.config.base);
     const file = join(dist, page.output);
     mkdirSync(dirname(file), { recursive: true });
     const type = page.route.type;
