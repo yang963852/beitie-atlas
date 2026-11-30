@@ -73,6 +73,19 @@ try {
     writeFileSync(file, injectPage(shell, markup, metadataFor(page.route, knowledge), styles), 'utf8');
     rendered += 1;
   }
+
+  // The opening desk is also a stored page: the question and its three doors
+  // are visible before the entry script runs, and a reader without JavaScript
+  // still gets them. The shell was read before any page was written, so this
+  // last write does not change the pages above.
+  const home: Route = { type: 'home' };
+  const homeMarkup = rewriteBundledAssets(entry.renderRoute(home), manifest, server.config.base);
+  writeFileSync(
+    join(dist, 'index.html'),
+    injectPage(shell, homeMarkup, metadataFor(home, knowledge)),
+    'utf8',
+  );
+  rendered += 1;
 } finally {
   await server.close();
 }

@@ -16,7 +16,6 @@ export const enStrings = {
   siteTitleEn: 'Between Steles',
   taglineLead: 'The work you practise from:',
   tagline: 'where is it kept today?',
-  enterCatalogue: 'Open the atlas',
   studyFilter: 'Filter by work category',
   studyLabels: { all: 'All', ...enVocab.study },
 
@@ -31,6 +30,21 @@ export const enStrings = {
   homeLead: 'From one model on the desk to a wider world of calligraphy.',
   homeLede: 'Discover history, learn to see beauty, and share what we learn and wonder.',
   motto: 'Everyone contributes for the benefit of others, and everyone benefits from what others share.',
+
+  /** The three doors on the opening desk, then the optional opening film. */
+  entryReadingRoom: 'Reading room',
+  entryReadingRoomHint: 'Works, calligraphers and reading notes',
+  entryAtlas: 'Atlas',
+  entryAtlasHint: 'Surviving objects and where they are held today',
+  entryChronology: 'Chronology',
+  entryChronologyHint: 'Works in chronological order',
+  watchOpening: 'Watch the ink fall',
+  watchOpeningNote: 'Classroom, brush and ink, then the atlas. About 8 seconds.',
+  preparingOpening: 'Preparing the opening…',
+  playingOpening: 'Playing the opening…',
+  skipOpening: 'Skip the opening',
+  openingFailed: 'The animated opening could not load. The atlas link still works.',
+  enterAtlas: 'Enter the atlas',
 
   sectionsLabel: 'Sections',
   resultsHeading: 'Records',

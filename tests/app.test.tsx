@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import App from '../src/App';
 import { getDataset } from '../src/domain/data';
 import { warmRoutes } from './warm-routes';
@@ -33,24 +33,33 @@ beforeAll(async () => {
 }, 120000);
 
 describe('application shell', () => {
-  it('waits for paper activation and the ink transition before entering the records', () => {
+  it('shows the question and three real doors before any film is requested', () => {
     renderApp(true);
-    const paper = screen.getByRole('link', { name: /案头所临，如今藏在何处[\s\S]*打开访碑图/ });
-    expect(paper.querySelector('.desk__words')?.textContent).toBe('案头所临，如今藏在何处');
-    // Without JavaScript the same link must reach the route the click opens.
-    expect(paper.getAttribute('href')).toBe('#/collections');
+    expect(screen.getByRole('heading', { name: '案头所临，如今藏在何处' })).toBeInTheDocument();
+    const doors = document.querySelector('.desk__entry') as HTMLElement;
+    expect(within(doors).getByRole('link', { name: /读帖/ }).getAttribute('href')).toBe('#/library');
+    expect(within(doors).getByRole('link', { name: /访碑/ }).getAttribute('href')).toBe('#/collections');
+    expect(within(doors).getByRole('link', { name: /编年/ }).getAttribute('href')).toBe('#catalogue');
+    // The optional film action carries the same destination for a reader
+    // without JavaScript, but it must not load the scene before it is chosen.
+    expect(screen.getByRole('link', { name: /观看落墨/ }).getAttribute('href')).toBe('#/collections');
     expect(document.querySelector('.desk__ink')).toBeNull();
-    vi.useFakeTimers();
-    try {
-      fireEvent.click(paper);
-      expect(document.querySelector('.desk__ink')).toHaveStyle({ left: '50%', top: '50%' });
-      expect(window.location.hash).toBe('');
-      act(() => vi.runAllTimers());
-      expect(document.activeElement).toBe(document.getElementById('catalogue'));
-      expect(window.location.hash).toBe('#/collections');
-    } finally {
-      vi.useRealTimers();
-    }
+  });
+
+  it('follows the atlas door immediately instead of waiting for an ink transition', () => {
+    renderApp(true);
+    fireEvent.click(
+      within(document.querySelector('.desk__entry') as HTMLElement)
+        .getByRole('link', { name: /访碑/ }),
+    );
+    expect(window.location.hash).toBe('#/collections');
+    expect(document.activeElement).toBe(document.getElementById('catalogue'));
+  });
+
+  it('sends the film action straight to the atlas when WebGL is unavailable', () => {
+    renderApp(true);
+    fireEvent.click(screen.getByRole('link', { name: /观看落墨/ }));
+    expect(window.location.hash).toBe('#/collections');
   });
 
   it('opens the depicted witness from the desk credit', () => {

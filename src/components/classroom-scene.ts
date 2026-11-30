@@ -32,7 +32,13 @@ export function loadDeskAssets(): Promise<DeskAssets> {
   return assetsPromise;
 }
 
-export function createClassroom(canvas: HTMLCanvasElement, onReady: () => void, assets: DeskAssets) {
+export function createClassroom(
+  canvas: HTMLCanvasElement,
+  onReady: () => void,
+  assets: DeskAssets,
+  /** Called once the first frame has been drawn; the film fades in then. */
+  onWarm?: () => void,
+) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'low-power' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
   renderer.shadowMap.enabled = true;
@@ -231,6 +237,7 @@ export function createClassroom(canvas: HTMLCanvasElement, onReady: () => void, 
   scene.add(sun);
   let start = 0, strike = 0, strikeIntro = 0, frameId = 0, ready = false, warmed = false;
   let visible = true;
+  let disposed = false;
   const duration = 3200;
   const closeup = new T.Vector3();
   const textAnchor = new T.Vector3();
@@ -250,6 +257,7 @@ export function createClassroom(canvas: HTMLCanvasElement, onReady: () => void, 
     return Math.max(4.5, width / camera.aspect) / (2 * Math.tan(T.MathUtils.degToRad(camera.fov / 2)));
   }
   function draw(now: number) {
+    if (disposed) return;
     cancelAnimationFrame(frameId);
     const elapsed = strike ? (now - strike) / 1000 : 0;
     const travel = strike ? strikeIntro + (1 - strikeIntro) * ease(elapsed / .46) : ease((now - start) / duration);
@@ -296,6 +304,7 @@ export function createClassroom(canvas: HTMLCanvasElement, onReady: () => void, 
     });
   }
   function resize() {
+    if (disposed) return;
     const {clientWidth: w, clientHeight: h} = canvas;
     if (!w || !h) return;
     camera.aspect = w/h; camera.updateProjectionMatrix();
@@ -315,16 +324,19 @@ export function createClassroom(canvas: HTMLCanvasElement, onReady: () => void, 
   // Prewarm every shader before the first visible frame so the approach does
   // not hitch on program compilation; the loop starts only once warm.
   const warm = () => {
+    if (disposed) return;
     warmed = true;
     renderer.shadowMap.needsUpdate = true;
     if (!visible) return;
     if (!start && !strike) start = performance.now();
     draw(performance.now());
+    onWarm?.();
   };
   renderer.compileAsync(scene, camera).then(warm, warm);
   return {
-    visibility(value: boolean) { visible = value; if (value) { if (warmed) draw(performance.now()); } else cancelAnimationFrame(frameId); },
+    visibility(value: boolean) { if (disposed) return; visible = value; if (value) { if (warmed) draw(performance.now()); } else cancelAnimationFrame(frameId); },
     strike() {
+      if (disposed) return { x: 50, y: 50 };
       strike = performance.now();
       if (!start) start = strike - duration;
       strikeIntro = ease((strike - start) / duration);
@@ -335,8 +347,13 @@ export function createClassroom(canvas: HTMLCanvasElement, onReady: () => void, 
       const point = contact.clone().project(endCamera);
       return { x: (point.x+1)*50, y: (1-point.y)*50 };
     },
-    reset() { strike = 0; start = performance.now() - duration; brush.position.copy(rest); brush.quaternion.copy(restRotation); renderer.shadowMap.needsUpdate = true; draw(performance.now()); },
+    reset() {
+      if (disposed) return;
+      strike = 0; start = performance.now() - duration; brush.position.copy(rest); brush.quaternion.copy(restRotation); renderer.shadowMap.needsUpdate = true; draw(performance.now());
+    },
     dispose() {
+      if (disposed) return;
+      disposed = true;
       observer.disconnect(); cancelAnimationFrame(frameId);
       const geometries = new Set<T.BufferGeometry>(), materials = new Set<T.Material>();
       scene.traverse(obj => { if (obj instanceof T.Mesh) {
