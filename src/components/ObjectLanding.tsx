@@ -8,7 +8,7 @@
  */
 import { BUILD_STAMP } from '../domain/version';
 import { getObject } from '../domain/data';
-import { href, type Route } from '../domain/route';
+import { contentHref, type Route } from '../domain/route';
 import { useLocale } from '../i18n';
 import { useDocumentMetadata } from '../i18n/document';
 import { ObjectDetail } from './ObjectDetail';
@@ -31,7 +31,7 @@ export function ObjectLanding({ route }: { route: Route }) {
                 {locale === 'zh' ? '没有找到这条实物记录' : 'This object record was not found'}
               </h2>
               <p className="detail-empty__body">
-                <a href={href({ type: 'library' })}>
+                <a href={contentHref({ type: 'library' })}>
                   {locale === 'zh' ? '返回读帖' : 'Back to the reading room'}
                 </a>
               </p>
@@ -40,7 +40,7 @@ export function ObjectLanding({ route }: { route: Route }) {
         </section>
       </main>
       <footer className="footer">
-        <a href={href({ type: 'library' })}>{locale === 'zh' ? '读帖' : 'Reading room'}</a>
+        <a href={contentHref({ type: 'library' })}>{locale === 'zh' ? '读帖' : 'Reading room'}</a>
         <span className="footer__note">{BUILD_STAMP[locale]}</span>
       </footer>
     </div>

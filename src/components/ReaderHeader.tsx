@@ -1,3 +1,4 @@
+import { contentHref } from '../domain/route';
 import { useLocale } from '../i18n';
 import { LocaleSwitch } from './LocaleSwitch';
 
@@ -22,11 +23,11 @@ export function ReaderHeader({ active }: { active?: SiteSection }) {
       <LocaleSwitch />
     </header>
     <nav className="reader-sections" aria-label={strings.sectionsLabel}>
-      <a href="#/collections" aria-current={active === 'collections' ? 'page' : undefined}>{zh ? '访碑' : 'Atlas'}</a>
-      <a href="#catalogue" aria-current={active === 'catalogue' ? 'page' : undefined}>{zh ? '编年' : 'Chronology'}</a>
-      <a href="#/library" aria-current={active === 'library' ? 'page' : undefined}>{zh ? '读帖' : 'Reading room'}</a>
-      <a href="#/about" aria-current={active === 'about' ? 'page' : undefined}>{strings.navAbout}</a>
-      <a href="#/join" aria-current={active === 'join' ? 'page' : undefined}>{strings.navJoin}</a>
+      <a href={contentHref({ type: 'collections' })} aria-current={active === 'collections' ? 'page' : undefined}>{zh ? '访碑' : 'Atlas'}</a>
+      <a href={contentHref({ type: 'catalogue' })} aria-current={active === 'catalogue' ? 'page' : undefined}>{zh ? '编年' : 'Chronology'}</a>
+      <a href={contentHref({ type: 'library' })} aria-current={active === 'library' ? 'page' : undefined}>{zh ? '读帖' : 'Reading room'}</a>
+      <a href={contentHref({ type: 'about' })} aria-current={active === 'about' ? 'page' : undefined}>{strings.navAbout}</a>
+      <a href={contentHref({ type: 'join' })} aria-current={active === 'join' ? 'page' : undefined}>{strings.navJoin}</a>
     </nav>
   </>;
 }

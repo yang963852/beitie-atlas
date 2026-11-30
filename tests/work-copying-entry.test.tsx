@@ -40,8 +40,8 @@ describe('work copying entry', () => {
     expect(within(disclosure).getByRole('link', { name: /颜勤礼碑（原石）/ })).toHaveAttribute('href', '#/transmission/yan-qinli-original-stele');
     expect(disclosure.textContent).toContain('原石');
     expect(disclosure.textContent).toContain('779年');
-    expect(within(disclosure).getByRole('link', { name: '从一个「故」字读《颜勤礼碑》' })).toHaveAttribute('href', '#/note/yan-qinli-story');
-    expect(within(disclosure).getByRole('link', { name: '颜真卿' })).toHaveAttribute('href', '#/person/yan-zhenqing');
+    expect(within(disclosure).getByRole('link', { name: '从一个「故」字读《颜勤礼碑》' })).toHaveAttribute('href', '/note/yan-qinli-story/');
+    expect(within(disclosure).getByRole('link', { name: '颜真卿' })).toHaveAttribute('href', '/person/yan-zhenqing/');
   });
 
   it('renders only witness details when no note or linked calligrapher exists', () => {
@@ -60,7 +60,7 @@ describe('work copying entry', () => {
     expect(within(disclosure).queryByRole('heading', { name: '实物要点' })).not.toBeInTheDocument();
     expect(within(disclosure).queryByRole('heading', { name: '细读笔记' })).not.toBeInTheDocument();
     expect(within(disclosure).getByRole('heading', { name: '书家' })).toBeVisible();
-    expect(within(disclosure).getByRole('link', { name: '钟繇' })).toHaveAttribute('href', '#/person/zhong-yao');
+    expect(within(disclosure).getByRole('link', { name: '钟繇' })).toHaveAttribute('href', '/person/zhong-yao/');
   });
 
   it('renders only a close-reading note when no witness or calligrapher exists', () => {
@@ -119,6 +119,6 @@ describe('work copying entry', () => {
     renderEntry(entry('jian-jizhi-biao'));
     fireEvent.click(screen.getByText('Before you copy this work'));
     expect(screen.getByRole('heading', { name: 'Calligraphers' })).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Zhong Yao' })).toHaveAttribute('href', '#/person/zhong-yao');
+    expect(screen.getByRole('link', { name: 'Zhong Yao' })).toHaveAttribute('href', '/person/zhong-yao/');
   });
 });

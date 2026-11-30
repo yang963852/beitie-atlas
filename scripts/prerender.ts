@@ -38,10 +38,33 @@ const knowledge = readCompiledKnowledge(root);
 const pages = prerenderPages(knowledge);
 
 const manifest = JSON.parse(readFileSync(join(dist, '.vite', 'manifest.json'), 'utf8')) as Manifest;
-// The HTML shell links the global stylesheet. Reader CSS belongs to the
-// lazy library chunk, so include it on these pages before any script runs.
-const libraryCss = manifest['src/components/KnowledgeLibrary.tsx']?.css;
-if (!libraryCss?.length) throw new Error('The built reading library stylesheet is missing.');
+// The HTML shell links the global stylesheet. Reader CSS belongs to the lazy
+// library chunks, so include it on these pages before any script runs. Vite can
+// put a shared import's CSS on a separate chunk instead of the source entry, so
+// walk the import graph rather than reading each entry's own `css` field.
+function cssClosure(keys: string[]): string[] {
+  const css = new Set<string>();
+  const seen = new Set<string>();
+  const visit = (key: string) => {
+    if (seen.has(key)) return;
+    seen.add(key);
+    const item = manifest[key];
+    if (!item) return;
+    for (const asset of item.css ?? []) css.add(asset);
+    // The HTML entry is listed as an import and already links the global
+    // stylesheet in the shell; following it would inject that stylesheet a
+    // second time under a different request mode.
+    for (const dependency of item.imports ?? []) if (dependency !== 'index.html') visit(dependency);
+  };
+  for (const key of keys) visit(key);
+  return [...css];
+}
+const libraryCss = cssClosure([
+  'src/components/library-parts.tsx',
+  'src/components/KnowledgeLibrary.tsx',
+  'src/components/LibraryIndex.tsx',
+]);
+if (!libraryCss.length) throw new Error('The built reading library stylesheet is missing.');
 
 // Removing the generated page trees first means a deleted record cannot leave
 // a stale page behind.

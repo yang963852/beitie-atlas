@@ -1,17 +1,19 @@
 import { render, waitFor } from '@testing-library/react';
 import App from '../src/App';
 
-type WarmRoute = 'workspace' | 'library' | 'timeline';
+type WarmRoute = 'workspace' | 'catalogue' | 'library' | 'timeline';
 
 const routeHashes: Record<WarmRoute, string> = {
   workspace: '#results',
-  library: '#/library',
+  catalogue: '#/library',
+  library: '#/work/yan-qinli-bei',
   timeline: '#catalogue',
 };
 
 /** A selector only the mounted route renders, never the loading fallback. */
 const routeMarkers: Record<WarmRoute, string> = {
   workspace: '#results',
+  catalogue: '.reading-room',
   library: '.reading-room',
   timeline: '.atlas-reader',
 };
@@ -23,7 +25,9 @@ const routeMarkers: Record<WarmRoute, string> = {
  * the only asynchronous one. Warming here lets the individual tests keep
  * asserting synchronously after `render`, as they did before route splitting.
  */
-export async function warmRoutes(routes: WarmRoute[] = ['workspace', 'library', 'timeline']) {
+export async function warmRoutes(
+  routes: WarmRoute[] = ['workspace', 'catalogue', 'library', 'timeline'],
+) {
   window.localStorage.clear();
   for (const route of routes) {
     window.history.replaceState(null, '', routeHashes[route]);

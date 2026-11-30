@@ -78,10 +78,12 @@ flowchart LR
   evidence["馆方目录、书目与编辑考证"] --> source["knowledge · 作者 Markdown 源稿"]
   source --> compiler["knowledge-compile · 只读编译器"]
   compiler --> iface["data/index/knowledge-v1.json"]
+  compiler --> catalogueIface["data/index/knowledge-catalogue-v1.json"]
   compiler --> gen["knowledge:generate · 生成供仓库阅读的目录"]
   gen --> index["knowledge/README 与 catalogue"]
   index -->|比对生成结果| check["check · 校验与测试"]
   iface --> check
+  catalogueIface --> check
   check -->|通过后打包| bundle["Vite · 只导入版本化接口"]
   bundle --> site["Pages 预览"]
   site -->|下载| read["浏览器按编号关联、筛选与展示"]
@@ -293,7 +295,7 @@ Three properties decided the shape, not fashion:
 
 | 已观察到的依赖 | 耦合与可能的影响 | 下次改动怎样验收 |
 | --- | --- | --- |
-| 浏览器只导入编译后的两份接口：`data/index/knowledge-v1.json`（记录、关系、counts、quality）与 `data/index/knowledge-articles-v1.json`（文章）；命令行、生成目录和正式检查从 `knowledge/` 源稿重新编译同一套字段。公开 `public/data/knowledge-v1.json` 仍是合并的完整版。[浏览器边界](../src/domain/data.ts) · [编译器](../scripts/lib/knowledge-compiler.ts) · [严格检查](../scripts/lib/release-gate.ts) | 数据形状是跨层契约，耦合高。接口让网页不依赖作者文件；新增字段须同时改 schema、编译器、校验和消费方。 | 用同一件实物核对命令行、生成目录和网页；改一篇 Markdown 后确认所有引用处同步。记录首访传输字节及打开详情耗时。 |
+| 浏览器只导入编译后的三份接口：`data/index/knowledge-v1.json`（记录、关系、counts、quality）、`data/index/knowledge-articles-v1.json`（文章）与 `data/index/knowledge-catalogue-v1.json`（目录显示与搜索索引）；命令行、生成目录和正式检查从 `knowledge/` 源稿重新编译同一套字段。公开 `public/data/knowledge-v1.json` 仍是合并的完整版。[浏览器边界](../src/domain/data.ts) · [目录索引](../src/domain/catalogue.ts) · [编译器](../scripts/lib/knowledge-compiler.ts) · [严格检查](../scripts/lib/release-gate.ts) | 数据形状是跨层契约，耦合高。接口让网页不依赖作者文件；新增字段须同时改 schema、编译器、校验和消费方。 | 用同一件实物核对命令行、生成目录和网页；改一篇 Markdown 后确认所有引用处同步。记录首访传输字节及打开详情耗时。 |
 | 作品阅读、实物检索、年代页共享档案，却各自处理搜索范围、网址和界面状态。[实物搜索](../src/domain/search.ts) · [知识库搜索](../src/domain/library.ts) · [年代页](../src/components/AtlasTimeline.tsx) | 页面间通过网址和稳定编号协作，耦合中等。改名、修改筛选或返回逻辑可能影响旧链接；两个搜索的查找对象不同。 | 从书家到作品，再到实物；复制链接刷新，浏览器后退，用键盘回到原处。分别用书家名与实物馆藏名检查预期结果。 |
 | 地图面板借适配器调用天地图；历史点位与实物事件共用参照地点字段，不另设专用 JSON。[普通地图](../src/components/MapPanel.tsx) · [历史点位](../src/components/HistoryPoints.tsx) | 地点规则与地图服务之间耦合较低；事件与参照地标共享字段，重复维护风险已降低。 | 对同一个地点检查无键、脚本失败、瓦片失败和文字入口；新增地图视图时先确认事件已有 `referencePlace` 和可引用坐标。 |
 | 作品署名、实物级摹写/题跋署名、文章中的人物编号、人物间具名关系与 claim 各有来源；生成目录与网页共读编译接口。[资料类型](../src/domain/types.ts) · [作者格式](../scripts/lib/knowledge-schema.ts) | 姓名与人物身份之间存在编辑判断。仅按同名自动连线会把不同人混在一起；claim 让意见与事实分开，但增加录入成本。 | 需要合并身份时列出受影响的引用与旧链接，人工核对角色及来源。生成目录与网页都应能追到同一证据。 |
@@ -344,6 +346,7 @@ ADR 是一张保留取舍理由的决策单。以后 Agent 提议“上数据库
 | ADR-009 · 编译接口按记录与文章拆分，已实施 | 文章正文占接口约三分之一，访碑工作台从不渲染文章，却因 `data.ts` 依赖文章模块把正文一起下载，移动端首屏因此多出数百 KiB。可选维持单文件、拆成两份，或引入后端裁剪。 | 编译器写 `data/index/knowledge-v1.json`（记录、关系、counts、quality）与 `data/index/knowledge-articles-v1.json`（文章）；`data.ts` 只读记录，`knowledge.ts` 读文章并从 `data.ts` 取关系。公开 `public/data/knowledge-v1.json` 仍由两份合并成拆分前的完整形状，外部契约字节不变。 | 两份产物须同时校验，消费脚本要读两份；访碑记录 chunk gzip 由 581.9 降至 325.0 KiB。若外部消费者需要分包版本，或文章继续膨胀，再评估公开格式迁移。[编译器](../scripts/lib/knowledge-compiler.ts) · [浏览器边界](../src/domain/data.ts) · [文章边界](../src/domain/knowledge.ts) |
 | ADR-010 · 记录页增量预渲染，试点已实施 | 单页 hash 应用让无 JavaScript 的读者、分享卡与爬虫只能拿到全站通用标题；逐路由 title 只解决了浏览器标签。可选保持现状、预渲染后 hydrate，或生成不交互的静态页。 | 构建后按路由表为 448 条记录与 `library`/`about`/`join` 生成 451 页：`renderToString` 写入真实标题、description、og、JSON-LD 与中文正文，客户端 `hydrateRoot` 接管。对象页首屏用轻量 `ObjectLanding`，首次站内导航恢复完整工作台；中文默认，存有英文偏好的访问改为客户端渲染。hash 链接不变，具名 hash 优先于静态路径。 | 构建增加约 3–6 秒，`dist/` 增加约 4.8 MB；需要维护 SSR 守卫与两条路由入口。若 hydration 出现警告、构建或体积超出预算、或爬虫仍拿不到正文，则回退到单页应用。[预渲染脚本](../scripts/prerender.ts) · [服务端入口](../src/server-entry.tsx) · [客户端入口](../src/main.tsx) |
 | ADR-011 · 正式包不再携带预览专属代码，已实施 | `isReleaseBuild` 在模块初始化时读 DOM `<meta>`，打包器无法折叠常量，颜勤礼专题旅程、草稿提示与反馈入口因此留在正式包。可选保留运行时判断、只删界面文案，或按构建模式彻底移除。 | `isReleaseBuild` 改为只由 `import.meta.env.VITE_RELEASE_MODE` 推导；正式包删除 `JourneyMap`、`YanQinliStory`、旅程链接、草稿徽标与提示；`ContributionPanel` 改为按需加载；`<meta name="beitie-build-mode">` 仍由 Vite 写入，供 `release.ts` 核验产物。 | 旧旅程 hash 回退到对应实物记录；预览功能若将来需要，另设明确入口而不是恢复失效分支。[构建模式](../src/domain/build.ts) · [发布检查](../scripts/release.ts) |
+| ADR-012 · 目录索引与记录正文分开，已实施 | 读帖目录页只显示题名、时代与摘要，却与记录页共用完整阅读界面，首访目录要下载整库正文与出处组件，静态目录页传输约 727 KiB。可选维持共用、为目录另设服务端裁剪，或由编译器写一份轻量索引。 | 编译器在记录与文章之外写 `data/index/knowledge-catalogue-v1.json`，字段限于题名、时代、摘要与预计算的搜索字段；目录页只导入该文件，记录页仍按需加载完整记录与文章。搜索字段复用 `matchesQuery` 的同一字段表，目录与完整库的匹配结果由测试逐条比对。内容链接改用 `contentHref`：已有静态页的记录链接真实路径，普通左键在应用内接管，新标签与无 JavaScript 仍打开预渲染页。 | 目录首访传输 727 KiB → 149.6 KiB，首页进入目录新增 634,440 B → 42,198 B（本地生产构建，桌面中位数）；打开记录仍需约 740 KiB，这是读正文的既有成本。若搜索需覆盖正文或相关度排序，索引要扩字段或改回全文加载。[编译器](../scripts/lib/knowledge-compiler.ts) · [轻量目录](../src/domain/catalogue.ts) · [目录页](../src/components/LibraryIndex.tsx) |
 
 ## Primary technical references
 

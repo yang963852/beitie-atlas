@@ -1,8 +1,9 @@
-import { Component, lazy, Suspense, useEffect, useState, type ComponentType, type ErrorInfo, type ReactNode } from 'react';
+import { Component, lazy, Suspense, useEffect, useRef, useState, type ComponentType, type ErrorInfo, type ReactNode } from 'react';
 import { OpeningDesk } from './components/OpeningDesk';
 import { ProjectPage, type ProjectPageKind } from './components/ProjectPage';
 import { ReaderHeader } from './components/ReaderHeader';
-import { href, navigate, useRoute, type Route } from './domain/route';
+import { href, navigate, parsePublicPath, storedPathFor, useRoute, type Route } from './domain/route';
+import { RouteHistoryContext } from './domain/route-history';
 import { BUILD_STAMP } from './domain/version';
 import { LocaleProvider, useLocale, type Locale } from './i18n';
 
@@ -15,6 +16,9 @@ import { LocaleProvider, useLocale, type Locale } from './i18n';
 const AtlasWorkspace = lazy(() => import('./AtlasApp'));
 const AtlasTimeline = lazy(() =>
   import('./components/AtlasTimeline').then((module) => ({ default: module.AtlasTimeline })),
+);
+const KnowledgeCatalogue = lazy(() =>
+  import('./components/LibraryIndex').then((module) => ({ default: module.KnowledgeCatalogue })),
 );
 const KnowledgeLibrary = lazy(() =>
   import('./components/KnowledgeLibrary').then((module) => ({ default: module.KnowledgeLibrary })),
@@ -31,6 +35,7 @@ const ObjectLandingView = lazy(() =>
 export interface CorpusViews {
   workspace?: ComponentType<{ route: Route }>;
   timeline?: ComponentType<{ route: Route }>;
+  catalogue?: ComponentType<{ route: Route }>;
   library?: ComponentType<{ route: Route }>;
   objectLanding?: ComponentType<{ route: Route }>;
 }
@@ -38,15 +43,16 @@ export interface CorpusViews {
 const LAZY_VIEWS: CorpusViews = {
   workspace: AtlasWorkspace,
   timeline: AtlasTimeline,
+  catalogue: KnowledgeCatalogue,
   library: KnowledgeLibrary,
   objectLanding: ObjectLandingView,
 };
 
 /** Which lazy view owns each route; an unknown hash lands on the workspace. */
-const ROUTE_VIEW: Partial<Record<Route['type'], 'project' | 'home' | 'timeline' | 'library'>> = {
+const ROUTE_VIEW: Partial<Record<Route['type'], 'project' | 'home' | 'timeline' | 'catalogue' | 'library'>> = {
   home: 'home', about: 'project', join: 'project',
   collections: 'timeline', catalogue: 'timeline', folio: 'timeline', transmission: 'timeline',
-  library: 'library', work: 'library', person: 'library', note: 'library',
+  library: 'catalogue', work: 'library', person: 'library', note: 'library',
 };
 
 /**
@@ -126,6 +132,16 @@ function Reader({
   const liveRoute = useRoute();
   const route = routeOverride ?? liveRoute;
   const [staticLanding, setStaticLanding] = useState(landing);
+  // The catalogue and the record are separate lazy views now, so the reader's
+  // previous address survives the unmount in a ref scoped to this app. A new
+  // remount (reload or new tab) starts with no history, as a new visit should.
+  const previousRoute = useRef<Route | null>(null);
+  const shownRoute = useRef<Route | null>(null);
+  if (shownRoute.current === null) shownRoute.current = route;
+  else if (href(shownRoute.current) !== href(route)) {
+    previousRoute.current = shownRoute.current;
+    shownRoute.current = route;
+  }
 
   useEffect(() => {
     if (!staticLanding) return;
@@ -137,6 +153,26 @@ function Reader({
       window.removeEventListener('popstate', leave);
     };
   }, [staticLanding]);
+
+  // Content links carry a real stored address so a new tab, a refresh or a
+  // reader without JavaScript lands on the prerendered page. A plain click
+  // stays in the app: push the same address and let the route update.
+  useEffect(() => {
+    const follow = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0
+        || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const anchor = (event.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
+      if (!anchor || anchor.target || anchor.hasAttribute('download')) return;
+      const url = new URL(anchor.href, window.location.href);
+      if (url.origin !== window.location.origin || url.hash) return;
+      const next = parsePublicPath(url.pathname);
+      if (!next || storedPathFor(next) == null) return;
+      event.preventDefault();
+      navigate(next);
+    };
+    document.addEventListener('click', follow);
+    return () => document.removeEventListener('click', follow);
+  }, []);
 
   const view = ROUTE_VIEW[route.type] ?? 'workspace';
   if (view === 'project') return <ProjectPage page={route.type as ProjectPageKind} />;
@@ -150,6 +186,7 @@ function Reader({
     </main>;
   }
   const Timeline = views.timeline ?? AtlasTimeline;
+  const Catalogue = views.catalogue ?? KnowledgeCatalogue;
   const Library = views.library ?? KnowledgeLibrary;
   const Workspace = views.workspace ?? AtlasWorkspace;
   const Landing = views.objectLanding ?? ObjectLandingView;
@@ -158,9 +195,11 @@ function Reader({
     ? <Landing route={route} />
     : view === 'timeline'
       ? <Timeline route={route} />
-      : view === 'library'
-        ? <Library route={route} />
-        : <Workspace route={route} />;
+      : view === 'catalogue'
+        ? <Catalogue route={route} />
+        : view === 'library'
+          ? <Library route={route} />
+          : <Workspace route={route} />;
   // A prerendered page hydrates an eagerly supplied view. Keeping a Suspense
   // boundary around it would make React expect fallback markers the static
   // markup never had, so the boundary is only used for a lazy view.
@@ -168,12 +207,16 @@ function Reader({
     ? Boolean(views.objectLanding)
     : view === 'timeline'
       ? Boolean(views.timeline)
-      : view === 'library'
-        ? Boolean(views.library)
-        : Boolean(views.workspace);
+      : view === 'catalogue'
+        ? Boolean(views.catalogue)
+        : view === 'library'
+          ? Boolean(views.library)
+          : Boolean(views.workspace);
   return (
     <RouteErrorBoundary locale={locale}>
-      {eager ? content : <Suspense fallback={<RouteFallback />}>{content}</Suspense>}
+      <RouteHistoryContext.Provider value={previousRoute.current}>
+        {eager ? content : <Suspense fallback={<RouteFallback />}>{content}</Suspense>}
+      </RouteHistoryContext.Provider>
     </RouteErrorBoundary>
   );
 }

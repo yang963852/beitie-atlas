@@ -18,7 +18,11 @@ if (!rootElement) {
  * views for the pages whose tree is already eager.
  */
 async function viewsForPrerenderedPage(route: Route): Promise<CorpusViews | undefined> {
-  if (route.type === 'work' || route.type === 'person' || route.type === 'note' || route.type === 'library') {
+  if (route.type === 'library') {
+    const { KnowledgeCatalogue } = await import('./components/LibraryIndex');
+    return { catalogue: KnowledgeCatalogue };
+  }
+  if (route.type === 'work' || route.type === 'person' || route.type === 'note') {
     const { KnowledgeLibrary } = await import('./components/KnowledgeLibrary');
     return { library: KnowledgeLibrary };
   }

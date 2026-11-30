@@ -1,7 +1,8 @@
+import { catalogueSearchFields, type CatalogueNames } from './catalogue';
 import { getDataset } from './data';
 import { dateSortValue } from './dates';
 import { dynastyOrder } from './dynasties';
-import { href } from './route';
+import { contentHref } from './route';
 import { knowledgeArticles, type KnowledgeArticle, type KnowledgeKind, type NoteCategory } from './knowledge';
 import { matchesTerms } from './search';
 import type { Work } from './types';
@@ -16,7 +17,7 @@ export interface LibraryEntry {
 }
 
 export const libraryHref = ({ kind, id }: Pick<LibraryEntry, 'kind' | 'id'>) =>
-  href(kind === 'works' ? { type: 'work', id } : kind === 'people' ? { type: 'person', id } : { type: 'note', id });
+  contentHref(kind === 'works' ? { type: 'work', id } : kind === 'people' ? { type: 'person', id } : { type: 'note', id });
 
 const byKey = new Map<string, LibraryEntry>();
 const dataset = getDataset();
@@ -72,41 +73,38 @@ export const libraryNotes = libraryEntries
     noteCategoryOrder.indexOf(a.guide!.category!) - noteCategoryOrder.indexOf(b.guide!.category!) ||
     (a.guide!.order ?? Infinity) - (b.guide!.order ?? Infinity));
 
-export function noteDisplayTitle(title: string): string {
-  return title
-    .replace(/^\d+｜(?:专题|阅读路径)[：:]\s*/, '')
-    .replace(/^\d+\s+—\s+(?:Topic|Reading Path):\s*/i, '');
-}
+export { noteDisplayTitle, noteExcerpt } from './catalogue';
 
-export function noteExcerpt(body: string, maxLength: number): string {
-  const paragraph = body.trim().split(/\n\s*\n/)[0] ?? '';
-  const plain = paragraph
-    .replace(/!\[([^\]]*)\]\([^)]*\)/g, '')
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-    .replace(/[*_`>#]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-  const characters = Array.from(plain);
-  return characters.length > maxLength ? characters.slice(0, maxLength).join('').trimEnd() + '…' : plain;
-}
+/**
+ * Names the full records already hold, in the shape the shared search-field
+ * builder expects. The light catalogue builds the same fields at compile time;
+ * a parity test compares the two implementations.
+ */
+const searchNames: CatalogueNames = {
+  people: new Map(libraryEntries
+    .filter((entry) => entry.kind === 'people')
+    .map((entry) => [entry.id, {
+      titleZh: entry.titleZh,
+      titleEn: entry.titleEn,
+      aliases: entry.guide?.aliases ?? [],
+    }])),
+  works: new Map(dataset.works.map((work) => [work.id, {
+    titleZh: work.titles.zh,
+    titleEn: work.titles.en,
+    aliases: work.aliases,
+    attribution: work.attribution,
+  }])),
+};
 
 export function matchesQuery(entry: LibraryEntry, query: string): boolean {
-  const names = [
-    entry.titleZh, entry.titleEn, entry.id,
-    ...(entry.work?.aliases ?? []), ...(entry.guide?.aliases ?? []),
-  ];
-  for (const person of entry.work?.attribution ?? []) names.push(person.name, person.nameEn ?? '');
-  for (const id of entry.guide?.people ?? []) {
-    const person = findEntry('people', id);
-    if (person) {
-      names.push(person.titleZh, person.titleEn, ...(person.guide?.aliases ?? []));
-    }
-  }
-  for (const id of entry.guide?.works ?? []) {
-    const work = worksById.get(id);
-    if (!work) continue;
-    names.push(work.titles.zh, work.titles.en, ...work.aliases);
-    for (const person of work.attribution) names.push(person.name, person.nameEn ?? '');
-  }
-  return matchesTerms(names, query);
+  return matchesTerms(catalogueSearchFields({
+    titleZh: entry.titleZh,
+    titleEn: entry.titleEn,
+    id: entry.id,
+    workAliases: entry.work?.aliases,
+    workAttribution: entry.work?.attribution,
+    guideAliases: entry.guide?.aliases,
+    guidePeople: entry.guide?.people,
+    guideWorks: entry.guide?.works,
+  }, searchNames), query);
 }

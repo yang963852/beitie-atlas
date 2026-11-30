@@ -5,7 +5,7 @@ import { ResultsList } from './components/ResultsList';
 import { isReleaseBuild } from './domain/build';
 import { APP_VERSION, BUILD_DATE, BUILD_REVISION, BUILD_STAMP } from './domain/version';
 import { getDataset, getObject, getQuality } from './domain/data';
-import { currentRoute, href, type Route, type SectionId } from './domain/route';
+import { contentHref, currentRoute, href, type Route, type SectionId } from './domain/route';
 import type { StudyFilter } from './domain/types';
 import { filterObjects } from './domain/search';
 import { useLocale } from './i18n';
@@ -387,7 +387,7 @@ export default function AtlasApp({ route }: { route: Route }) {
       </Suspense> : null}
 
       <footer className="footer">
-        <a href={href({ type: 'library' })}>{locale === 'zh' ? '读帖' : 'Reading room'}</a>
+        <a href={contentHref({ type: 'library' })}>{locale === 'zh' ? '读帖' : 'Reading room'}</a>
         <span className="footer__note">{BUILD_STAMP[locale]}</span>
         {!isReleaseBuild && <a href="https://github.com/yang963852/beitie-atlas/issues/new?template=beta-feedback.yml">{locale === 'zh' ? '提交反馈' : 'Feedback'}</a>}
         <p className="footer__note">{strings.footerNote}</p>

@@ -37,7 +37,7 @@ describe('application shell', () => {
     renderApp(true);
     expect(screen.getByRole('heading', { name: '案头所临，如今藏在何处' })).toBeInTheDocument();
     const doors = document.querySelector('.desk__entry') as HTMLElement;
-    expect(within(doors).getByRole('link', { name: /读帖/ }).getAttribute('href')).toBe('#/library');
+    expect(within(doors).getByRole('link', { name: /读帖/ }).getAttribute('href')).toBe('/library/');
     expect(within(doors).getByRole('link', { name: /访碑/ }).getAttribute('href')).toBe('#/collections');
     expect(within(doors).getByRole('link', { name: /编年/ }).getAttribute('href')).toBe('#catalogue');
     // The optional film action carries the same destination for a reader
@@ -65,7 +65,7 @@ describe('application shell', () => {
   it('opens the depicted witness from the desk credit', () => {
     renderApp(true);
     fireEvent.click(screen.getByRole('link', { name: /帖影/ }));
-    expect(window.location.hash).toBe('#/object/witness-lanting');
+    expect(window.location.pathname).toBe('/object/witness-lanting/');
     expect(document.activeElement).toBe(document.getElementById('detail'));
     expect(within(screen.getByRole('article')).getByRole('heading', {name: /神龙本/})).toBeVisible();
   });

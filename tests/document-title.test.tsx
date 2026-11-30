@@ -15,7 +15,7 @@ beforeEach(() => {
 });
 
 beforeAll(async () => {
-  await warmRoutes(['library', 'workspace']);
+  await warmRoutes(['catalogue', 'library', 'workspace']);
 }, 120000);
 
 describe('browser tab metadata', () => {

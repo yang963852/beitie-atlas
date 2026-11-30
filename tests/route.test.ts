@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readCompiledKnowledge } from '../scripts/lib/knowledge-compiler';
-import { currentRoute, href, matchesServedPath, navigate, parseHash, parsePath, storedPathFor, type Route } from '../src/domain/route';
+import { contentHref, currentRoute, href, matchesServedPath, navigate, parseHash, parsePath, parsePublicPath, storedPathFor, type Route } from '../src/domain/route';
 
 const compiled = readCompiledKnowledge(process.cwd());
 
@@ -58,20 +58,20 @@ describe('hash route table', () => {
     }
   });
 
-  it('pushes a route with its history state and notifies hash listeners', () => {
+  it('pushes a route with its history state and notifies route listeners', () => {
     const original = window.location.hash;
     try {
       window.history.replaceState(null, '', '#results');
       let changes = 0;
       const listener = () => { changes += 1; };
-      window.addEventListener('hashchange', listener);
+      window.addEventListener('popstate', listener);
       try {
         navigate({ type: 'transmission', id: 'witness-jizhi' }, { fromFolio: 'yan-qinli-bei' });
         expect(window.location.hash).toBe('#/transmission/witness-jizhi');
         expect(window.history.state).toEqual({ fromFolio: 'yan-qinli-bei' });
         expect(changes).toBe(1);
       } finally {
-        window.removeEventListener('hashchange', listener);
+        window.removeEventListener('popstate', listener);
       }
     } finally {
       window.history.replaceState(null, '', original);
@@ -128,6 +128,49 @@ describe('prerendered path routes', () => {
       expect(matchesServedPath(currentRoute())).toBe(false);
     } finally {
       window.history.replaceState(null, '', '/#results');
+    }
+  });
+});
+
+describe('stored public links', () => {
+  it('uses a real path where a page exists and keeps the hash fallback', () => {
+    expect(contentHref({ type: 'home' })).toBe('/');
+    expect(contentHref({ type: 'library' })).toBe('/library/');
+    // Only the default tab is prerendered; the other tabs keep the hash route.
+    expect(contentHref({ type: 'library', kind: 'people' })).toBe('#/library/people');
+    expect(contentHref({ type: 'library', kind: 'notes' })).toBe('#/library/notes');
+    expect(contentHref({ type: 'work', id: 'yan-qinli-bei' })).toBe('/work/yan-qinli-bei/');
+    expect(contentHref({ type: 'person', id: 'yan-zhenqing' })).toBe('/person/yan-zhenqing/');
+    expect(contentHref({ type: 'note', id: 'yan-qinli-story' })).toBe('/note/yan-qinli-story/');
+    expect(contentHref({ type: 'object', id: 'witness-lanting' })).toBe('/object/witness-lanting/');
+    expect(contentHref({ type: 'collections' })).toBe('#/collections');
+    expect(contentHref({ type: 'folio', id: 'lanting' })).toBe('#/folio/lanting');
+  });
+
+  it('parses a public pathname back to the same route', () => {
+    expect(parsePublicPath('/work/yan-qinli-bei/')).toEqual({ type: 'work', id: 'yan-qinli-bei' });
+    expect(parsePublicPath('/library/')).toEqual({ type: 'library' });
+    expect(parsePublicPath('/about/')).toEqual({ type: 'about' });
+    expect(parsePublicPath('/')).toEqual({ type: 'home' });
+  });
+
+  it('pushes the stored path for a record and notifies listeners', () => {
+    const original = window.location.href;
+    try {
+      window.history.replaceState(null, '', '/');
+      let changes = 0;
+      const listener = () => { changes += 1; };
+      window.addEventListener('popstate', listener);
+      try {
+        navigate({ type: 'work', id: 'yan-qinli-bei' });
+        expect(window.location.pathname).toBe('/work/yan-qinli-bei/');
+        expect(window.location.hash).toBe('');
+        expect(changes).toBe(1);
+      } finally {
+        window.removeEventListener('popstate', listener);
+      }
+    } finally {
+      window.history.replaceState(null, '', original);
     }
   });
 });

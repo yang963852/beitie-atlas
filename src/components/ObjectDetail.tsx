@@ -4,6 +4,7 @@ import { formatCoordinate } from '../domain/coordinates';
 import { getDataset, getPlace, getWork } from '../domain/data';
 import { formatDate } from '../domain/dates';
 import { dynastyLabel } from '../domain/dynasties';
+import { contentHref } from '../domain/route';
 import type { HistoricalDate, MediaItem, ObjectRecord, Place, Work } from '../domain/types';
 import { detectLang, pickText } from '../domain/text';
 import { useLocale } from '../i18n';
@@ -196,7 +197,7 @@ export function ObjectDetail({ object, onBack, onShowMap, onContribute }: Object
         {work ? (
           <p className="detail__work">
             <span className="detail__work-label">{strings.workLabel}</span>
-            <a href={'#/work/' + work.id} lang="zh-Hans">{work.titles.zh}</a>
+            <a href={contentHref({ type: 'work', id: work.id })} lang="zh-Hans">{work.titles.zh}</a>
             <span className="detail__attribution">{work.attribution
               .filter((entry) => entry.role === 'calligrapher' || entry.role === 'author-and-calligrapher')
               .map((entry) => attributionName(entry, locale)).join(' · ')}</span>
