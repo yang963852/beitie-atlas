@@ -8,6 +8,9 @@ dynastyId: tang
 dynastyQualifier: null
 # 日期只写有出处的部分。single 只写 dateStart（需要月份时写 dateMonth），
 # 不再重复写 dateEnd/dateEndMonth；dateMeaning 说明这个年份是创作、刊行还是补跋。
+# range 可只写一端：只有下界时省略 dateEnd，只有上界时把 dateStart 写 null。
+# 两端都空请用 dateKind: unknown；不要用空 range 表示“不详”，也不要据此写“至今”。
+# dateCertainty 必须显式写出，不能依赖默认值。
 dateKind: single
 dateStart: 779
 dateOriginal: 来源原文的年代写法

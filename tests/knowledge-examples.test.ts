@@ -105,7 +105,7 @@ describe('author-source migration safeguards', () => {
   });
 
   it('requires a traceable source and locator for an attributed claim', () => {
-    const claim = { id: 'sample', kind: 'source-report', predicate: 'year', value: 'unknown' };
+    const claim = { id: 'sample', kind: 'source-report', predicate: 'year', value: 'unknown', certainty: 'documented' };
     expect(() => readClaims([claim], 'claims')).toThrow('requires a source');
     expect(() => readClaims([{ ...claim, sources: ['test-source'] }], 'claims')).toThrow('locator');
   });

@@ -109,9 +109,9 @@ reviewNote: 还缺什么证据
 - ……（可省略译文，不要机器翻译）
 ```
 
-没有署名时写 `role: unknown`，不要留空。日期没有来源时留空并在待考说明，不猜年份。`dateKind: single` 只写 `dateStart`（有月份时加 `dateMonth`）；省略 `dateEnd` / `dateEndMonth` 时按同一天处理，其他 kind 要写明结束端，`null` 表示开放。
+没有署名时写 `role: unknown`，不要留空。日期没有来源时留空并在待考说明，不猜年份。`dateKind: single` 只写 `dateStart`（有月份时加 `dateMonth`），省略 `dateEnd` / `dateEndMonth` 时按同一天处理。`dateKind: range` 可以只写一端：只知下界时省略 `dateEnd`，只知上界时把 `dateStart` 写 `null`；两端都空请改用 `dateKind: unknown`，不要用空 range 表示“不详”，也不要把单边范围写成“至今”。`dateCertainty`、署名的 `certainty` 和事件的 `certainty` 都要显式选择，不能依赖默认值。
 
-新建、改题或调整审核状态可能使知识总目需要更新。编辑可在同一投稿 PR 运行 `npm run knowledge:compile && npm run knowledge:generate` 并提交生成结果；如果投稿人使用 Fork，由编辑与投稿人协商分支更新或关联整理 PR。你可以始终只用浏览器。
+新建、改题或调整审核状态可能使知识总目需要更新。编辑可在同一投稿 PR 运行 `npm run knowledge:build`（编译、生成目录、打包下载库）并提交生成结果；如果投稿人使用 Fork，由编辑与投稿人协商分支更新或关联整理 PR。你可以始终只用浏览器。
 
 ## 下载完整知识库，改一篇再提 PR
 

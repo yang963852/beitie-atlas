@@ -4,13 +4,13 @@ import App, { type CorpusViews } from './App';
 import { RootErrorBoundary } from './components/RootErrorBoundary';
 import { currentRoute, matchesServedPath, type Route } from './domain/route';
 import { initialLocale } from './i18n';
+import { showStartupFailure } from './startup-recovery';
 import './styles.css';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
-  throw new Error('Root element #root is missing from index.html.');
+  showStartupFailure(new Error('Root element #root is missing from index.html.'));
 }
-const container: HTMLElement = rootElement;
 
 /**
  * A prerendered page already carries Chinese markup. Load the same view chunk
@@ -29,7 +29,7 @@ async function viewsForPrerenderedPage(route: Route): Promise<CorpusViews | unde
   return undefined;
 }
 
-async function start(): Promise<void> {
+async function start(container: HTMLElement): Promise<void> {
   // A named hash can override the served path, and a saved English preference
   // can override the server's language. Both need a fresh client tree.
   const route = currentRoute();
@@ -49,4 +49,10 @@ async function start(): Promise<void> {
   }
 }
 
-void start();
+if (rootElement) {
+  void start(rootElement).catch((error: unknown) => {
+    // A failed dynamic chunk must not erase the prerendered reading text.
+    console.error('[beitie] startup failed', error);
+    showStartupFailure(error);
+  });
+}

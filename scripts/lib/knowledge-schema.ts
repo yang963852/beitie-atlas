@@ -114,7 +114,9 @@ export const EVENT_FIELDS = [
 /** Keys each entry under an object's `relationships:` may carry. */
 export const OBJECT_RELATIONSHIP_FIELDS = ['type', 'target', 'sources', 'note'] as const;
 /** Keys each entry under `media:` may carry. */
-export const MEDIA_FIELDS = ['id', 'asset', 'creator', 'sources', 'license', 'credit', 'rightsEvidence', 'acquiredAt'] as const;
+export const MEDIA_FIELDS = [
+  'id', 'asset', 'width', 'height', 'creator', 'sources', 'license', 'credit', 'rightsEvidence', 'acquiredAt',
+] as const;
 
 /** Template that documents each record type's field list, for error messages. */
 const FIELD_GUIDE: Readonly<Record<string, string>> = {
@@ -263,7 +265,12 @@ export function readDate(fields: Record<string, unknown>, prefix: string, at = '
   const key = (name: string) => at + flatKey(prefix, name);
   const kind = fields[flatKey(prefix, 'kind')];
   if (typeof kind !== 'string' || !DATE_KINDS.has(kind as DateKind)) throw new Error(key('kind') + ' is invalid');
-  const certainty = fields[flatKey(prefix, 'certainty')] ?? 'documented';
+  // A judgement about a date must be chosen by the author. A misspelt or
+  // omitted field used to become `documented` without anyone noticing.
+  const certainty = fields[flatKey(prefix, 'certainty')];
+  if (certainty == null) {
+    throw new Error(key('certainty') + ' is required (documented, approximate, disputed or unknown)');
+  }
   if (typeof certainty !== 'string' || !CERTAINTIES.has(certainty as DateCertainty)) {
     throw new Error(key('certainty') + ' is invalid');
   }
@@ -303,7 +310,10 @@ export function readAttribution(value: unknown, path: string): Attribution[] {
     assertEntryFields(item, ATTRIBUTION_FIELDS, at);
     const role = text(item.role, at + '.role');
     if (!ATTRIBUTION_ROLES.has(role)) throw new Error(at + '.role is unknown');
-    const certainty = item.certainty ?? 'documented';
+    const certainty = item.certainty;
+    if (certainty == null) {
+      throw new Error(at + '.certainty is required (documented, approximate, disputed or unknown)');
+    }
     if (typeof certainty !== 'string' || !CERTAINTIES.has(certainty as DateCertainty)) {
       throw new Error(at + '.certainty is invalid');
     }
@@ -330,18 +340,22 @@ export function readClaims(value: unknown, path: string): Claim[] | undefined {
     const at = path + '[' + index + ']';
     if (!record(item)) throw new Error(at + ' must be a mapping');
     assertEntryFields(item, CLAIM_FIELDS, at);
+    const id = text(item.id, at + '.id');
     const kind = text(item.kind, at + '.kind');
     if (!CLAIM_KINDS.has(kind)) throw new Error(at + '.kind is unknown');
     const stance = item.stance ?? 'neutral';
     if (typeof stance !== 'string' || !CLAIM_STANCES.has(stance)) throw new Error(at + '.stance is invalid');
-    const certainty = item.certainty ?? 'documented';
+    const certainty = item.certainty;
+    if (certainty == null) {
+      throw new Error(at + ' (claim "' + id + '").certainty is required (documented, approximate, disputed or unknown)');
+    }
     if (typeof certainty !== 'string' || !CERTAINTIES.has(certainty as DateCertainty)) {
-      throw new Error(at + '.certainty is invalid');
+      throw new Error(at + ' (claim "' + id + '").certainty is invalid');
     }
     const sourceRefs = idList(item.sources, at + '.sources');
-    if (!sourceRefs.length) throw new Error(at + ' requires a source');
+    if (!sourceRefs.length) throw new Error(at + ' (claim "' + id + '") requires a source');
     return {
-      id: text(item.id, at + '.id'),
+      id,
       kind: kind as Claim['kind'],
       predicate: text(item.predicate, at + '.predicate'),
       value: text(item.value, at + '.value'),
@@ -350,7 +364,7 @@ export function readClaims(value: unknown, path: string): Claim[] | undefined {
       stance: stance as Claim['stance'],
       certainty: certainty as DateCertainty,
       sourceRefs,
-      locator: text(item.locator, at + '.locator'),
+      locator: text(item.locator, at + ' (claim "' + id + '").locator'),
       note: optionalText(item.note, at + '.note'),
       ...(item.noteZh == null ? {} : { noteZh: optionalText(item.noteZh, at + '.noteZh') }),
     };
@@ -370,55 +384,173 @@ export function readVersion(fields: Record<string, unknown>): VersionAssertion |
   };
 }
 
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/**
+ * An ATX heading line. Markdown allows more than one space or tab after the
+ * hashes and an optional closing sequence, so those forms are accepted here;
+ * they are formatting, not missing content.
+ */
+function headingLine(level: number, text: string): RegExp {
+  return new RegExp('^#{' + level + '}[ \\t]+' + escapeRegExp(text) + '(?:[ \\t]+#+)?[ \\t]*$', 'gm');
+}
+
+/** Every H2, including an empty one, for reporting unknown sections. */
+const ANY_H2 = /^##(?!#)[ \t]*(.*?)(?:[ \t]+#+)?[ \t]*$/gm;
+
+/**
+ * Split a body under one H2 into language halves. Text before the first
+ * language heading used to be dropped without a trace, so it is an error here.
+ */
+function languageHalves(body: string, at: string): { zh: string; en: string; hasZh: boolean; hasEn: boolean } {
+  const zhMatches = [...body.matchAll(headingLine(3, '中文'))];
+  const enMatches = [...body.matchAll(headingLine(3, 'English'))];
+  if (zhMatches.length > 1) throw new Error(at + ': duplicate "### 中文" heading; a second block would be dropped');
+  if (enMatches.length > 1) throw new Error(at + ': duplicate "### English" heading; a second block would be dropped');
+  const zh = zhMatches[0];
+  const en = enMatches[0];
+  if (!zh && !en) throw new Error(at + ': expected a "### 中文" or "### English" section');
+  const first = zh && en ? (zh.index < en.index ? zh : en) : (zh ?? en);
+  const preamble = body.slice(0, first.index).trim();
+  if (preamble) {
+    throw new Error(
+      at + ': text before the first language heading would be dropped ("' + excerpt(preamble) +
+      '"); move it under "### 中文" or "### English"',
+    );
+  }
+  const cut = (start: RegExpExecArray, next?: RegExpExecArray) =>
+    body.slice(start.index + start[0].length, next?.index).trim();
+  return {
+    zh: zh ? cut(zh, en && en.index > zh.index ? en : undefined) : '',
+    en: en ? cut(en, zh && zh.index > en.index ? zh : undefined) : '',
+    hasZh: Boolean(zh),
+    hasEn: Boolean(en),
+  };
+}
+
 /** Split a body under one H2 into the optional `### 中文` and `### English` halves. */
-export function languageSections(body: string): { zh: string; en: string } {
-  const zh = /^### 中文[ \t]*$/m.exec(body);
-  if (!zh) throw new Error('Missing "### 中文" section');
-  const en = /^### English[ \t]*$/m.exec(body);
-  const zhBody = body.slice(zh.index + zh[0].length, en?.index).trim();
-  const enBody = en ? body.slice(en.index + en[0].length).trim() : '';
-  if (!zhBody) throw new Error('Chinese section is empty');
-  return { zh: zhBody, en: enBody };
+export function languageSections(body: string, at = ''): { zh: string; en: string } {
+  const halves = languageHalves(body, at || 'body');
+  if (!halves.hasZh) throw new Error((at || 'body') + ': missing "### 中文" section');
+  if (!halves.zh) throw new Error((at || 'body') + ': Chinese section is empty');
+  return { zh: halves.zh, en: halves.en };
 }
 
 /**
  * Notes may be recorded in one language while the translation is still open.
  * A missing half is empty, never machine-filled.
  */
-export function optionalLanguageSections(body: string): { zh: string; en: string } {
-  const zh = /^### 中文[ \t]*$/m.exec(body);
-  const en = /^### English[ \t]*$/m.exec(body);
-  if (!zh && !en) throw new Error('Expected a "### 中文" or "### English" section');
-  const cut = (start: RegExpExecArray, next?: RegExpExecArray) =>
-    body.slice(start.index + start[0].length, next?.index).trim();
-  const zhBody = zh ? cut(zh, en && en.index > zh.index ? en : undefined) : '';
-  const enBody = en ? cut(en, zh && zh.index > en.index ? zh : undefined) : '';
-  return { zh: zhBody, en: enBody };
+export function optionalLanguageSections(body: string, at = ''): { zh: string; en: string } {
+  const halves = languageHalves(body, at || 'body');
+  return { zh: halves.zh, en: halves.en };
 }
 
-export function h2Section(body: string, heading: string): string | null {
-  const pattern = new RegExp('^## ' + heading.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[ \\t]*$', 'm');
-  const match = pattern.exec(body);
+/** One H2 section, rejecting duplicates that would silently lose the second. */
+export function h2Section(body: string, heading: string, at = ''): string | null {
+  const matches = [...body.matchAll(headingLine(2, heading))];
+  if (matches.length > 1) {
+    throw new Error((at || 'body') + ': duplicate "## ' + heading + '" sections; only the first was read before, so the second was lost');
+  }
+  const match = matches[0];
   if (!match) return null;
   const rest = body.slice(match.index + match[0].length);
-  const next = /^## [^\n]+$/m.exec(rest);
+  const next = /^##(?!#)[ \t]+[^\n]*$/m.exec(rest);
   return rest.slice(0, next?.index).trim();
 }
 
-export function bullets(text: string | null): string[] {
+/** Reject prose outside the H2 sections, which no reader would compile. */
+export function assertNoStrayPreamble(body: string, at: string): void {
+  const firstH2 = /^##(?!#)[ \t]+/m.exec(body);
+  const preamble = (firstH2 ? body.slice(0, firstH2.index) : body).trim();
+  const withoutTitle = preamble.replace(/^#[ \t]+[^\n]*\n?/, '').trim();
+  if (withoutTitle) {
+    throw new Error(
+      at + ': text before the first "## " section would be dropped ("' + excerpt(withoutTitle) +
+      '"); move it into a section',
+    );
+  }
+}
+
+/** Reject an H2 whose text no reader would compile. */
+export function assertKnownSections(body: string, allowed: readonly string[], at: string): void {
+  const known = new Set(allowed);
+  for (const match of body.matchAll(ANY_H2)) {
+    const heading = match[1].trim();
+    if (!known.has(heading)) {
+      throw new Error(
+        at + ': unexpected "## ' + heading + '" section; its text is not compiled. Allowed sections: ' +
+        allowed.map((name) => '"## ' + name + '"').join(', '),
+      );
+    }
+  }
+}
+
+function excerpt(value: string): string {
+  const flat = value.replace(/\s+/g, ' ').trim();
+  return flat.length > 40 ? flat.slice(0, 40) + '…' : flat;
+}
+
+/**
+ * Read a `## 待考` list without dropping text.
+ *
+ * A list item may continue on an indented line or on the immediately following
+ * line (Markdown lazy continuation). Anything else is reported with its line
+ * number instead of being silently discarded. Nested markers are flattened
+ * into separate notes rather than losing their text.
+ */
+export function bullets(text: string | null, at = ''): string[] {
   if (!text) return [];
-  return text.split('\n')
-    .map((line) => /^[-*]\s+(.+)$/.exec(line.trim())?.[1]?.trim())
-    .filter((line): line is string => Boolean(line));
+  const notes: string[] = [];
+  let current = -1;
+  let sawBlank = false;
+  text.split('\n').forEach((line, index) => {
+    const trimmed = line.trim();
+    if (!trimmed) {
+      sawBlank = true;
+      return;
+    }
+    const item = /^(?:[-*]|\d+[.)])[ \t]+(.*)$/.exec(trimmed);
+    if (item) {
+      const content = item[1].trim();
+      if (!content) {
+        throw new Error((at || 'list') + ' line ' + (index + 1) + ': empty list item');
+      }
+      notes.push(content);
+      current = notes.length - 1;
+      sawBlank = false;
+      return;
+    }
+    if (current >= 0 && (!sawBlank || /^[ \t]/.test(line))) {
+      notes[current] = notes[current] + ' ' + trimmed;
+      sawBlank = false;
+      return;
+    }
+    throw new Error(
+      (at || 'list') + ' line ' + (index + 1) + ': "' + excerpt(trimmed) +
+      '" is not a "- " list item or an indented continuation and would be dropped',
+    );
+  });
+  return notes;
 }
 
 const GUIDE_KEYS = ['guideState', 'guideTimelineYear', 'guidePeople', 'guideObjects', 'guideSources'] as const;
 
-export function readGuide(fields: Record<string, unknown>, body: string): (GuideInput & { zh: string; en: string }) | null {
-  if (GUIDE_KEYS.every((key) => fields[key] == null)) return null;
-  const section = h2Section(body, '导读');
-  if (!section) throw new Error('guide requires a "## 导读" body section');
-  const languages = languageSections(section);
+export function readGuide(fields: Record<string, unknown>, body: string, at = ''): (GuideInput & { zh: string; en: string }) | null {
+  const section = h2Section(body, '导读', at || 'guide');
+  const configured = GUIDE_KEYS.some((key) => fields[key] != null);
+  if (!configured) {
+    if (section != null) {
+      throw new Error(
+        (at || 'guide') + ': body has a "## 导读" section but no guide* frontmatter; the section would be dropped. ' +
+        'Add guideState, guideTimelineYear, guidePeople, guideObjects and guideSources, or remove the section.',
+      );
+    }
+    return null;
+  }
+  if (!section) throw new Error((at || 'guide') + ': guide requires a "## 导读" body section');
+  const languages = languageSections(section, at + ' section "导读"');
   const year = fields.guideTimelineYear;
   if (year != null && (typeof year !== 'number' || !Number.isInteger(year) || year === 0)) {
     throw new Error('guideTimelineYear must be a nonzero integer');
@@ -434,21 +566,23 @@ export function readGuide(fields: Record<string, unknown>, body: string): (Guide
   };
 }
 
-function readWorkBody(body: string): { backgroundZh: string; background: string; notesZh: string[]; notes: string[] } {
-  const backgroundSection = h2Section(body, '背景');
-  if (!backgroundSection) throw new Error('Work body needs a "## 背景" section');
-  const background = optionalLanguageSections(backgroundSection);
-  const notesSection = h2Section(body, '待考');
+function readWorkBody(body: string, at: string): { backgroundZh: string; background: string; notesZh: string[]; notes: string[] } {
+  assertNoStrayPreamble(body, at);
+  assertKnownSections(body, ['背景', '待考', '导读'], at);
+  const backgroundSection = h2Section(body, '背景', at);
+  if (!backgroundSection) throw new Error(at + ': work body needs a "## 背景" section');
+  const background = optionalLanguageSections(backgroundSection, at + ' section "背景"');
+  const notesSection = h2Section(body, '待考', at);
   let notesZh: string[] = [];
   let notes: string[] = [];
   if (notesSection) {
-    const languages = optionalLanguageSections(notesSection);
-    const zhNotes = bullets(languages.zh);
-    const enNotes = bullets(languages.en);
+    const languages = optionalLanguageSections(notesSection, at + ' section "待考"');
+    const zhNotes = bullets(languages.zh, at + ' section "待考" Chinese');
+    const enNotes = bullets(languages.en, at + ' section "待考" English');
     notesZh = zhNotes;
     notes = enNotes.length ? enNotes : zhNotes;
     if (zhNotes.length && enNotes.length && zhNotes.length !== enNotes.length) {
-      throw new Error('Work notes must have the same Chinese and English count');
+      throw new Error(at + ': work notes must have the same Chinese and English count');
     }
     if (notesZh.length !== notes.length) notesZh = [];
   }
@@ -462,7 +596,8 @@ function readWorkBody(body: string): { backgroundZh: string; background: string;
 
 export function readWork(recordInput: MarkdownRecord): { work: Work; guide: (GuideInput & { zh: string; en: string }) | null } {
   const f = recordInput.fields;
-  const body = readWorkBody(recordInput.body);
+  const at = recordInput.path;
+  const body = readWorkBody(recordInput.body, at);
   const claims = readClaims(f.claims, 'claims');
   const work: Work = {
     id: recordInput.id,
@@ -484,7 +619,7 @@ export function readWork(recordInput: MarkdownRecord): { work: Work; guide: (Gui
   };
   if (work.studyCategory !== 'bei' && work.studyCategory !== 'tie') throw new Error('studyCategory must be bei or tie');
   if (work.notesZh && work.notesZh.length !== work.notes.length) throw new Error('notesZh must align with notes');
-  const guide = readGuide(f, recordInput.body);
+  const guide = readGuide(f, recordInput.body, at);
   return { work, guide };
 }
 
@@ -517,7 +652,10 @@ function readEvents(value: unknown, objectId: string, path: string): ProvenanceE
     assertEntryFields(item, EVENT_FIELDS, at);
     const type = text(item.type, at + '.type');
     if (!EVENT_TYPES.has(type)) throw new Error(at + '.type is invalid');
-    const certainty = item.certainty ?? 'documented';
+    const certainty = item.certainty;
+    if (certainty == null) {
+      throw new Error(at + '.certainty is required (documented, approximate, disputed or unknown)');
+    }
     if (typeof certainty !== 'string' || !CERTAINTIES.has(certainty as DateCertainty)) {
       throw new Error(at + '.certainty is invalid');
     }
@@ -571,6 +709,8 @@ function readMedia(value: unknown, objectId: string, path: string): MediaItem[] 
       id: text(item.id, at + '.id'),
       objectId,
       assetPathOrUrl: asset,
+      width: integer(item.width, at + '.width'),
+      height: integer(item.height, at + '.height'),
       creator: text(item.creator, at + '.creator'),
       sourceRefs: idList(item.sources, at + '.sources'),
       license: text(item.license, at + '.license'),
@@ -592,17 +732,20 @@ export function readObject(recordInput: MarkdownRecord): { object: ObjectRecord;
     note: optionalText(f.dimensionsNote, 'dimensionsNote'),
   };
   const version = readVersion(f);
-  const notesSection = h2Section(recordInput.body, '待考');
+  const at = recordInput.path;
+  assertNoStrayPreamble(recordInput.body, at);
+  assertKnownSections(recordInput.body, ['待考'], at);
+  const notesSection = h2Section(recordInput.body, '待考', at);
   let notesZh: string[] = [];
   let notes: string[] = [];
   if (notesSection) {
-    const languages = optionalLanguageSections(notesSection);
-    const zhNotes = bullets(languages.zh);
-    const enNotes = bullets(languages.en);
+    const languages = optionalLanguageSections(notesSection, at + ' section "待考"');
+    const zhNotes = bullets(languages.zh, at + ' section "待考" Chinese');
+    const enNotes = bullets(languages.en, at + ' section "待考" English');
     notesZh = zhNotes;
     notes = enNotes.length ? enNotes : zhNotes;
     if (zhNotes.length && enNotes.length && zhNotes.length !== enNotes.length) {
-      throw new Error('Object notes must have the same Chinese and English count');
+      throw new Error(at + ': object notes must have the same Chinese and English count');
     }
     if (notesZh.length !== notes.length) notesZh = [];
   }

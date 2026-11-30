@@ -82,6 +82,7 @@ describe('nested list entries', () => {
   const source = 'schemaVersion: 2\nkind: web\ntitle: 来源\npublisher: 出版者\nurl: https://example.org/record\naccessedAt: 2026-11-28\n';
   const date = 'dateKind: single\ndateStart: 779\ndateEnd: 779\ndateCertainty: documented\n';
   const workBody = '# 示例\n\n## 背景\n\n### 中文\n\n示例。\n';
+  const objectBody = '# 示例\n\n## 待考\n\n### 中文\n\n- 待核。\n';
   const work = (...lists: string[]) => [
     'schemaVersion: 2', 'titleZh: 示例', 'titleEn: Example', 'studyCategory: bei', 'dynastyId: tang', date,
     ...lists, 'sources: [src-one]', 'reviewState: reviewed',
@@ -92,8 +93,8 @@ describe('nested list entries', () => {
     ...lists, 'reviewState: reviewed',
   ].join('\n');
   const attribution = (extra = '') => ['attribution:', '  - role: calligrapher', '    name: 某甲', extra, '    certainty: disputed', '    sources: [src-one]'].join('\n');
-  const claims = (extra = '') => ['claims:', '  - id: claim-one', '    kind: source-report', '    predicate: date', '    value: 立于 779 年', '    locator: Entry text', extra, '    sources: [src-one]'].join('\n');
-  const events = (extra = '') => ['events:', '  - id: ev-one', '    type: discovery', '    dateKind: single', '    dateStart: 1922', '    dateEnd: 1922', '    dateCertainty: documented', '    summary: Found.', extra, '    sources: [src-one]'].join('\n');
+  const claims = (extra = '') => ['claims:', '  - id: claim-one', '    kind: source-report', '    predicate: date', '    value: 立于 779 年', '    certainty: documented', '    locator: Entry text', extra, '    sources: [src-one]'].join('\n');
+  const events = (extra = '') => ['events:', '  - id: ev-one', '    type: discovery', '    dateKind: single', '    dateStart: 1922', '    dateEnd: 1922', '    dateCertainty: documented', '    summary: Found.', '    certainty: documented', extra, '    sources: [src-one]'].join('\n');
   const relationships = (extra = '') => ['relationships:', '  - type: rubbing-of', '    target: other-object', extra, '    sources: [src-one]'].join('\n');
   const media = (extra = '') => ['media:', '  - id: media-one', '    asset: src/assets/example.webp', '    creator: 某甲', extra, '    sources: [src-one]', '    license: CC0', '    credit: 某甲', '    rightsEvidence: https://example.org/record', '    acquiredAt: 2026-11-28'].join('\n');
 
@@ -111,14 +112,116 @@ describe('nested list entries', () => {
   it.each(cases)('rejects an unknown key on %s instead of dropping it', (_name, kind, code, clean, stray, pattern) => {
     const cleanRoot = tempRoot();
     writeRecord(cleanRoot, 'sources', 'src-one', source);
-    writeRecord(cleanRoot, kind, 'demo', clean, workBody);
+    writeRecord(cleanRoot, kind, 'demo', clean, kind === 'objects' ? objectBody : workBody);
     expect(compileKnowledge(cleanRoot).issues.filter((issue) => issue.code === code)).toEqual([]);
 
     const root = tempRoot();
     writeRecord(root, 'sources', 'src-one', source);
-    writeRecord(root, kind, 'demo', stray, workBody);
+    writeRecord(root, kind, 'demo', stray, kind === 'objects' ? objectBody : workBody);
     const issue = compileKnowledge(root).issues.find((item) => item.code === code);
     expect(issue?.message).toMatch(pattern);
+  });
+
+  it('reads optional media pixel dimensions', () => {
+    const root = tempRoot();
+    writeRecord(root, 'sources', 'src-one', source);
+    writeRecord(root, 'objects', 'demo', object(media('    width: 1152\n    height: 887')), objectBody);
+    const result = compileKnowledge(root);
+    expect(result.issues.filter((issue) => issue.code === 'INVALID_OBJECT_RECORD')).toEqual([]);
+    expect(result.knowledge.media[0]).toMatchObject({ width: 1152, height: 887 });
+
+    const invalidRoot = tempRoot();
+    writeRecord(invalidRoot, 'sources', 'src-one', source);
+    writeRecord(invalidRoot, 'objects', 'demo', object(media('    width: 11.5\n    height: 887')), objectBody);
+    expect(compileKnowledge(invalidRoot).issues[0]?.message).toMatch(/width must be an integer/);
+  });
+});
+
+describe('structured body sections', () => {
+  const source = 'schemaVersion: 2\nkind: web\ntitle: 来源\npublisher: 出版者\nurl: https://example.org/record\naccessedAt: 2026-11-28\n';
+  const date = 'dateKind: single\ndateStart: 779\ndateEnd: 779\ndateCertainty: documented\n';
+  const workFrontmatter = (extra = '') => [
+    'schemaVersion: 2', 'titleZh: 示例', 'titleEn: Example', 'studyCategory: bei', 'dynastyId: tang', date,
+    'attribution:', '  - role: calligrapher', '    name: 某甲', '    certainty: documented', '    sources: [src-one]',
+    ...(extra ? [extra] : []), 'sources: [src-one]', 'reviewState: reviewed',
+  ].join('\n');
+  const objectFrontmatter = [
+    'schemaVersion: 2', 'work: demo-work', 'objectType: original-stele', 'titleZh: 示例', 'titleEn: Example', date,
+    'survival: surviving', 'collectionKind: in-situ', 'collectionSources: [src-one]', 'collectionAccessedAt: 2026-11-28',
+    'reviewState: reviewed',
+  ].join('\n');
+  const compile = (kind: 'works' | 'objects', body: string, extra = '') => {
+    const root = tempRoot();
+    writeRecord(root, 'sources', 'src-one', source);
+    writeRecord(root, kind, 'demo', kind === 'works' ? workFrontmatter(extra) : objectFrontmatter, body);
+    return compileKnowledge(root);
+  };
+  const issue = (result: ReturnType<typeof compileKnowledge>, code: string) =>
+    result.issues.find((item) => item.code === code);
+
+  it('reports a duplicate H2 instead of losing the second section', () => {
+    const result = compile('works', [
+      '# 示例', '', '## 背景', '', '### 中文', '', '第一次。', '',
+      '## 背景', '', '### 中文', '', '第二次。', '',
+    ].join('\n'));
+    expect(result.knowledge.works).toEqual([]);
+    expect(issue(result, 'INVALID_WORK_RECORD')?.message).toMatch(/duplicate "## 背景"/);
+  });
+
+  it('reports text before the first H2 instead of dropping it', () => {
+    const result = compile('works', '# 示例\n\n这段不在任何章节里。\n\n## 背景\n\n### 中文\n\n示例。\n');
+    expect(issue(result, 'INVALID_WORK_RECORD')?.message).toMatch(/text before the first "## " section.*dropped/);
+  });
+
+  it('reports a stray paragraph inside a list instead of dropping it', () => {
+    const result = compile('works', [
+      '# 示例', '', '## 背景', '', '### 中文', '', '示例。', '',
+      '## 待考', '', '### 中文', '', '这一行没有列表标记。', '', '- 一条待考。', '',
+    ].join('\n'));
+    expect(issue(result, 'INVALID_WORK_RECORD')?.message).toMatch(/line \d+: "这一行没有列表标记。".*would be dropped/);
+  });
+
+  it('keeps indented and lazy continuation lines with their list item', () => {
+    const result = compile('works', [
+      '# 示例', '', '## 背景', '', '### 中文', '', '示例。', '',
+      '## 待考', '', '### 中文', '', '- 第一行', '  缩进续行', '- 第二行', '紧随的续行', '',
+    ].join('\n'));
+    expect(result.issues).toEqual([]);
+    expect(result.knowledge.works[0].notesZh).toEqual(['第一行 缩进续行', '第二行 紧随的续行']);
+  });
+
+  it('reports a 导读 section without guide frontmatter instead of dropping it', () => {
+    const result = compile('works', [
+      '# 示例', '', '## 背景', '', '### 中文', '', '示例。', '',
+      '## 导读', '', '### 中文', '', '这段导读没有配置。', '',
+    ].join('\n'));
+    expect(result.knowledge.works).toEqual([]);
+    expect(issue(result, 'INVALID_WORK_RECORD')?.message).toMatch(/no guide\* frontmatter.*would be dropped/);
+  });
+
+  it('reports a duplicate language heading', () => {
+    const result = compile('works', [
+      '# 示例', '', '## 背景', '', '### 中文', '', '第一次。', '', '### 中文', '', '第二次。', '',
+    ].join('\n'));
+    expect(issue(result, 'INVALID_WORK_RECORD')?.message).toMatch(/duplicate "### 中文"/);
+  });
+
+  it('accepts extra heading spacing, closing hashes and ordered list items', () => {
+    const result = compile('works', [
+      '# 示例', '',
+      '##  背景  ##', '', '###   中文   ###', '', '示例。', '',
+      '## 待考 ##', '', '### 中文 ###', '', '1. 第一条', '2) 第二条', '',
+      '### English', '', '1. First.', '2. Second.', '',
+    ].join('\n'));
+    expect(result.issues).toEqual([]);
+    expect(result.knowledge.works[0].notesZh).toEqual(['第一条', '第二条']);
+    expect(result.knowledge.works[0].notes).toEqual(['First.', 'Second.']);
+  });
+
+  it('applies the same checks to object notes', () => {
+    const result = compile('objects', '# 示例\n\n## 待考\n\n### 中文\n\n段外文字。\n');
+    expect(result.knowledge.objects).toEqual([]);
+    expect(issue(result, 'INVALID_OBJECT_RECORD')?.message).toMatch(/would be dropped/);
   });
 });
 
@@ -204,6 +307,15 @@ describe('derived person links', () => {
     writeRecord(root, 'people', 'demo-person', person('works: [demo-work]'), personBody);
     expect(() => compileKnowledge(root)).toThrow(/unknown frontmatter field "works"/);
   });
+
+  it('keeps person aliases on the compiled article for index search', () => {
+    const root = tempRoot();
+    writeRecord(root, 'sources', 'src-one', source);
+    writeRecord(root, 'people', 'demo-person', person('aliases: [王右军, 逸少]'), personBody);
+    const result = compileKnowledge(root);
+    expect(result.issues).toEqual([]);
+    expect(people(result)?.aliases).toEqual(['王右军', '逸少']);
+  });
 });
 
 describe('date defaults', () => {
@@ -243,10 +355,36 @@ describe('date defaults', () => {
     expect(explicit.knowledge.works[0].compositionDate.endMonth).toBeNull();
   });
 
-  it('leaves optional date fields at their documented defaults', () => {
-    const result = compile('dateKind: range\ndateStart: 700\ndateEnd: 750');
+  it('leaves optional date fields empty when the author records a certainty', () => {
+    const result = compile('dateKind: range\ndateStart: 700\ndateEnd: 750\ndateCertainty: documented');
     const date = result.knowledge.works[0].compositionDate;
     expect(date).toMatchObject({ startMonth: null, endMonth: null, eraLabel: null, original: null, certainty: 'documented', note: null });
     expect(date.meaning).toBeUndefined();
+  });
+
+  it('refuses to fill an omitted date certainty with documented', () => {
+    const result = compile('dateKind: range\ndateStart: 700\ndateEnd: 750');
+    expect(result.knowledge.works).toEqual([]);
+    expect(result.issues.some((issue) =>
+      issue.code === 'INVALID_WORK_RECORD' && /dateCertainty is required/.test(issue.message),
+    )).toBe(true);
+  });
+
+  it('accepts a range with only one endpoint and preserves which side is open', () => {
+    const lower = compile('dateKind: range\ndateStart: 800\ndateCertainty: documented');
+    expect(lower.issues).toEqual([]);
+    expect(lower.knowledge.works[0].compositionDate).toMatchObject({ startYear: 800, endYear: null });
+
+    const upper = compile('dateKind: range\ndateStart: null\ndateEnd: 800\ndateCertainty: documented');
+    expect(upper.issues).toEqual([]);
+    expect(upper.knowledge.works[0].compositionDate).toMatchObject({ startYear: null, endYear: 800 });
+  });
+
+  it('rejects a range with both endpoints empty or in reverse order', () => {
+    const empty = compile('dateKind: range\ndateStart: null\ndateEnd: null\ndateCertainty: documented');
+    expect(empty.issues.some((issue) => issue.code === 'INVALID_DATE' && /at least one endpoint/.test(issue.message))).toBe(true);
+
+    const reversed = compile('dateKind: range\ndateStart: 900\ndateEnd: 800\ndateCertainty: documented');
+    expect(reversed.issues.some((issue) => issue.code === 'INVALID_DATE' && /precedes/.test(issue.message))).toBe(true);
   });
 });

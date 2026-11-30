@@ -193,6 +193,10 @@ export const zhStrings: Strings = {
   attributionRoleShort: zhVocab.attributionRoleShort,
   attributionHeading: '署名',
   objectAttributionHeading: '此件署名',
+  mediaHeading: '图像',
+  mediaFallback: '此图未在站内载入，可在来源页查看原图与权利说明。',
+  mediaRights: '原始文件与权利说明',
+  mediaLicense: '权利',
   claimsHeading: '异说与意见',
   claimKindLabels: zhVocab.claimKind,
   claimStanceLabels: zhVocab.claimStance,
@@ -209,6 +213,12 @@ export const zhStrings: Strings = {
   crashBody:
     '这次渲染在记录显示完成前中断了。数据没有变动，可以返回图录另开一条记录；若反复出现，请把下面的报错附在 issue 里。',
   crashBack: '返回图录',
+  startupTitle: '页面资源未能载入',
+  startupBody:
+    '动态脚本可能因网络中断没有载入。本页已有的正文仍然保留，可先阅读；也可以打开知识库或重新载入。',
+  startupLibrary: '打开知识库',
+  startupReload: '重新载入此页',
+  startupDetail: '技术信息',
   validationErrorTitle: '本地数据检查未通过',
   validationErrorBody: '以下记录仍会显示，以便排查问题；但这次构建是无效的。',
 };

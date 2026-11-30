@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { readCompiledKnowledge } from '../scripts/lib/knowledge-compiler';
-import { injectPage, metadataFor, prerenderPages } from '../scripts/lib/prerender';
+import {
+  injectPage,
+  metadataFor,
+  prerenderPages,
+  rewriteBundledAssets,
+  sitemapXml,
+} from '../scripts/lib/prerender';
 
 const compiled = readCompiledKnowledge(process.cwd());
 
@@ -24,8 +30,18 @@ describe('prerender page plan', () => {
     expect(jsonLd).toMatchObject({
       '@type': 'CreativeWork',
       identifier: 'yan-qinli-bei',
-      url: '#/work/yan-qinli-bei',
+      url: 'https://yang963852.github.io/beitie-atlas/work/yan-qinli-bei/',
     });
+    expect(metadata.url).toBe('https://yang963852.github.io/beitie-atlas/work/yan-qinli-bei/');
+  });
+
+  it('writes a sitemap from the same public URLs as the canonical tags', () => {
+    const pages = prerenderPages(compiled);
+    const xml = sitemapXml(pages);
+    expect(xml).toContain('<loc>https://yang963852.github.io/beitie-atlas/</loc>');
+    expect(xml).toContain('<loc>https://yang963852.github.io/beitie-atlas/library/</loc>');
+    expect(xml).toContain('<loc>https://yang963852.github.io/beitie-atlas/work/yan-qinli-bei/</loc>');
+    expect(xml.match(/<url>/g)).toHaveLength(pages.length + 1);
   });
 
   it('marks a person page as a schema.org Person', () => {
@@ -41,24 +57,46 @@ describe('prerender page plan', () => {
       '<meta property="og:title" content="旧" />',
       '<meta property="og:description" content="旧" />',
       '<meta name="twitter:description" content="旧" />',
-      '</head><body><div id="root"></div><script type="module" src="/x.js"></script></body></html>',
+      '<link rel="canonical" href="https://example.org/old" />',
+      '<meta property="og:url" content="https://example.org/old" />',
+      '</head><body><div id="root"></div>',
+      '<noscript><h1 id="no-script-title">碑帖之间</h1></noscript>',
+      '<script type="module" src="/x.js"></script></body></html>',
     ].join('');
     const html = injectPage(template, '<h1>记录 $&</h1>', {
       title: '标题',
       description: '描述',
+      url: 'https://yang963852.github.io/beitie-atlas/work/example/',
       jsonLd: '{"@type":"CreativeWork"}',
     }, ['/beitie-atlas/assets/KnowledgeLibrary-hash.css']);
     expect(html).toContain('<title>标题</title>');
     expect(html).toContain('name="description" content="描述"');
     expect(html).toContain('property="og:title" content="标题"');
+    expect(html).toContain('<link rel="canonical" href="https://yang963852.github.io/beitie-atlas/work/example/" />');
+    expect(html).toContain('<meta property="og:url" content="https://yang963852.github.io/beitie-atlas/work/example/" />');
     expect(html).toContain('<script type="application/ld+json">{"@type":"CreativeWork"}</script>');
     expect(html).toContain('<link rel="stylesheet" href="/beitie-atlas/assets/KnowledgeLibrary-hash.css" />');
     expect(html).toContain('<div id="root"><h1>记录 $&</h1></div>');
+    expect(html).toContain('<p class="no-script-entry__title">碑帖之间</p>');
+    expect(html).not.toContain('<h1 id="no-script-title">');
+  });
+
+  it('rewrites an SSR source asset path to the file Vite emitted', () => {
+    const manifest = {
+      'src/assets/shenlong-opening.webp': { file: 'assets/shenlong-opening-abc.webp' },
+      'src/components/Thing.tsx': { file: 'assets/Thing-abc.js' },
+    };
+    const html = rewriteBundledAssets(
+      '<img src="/beitie-atlas/src/assets/shenlong-opening.webp" />',
+      manifest,
+      '/beitie-atlas/',
+    );
+    expect(html).toBe('<img src="/beitie-atlas/assets/shenlong-opening-abc.webp" />');
   });
 
   it('refuses to inject into a shell without the placeholders', () => {
     expect(() => injectPage('<html></html>', '<h1>记录</h1>', {
-      title: 'T', description: 'D', jsonLd: '{}',
+      title: 'T', description: 'D', url: 'https://example.org/', jsonLd: '{}',
     })).toThrow(/<title>/);
   });
 });

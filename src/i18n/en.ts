@@ -207,6 +207,10 @@ export const enStrings = {
   attributionRoleShort: enVocab.attributionRoleShort,
   attributionHeading: 'Credited hands',
   objectAttributionHeading: 'Credits on this object',
+  mediaHeading: 'Image',
+  mediaFallback: 'This image is not embedded here. Open the source page for the original file and its rights statement.',
+  mediaRights: 'Original file and rights',
+  mediaLicense: 'Rights',
   claimsHeading: 'Claims and opinions',
   claimKindLabels: enVocab.claimKind,
   claimStanceLabels: enVocab.claimStance,
@@ -223,6 +227,12 @@ export const enStrings = {
   crashBody:
     'Rendering stopped before this record finished. The data is unchanged; return to the catalogue and open another record. If it happens again, quote the message below in an issue.',
   crashBack: 'Back to the catalogue',
+  startupTitle: 'A page resource could not be loaded',
+  startupBody:
+    'A script may not have loaded because the connection dropped. The reading text already on this page is kept below; you can also open the library or reload.',
+  startupLibrary: 'Open the library',
+  startupReload: 'Reload this page',
+  startupDetail: 'Technical details',
   validationErrorTitle: 'Local data checks failed',
   validationErrorBody:
     'The records below are shown anyway so the problem can be inspected, but this build is not valid.',

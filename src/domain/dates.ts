@@ -54,11 +54,34 @@ export function formatDate(date: HistoricalDate, locale: DateLocale = 'en'): str
 
   const prefix = approximate ? 'c. ' : '';
 
-  if (date.kind === 'unknown' || date.startYear === null) {
+  if (date.kind === 'unknown') {
+    return 'Unknown';
+  }
+
+  // A range may record only one endpoint. The known edge is stated as a
+  // bound; the missing edge is never filled with "present" or a guess.
+  if (date.startYear === null && date.endYear === null) {
     if (date.kind === 'era' && date.eraLabel) {
       return `${date.eraLabel} (era label; year not recorded)`;
     }
     return 'Unknown';
+  }
+
+  if (date.startYear === null) {
+    const end = date.endYear as number;
+    const endMonth = date.endMonth === null ? null : monthName(date.endMonth);
+    const bound = endMonth ? `${endMonth} ${formatYear(end)}` : formatYear(end);
+    return approximate ? `${prefix}${bound} or earlier` : `no later than ${bound}`;
+  }
+
+  // An approximate date of its own kind is one approximate moment, not an
+  // interval reaching the present. A range with no end states only its lower
+  // bound; its certainty does not turn that bound into a closed date.
+  if (date.endYear === null) {
+    const startMonth = date.startMonth === null ? null : monthName(date.startMonth);
+    const start = startMonth ? `${startMonth} ${formatYear(date.startYear)}` : formatYear(date.startYear);
+    if (date.kind === 'range') return approximate ? `${prefix}${start} or later` : `no earlier than ${start}`;
+    return approximate ? `${prefix}${start}` : `no earlier than ${start}`;
   }
 
   const startMonth = date.startMonth === null ? null : monthName(date.startMonth);
@@ -74,8 +97,7 @@ export function formatDate(date: HistoricalDate, locale: DateLocale = 'en'): str
     return `${prefix}${formatYear(date.startYear)}`;
   }
 
-  const end = date.endYear === null ? 'present (open interval)' : formatYear(date.endYear);
-  return `${prefix}${formatYear(date.startYear)}–${end}`;
+  return `${prefix}${formatYear(date.startYear)}–${formatYear(date.endYear)}`;
 }
 
 /**
@@ -85,15 +107,37 @@ export function formatDate(date: HistoricalDate, locale: DateLocale = 'en'): str
 function formatDateZh(date: HistoricalDate, approximate: boolean): string {
   const prefix = approximate ? '约' : '';
 
-  if (date.kind === 'unknown' || date.startYear === null) {
+  if (date.kind === 'unknown') {
+    return '年代不详';
+  }
+
+  if (date.startYear === null && date.endYear === null) {
     if (date.kind === 'era' && date.eraLabel) {
       return `${date.eraLabel}（仅记年号，年份未记）`;
     }
     return '年代不详';
   }
 
+  // Only an upper bound is recorded: say so instead of inventing a start.
+  if (date.startYear === null) {
+    const end = formatYearZh(date.endYear as number);
+    const endMonth = date.endMonth === null ? null : `${date.endMonth}月`;
+    return approximate
+      ? `${prefix}${end}${endMonth ?? ''}以前`
+      : `不晚于${end}${endMonth ?? ''}`;
+  }
+
   const startYear = date.startYear;
   const month = date.startMonth;
+
+  // An approximate date of its own kind is one approximate moment, not an
+  // interval reaching the present. A range with no end states only its lower
+  // bound; its certainty does not turn that bound into a closed date.
+  if (date.endYear === null) {
+    const start = `${formatYearZh(startYear)}${month === null ? '' : `${month}月`}`;
+    if (date.kind === 'range') return approximate ? `${prefix}${start}以后` : `不早于${start}`;
+    return approximate ? `${prefix}${start}` : `不早于${start}`;
+  }
 
   if (startYear === date.endYear) {
     if (month !== null && date.endMonth !== null && date.startMonth !== date.endMonth) {
@@ -105,15 +149,20 @@ function formatDateZh(date: HistoricalDate, approximate: boolean): string {
     return `${prefix}${formatYearZh(startYear)}`;
   }
 
-  if (date.endYear === null) {
-    return `${prefix}${formatYearZh(startYear)}至今`;
-  }
   return `${prefix}${formatYearZh(startYear)}—${formatYearZh(date.endYear)}`;
 }
 
-/** Sort key: unknown dates sort last instead of pretending to be year zero. */
+/**
+ * Sort key: unknown dates sort last instead of pretending to be year zero.
+ *
+ * Only a recorded start can place a record in a chronology. An upper bound
+ * alone (`startYear: null`) says the item is no later than that year; it says
+ * nothing about the year in which it began. Such a record therefore sorts with
+ * the undated records instead of borrowing its end as a start. The display
+ * still states the bound explicitly.
+ */
 export function dateSortValue(date: HistoricalDate): number {
-  return date.startYear === null ? Number.POSITIVE_INFINITY : date.startYear;
+  return date.startYear ?? Number.POSITIVE_INFINITY;
 }
 
 export function compareDates(a: HistoricalDate, b: HistoricalDate): number {
@@ -127,7 +176,7 @@ export function compareDates(a: HistoricalDate, b: HistoricalDate): number {
   return 0;
 }
 
-/** True when the record states a year at all. */
+/** True when the record states either endpoint of a year at all. */
 export function hasKnownYear(date: HistoricalDate): boolean {
-  return date.startYear !== null;
+  return date.startYear !== null || date.endYear !== null;
 }

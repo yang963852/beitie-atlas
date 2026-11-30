@@ -1,12 +1,13 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { attributionName, attributionNote } from '../domain/attribution';
 import { formatCoordinate } from '../domain/coordinates';
-import { getPlace, getWork } from '../domain/data';
+import { getDataset, getPlace, getWork } from '../domain/data';
 import { formatDate } from '../domain/dates';
 import { dynastyLabel } from '../domain/dynasties';
-import type { HistoricalDate, ObjectRecord, Place, Work } from '../domain/types';
+import type { HistoricalDate, MediaItem, ObjectRecord, Place, Work } from '../domain/types';
 import { detectLang, pickText } from '../domain/text';
 import { useLocale } from '../i18n';
+import { mediaUrl } from './local-media';
 import { ProvenanceEvents } from './ProvenanceEvents';
 import { ClaimSection } from './ClaimSection';
 import { SourceList } from './SourceList';
@@ -99,6 +100,47 @@ function Fact({ term, children }: { term: string; children: ReactNode }) {
   );
 }
 
+/**
+ * A recorded image with a readable failure path. The credit and rights page
+ * stay visible whether the bitmap loads or not, so a broken file never hides
+ * who published it or under what terms.
+ */
+function MediaFigure({ media, title }: { media: MediaItem; title: string }) {
+  const { strings } = useLocale();
+  const [failed, setFailed] = useState(false);
+  const src = mediaUrl(media);
+  return (
+    <figure className="object-media__figure">
+      {src && !failed ? (
+        <img
+          className="object-media__image"
+          src={src}
+          alt={title}
+          width={media.width ?? undefined}
+          height={media.height ?? undefined}
+          loading="lazy"
+          decoding="async"
+          onError={() => setFailed(true)}
+        />
+      ) : (
+        <p className="object-media__fallback" role="status">
+          {strings.mediaFallback}{' '}
+          <a href={media.rightsEvidence} target="_blank" rel="noreferrer noopener">
+            {strings.mediaRights}
+          </a>
+        </p>
+      )}
+      <figcaption className="object-media__caption">
+        <span>{media.credit}</span>
+        <span>{strings.mediaLicense}: {media.license}</span>
+        <a href={media.rightsEvidence} target="_blank" rel="noreferrer noopener">
+          {strings.mediaRights}
+        </a>
+      </figcaption>
+    </figure>
+  );
+}
+
 interface ObjectDetailProps {
   onShowMap?: () => void;
   /** Opens the contribution form, prefilled with this record. */
@@ -114,7 +156,7 @@ export function ObjectDetail({ object, onBack, onShowMap, onContribute }: Object
   const background = locale === 'zh' ? work?.backgroundZh ?? work?.background : work?.background;
   const place = getPlace(object.currentCollection.placeId);
   const collection = object.currentCollection;
-
+  const media = getDataset().media.filter((item) => item.objectId === object.id);
 
   const notes = editorialNotes(locale, object, work, place);
 
@@ -127,6 +169,7 @@ export function ObjectDetail({ object, onBack, onShowMap, onContribute }: Object
       ...(object.attribution ?? []).flatMap((entry) => entry.sourceRefs),
       ...(object.version?.sourceRefs ?? []),
       ...(object.claims ?? []).flatMap((claim) => claim.sourceRefs),
+      ...media.flatMap((item) => item.sourceRefs),
     ]),
   );
 
@@ -160,6 +203,15 @@ export function ObjectDetail({ object, onBack, onShowMap, onContribute }: Object
           </p>
         ) : null}
       </header>
+
+      {media.length > 0 ? (
+        <section className="section object-media" aria-labelledby="object-media-heading">
+          <h3 id="object-media-heading" className="section__heading">{strings.mediaHeading}</h3>
+          {media.map((item) => (
+            <MediaFigure key={item.id} media={item} title={object.titles[locale]} />
+          ))}
+        </section>
+      ) : null}
 
       <dl className="facts">
         <Fact term={locale === 'zh' ? '书体' : 'Script'}>{work?.script ?? (locale === 'zh' ? '未知' : 'Unknown')}</Fact>

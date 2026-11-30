@@ -47,6 +47,7 @@ Yan Qinli Stele, Republican-era rubbing
 - 这件拓本目前没有保管事件的记载。原石 1922 至 1948 年有据可查的移动，没有抄录到本条记录。
 - 条目引用了《欧斋藏碑帖目录》中的一则著录，列有装裱信息与购藏价格。该著录尚未作为流传证据分析，这里不用它来主张保管链条。
 - 条目没有说明此拓取自 1922 年出土的那块原石，因此两件实物之间不主张「拓自」关系。
+- 条目相邻句以「石」为主语，1922 年出土与今藏西安碑林说的是原石，不是这件拓本。
 - 本次核查的来源中，既没有拓制年份，也没有中间收藏者的记载。
 
 [在图鉴中查看这件实物](https://yang963852.github.io/beitie-atlas/#/object/dpm-rubbing-xin00045406) · [实物源稿](../../knowledge/objects/dpm-rubbing-xin00045406.md)
@@ -81,6 +82,7 @@ Yan Qinli Stele, original stone
 - 出土地点在故宫条目中写作「旧藩廨库基」，在博物馆文章中写作「省长公署」。两种表述都原样保留，不合并成一个规范化地址。
 - 所有事件都没有坐标记录：来源给出的是区域与建筑名称，不是实测点位。
 - 今日是否展出、确切存放位置，均不清楚。
+- 馆方正文没有给出原石馆藏号，本条目留空，不以故宫藏拓本号代替。
 
 [在图鉴中查看这件实物](https://yang963852.github.io/beitie-atlas/#/object/yan-qinli-original-stele) · [实物源稿](../../knowledge/objects/yan-qinli-original-stele.md)
 
@@ -88,7 +90,7 @@ Yan Qinli Stele, original stone
 
 <a name="ref-src-dpm-yan-qinli-rubbing"></a>
 
-1. 故宫博物院 The Palace Museum · [颜勤礼碑（民国拓本，文物号 新00045406）](<https://www.dpm.org.cn/collection/impres/234175.html>)。定位：Object record, 简介 section; contributor 秦明。查阅于 2026-11-17。
+1. 故宫博物院 The Palace Museum · [颜勤礼碑（民国拓本，文物号 新00045406）](<https://www.dpm.org.cn/collection/impres/234175.html>)。定位：Object record, 简介 section: registration 新00045406, 31.8×37.7 cm, 民国拓本; the following sentence takes the stone as its subject for the 1922 discovery and the Xi’an Beilin holding。查阅于 2026-11-17。
 
 <a name="ref-src-beilin-article-2007"></a>
 
@@ -96,7 +98,7 @@ Yan Qinli Stele, original stone
 
 <a name="ref-src-beilin-yan-qinli-object"></a>
 
-3. 西安碑林博物馆 · [颜勤礼碑](<https://www.beilin-museum.com/index.php?a=index&aid=2582&c=View&m=home>)（2020-08-26）。定位：Object description and final sentence of the custody paragraph。查阅于 2026-11-18。
+3. 西安碑林博物馆 · [颜勤礼碑](<https://www.beilin-museum.com/index.php?a=index&aid=2582&c=View&m=home>)（2020-08-26）。定位：Opening paragraph: erection in 779, height 268 cm and body width 92 cm; second paragraph: 1922 discovery and 1948 transfer to Beilin; the text seen gives no accession number for the stone。查阅于 2026-11-18。
 
 <a name="ref-src-beilin-xiao-beilin"></a>
 

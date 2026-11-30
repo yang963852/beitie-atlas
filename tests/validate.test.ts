@@ -293,6 +293,65 @@ describe('data validation', () => {
     expect(codes(dataset)).toContain('INVALID_DATE');
   });
 
+  it('accepts either single-ended range and keeps the open side', () => {
+    const lower = baseDataset();
+    lower.works[0].compositionDate = {
+      ...lower.works[0].compositionDate,
+      kind: 'range',
+      startYear: 800,
+      endYear: null,
+    };
+    expect(codes(lower)).toEqual([]);
+
+    const upper = baseDataset();
+    upper.works[0].compositionDate = {
+      ...upper.works[0].compositionDate,
+      kind: 'range',
+      startYear: null,
+      endYear: 800,
+    };
+    expect(codes(upper)).toEqual([]);
+  });
+
+  it('rejects a range with neither endpoint or with reversed endpoints', () => {
+    const empty = baseDataset();
+    empty.works[0].compositionDate = {
+      ...empty.works[0].compositionDate,
+      kind: 'range',
+      startYear: null,
+      endYear: null,
+    };
+    expect(codes(empty)).toContain('INVALID_DATE');
+
+    const reversed = baseDataset();
+    reversed.works[0].compositionDate = {
+      ...reversed.works[0].compositionDate,
+      kind: 'range',
+      startYear: 900,
+      endYear: 800,
+    };
+    expect(codes(reversed)).toContain('INVALID_DATE');
+  });
+
+  it('rejects a claim whose passage locator is empty', () => {
+    const dataset = baseDataset();
+    dataset.works[0].claims = [
+      {
+        id: 'claim-1',
+        kind: 'source-report',
+        predicate: 'date',
+        value: '779',
+        voice: null,
+        stance: 'neutral',
+        certainty: 'documented',
+        sourceRefs: ['src-1'],
+        locator: '',
+        note: null,
+      },
+    ];
+    expect(codes(dataset)).toContain('INVALID_CLAIM');
+  });
+
   it('blocks draft records in a release build', () => {
     const dataset = baseDataset();
     expect(codes(dataset, true)).toContain('DRAFT_IN_RELEASE');
@@ -312,6 +371,60 @@ describe('data validation', () => {
       acquiredAt: '2026-11-17',
     });
     expect(codes(dataset)).toContain('MEDIA_WITHOUT_RIGHTS');
+  });
+
+  it('requires positive pixel dimensions to be recorded in pairs', () => {
+    const media = (overrides: Record<string, unknown> = {}) => ({
+      id: 'media-1',
+      objectId: 'object-1',
+      assetPathOrUrl: '/media/example.jpg',
+      width: 1152,
+      height: 887,
+      creator: 'Unknown',
+      sourceRefs: ['src-1'],
+      license: 'CC0',
+      credit: 'Test',
+      rightsEvidence: 'https://example.org/rights',
+      acquiredAt: '2026-11-17',
+      ...overrides,
+    });
+
+    const valid = baseDataset();
+    valid.media.push(media());
+    expect(codes(valid)).toEqual([]);
+
+    const paired = baseDataset();
+    paired.media.push(media({ height: undefined }));
+    expect(codes(paired)).toContain('INVALID_MEDIA_DIMENSION');
+
+    const positive = baseDataset();
+    positive.media.push(media({ width: 0 }));
+    expect(codes(positive)).toContain('INVALID_MEDIA_DIMENSION');
+  });
+
+  it('rejects executable or non-http media links', () => {
+    const media = (overrides: Record<string, unknown> = {}) => ({
+      id: 'media-1',
+      objectId: 'object-1',
+      assetPathOrUrl: 'src/assets/example.webp',
+      width: null,
+      height: null,
+      creator: 'Unknown',
+      sourceRefs: ['src-1'],
+      license: 'CC0',
+      credit: 'Test',
+      rightsEvidence: 'https://example.org/rights',
+      acquiredAt: '2026-11-17',
+      ...overrides,
+    });
+
+    const scriptAsset = baseDataset();
+    scriptAsset.media.push(media({ assetPathOrUrl: 'javascript:alert(1)' }));
+    expect(codes(scriptAsset)).toContain('INVALID_URL');
+
+    const scriptRights = baseDataset();
+    scriptRights.media.push(media({ rightsEvidence: 'javascript:alert(1)' }));
+    expect(codes(scriptRights)).toContain('INVALID_URL');
   });
 
   it('rejects a translation array that does not line up with its notes', () => {

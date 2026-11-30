@@ -302,14 +302,26 @@ export function validateDataset(raw: unknown, options: { releaseMode?: boolean; 
         }
         break;
       case 'approximate':
-        if (!hasStart) error('INVALID_DATE', path, 'An approximate date needs a startYear.');
-        break;
-      case 'range':
         if (!hasStart) {
-          error('INVALID_DATE', path, 'A range needs a startYear; use null for an open start.');
+          error('INVALID_DATE', path, 'An approximate date needs a startYear; record an upper bound as a range.');
           break;
         }
         if (hasEnd) {
+          if ((endYear as number) < (startYear as number)) {
+            error('INVALID_DATE', path, 'Approximate end precedes approximate start.');
+          } else if (endYear === startYear && isMonth(startMonth) && isMonth(endMonth)) {
+            if (endMonth < startMonth) error('INVALID_DATE', path, 'Approximate end month precedes start month.');
+          }
+        }
+        break;
+      case 'range':
+        // A range may record either endpoint. Both null is not "unknown" (that
+        // is a separate kind) and must not be hidden behind an open interval.
+        if (!hasStart && !hasEnd) {
+          error('INVALID_DATE', path, 'A range needs at least one endpoint; use kind: unknown when no year is recorded.');
+          break;
+        }
+        if (hasStart && hasEnd) {
           if ((endYear as number) < (startYear as number)) {
             error('INVALID_DATE', path, 'Range end precedes range start.');
           } else if (endYear === startYear && isMonth(startMonth) && isMonth(endMonth)) {
@@ -660,8 +672,27 @@ export function validateDataset(raw: unknown, options: { releaseMode?: boolean; 
     if (!isNonEmptyString(entry.license)) {
       error('MEDIA_WITHOUT_RIGHTS', `${path}.license`, 'Media needs an explicit license.');
     }
+    for (const name of ['width', 'height'] as const) {
+      const value = entry[name];
+      if (value != null && (typeof value !== 'number' || !Number.isInteger(value) || value <= 0)) {
+        error('INVALID_MEDIA_DIMENSION', `${path}.${name}`, 'Media width and height must be positive integer pixels.');
+      }
+    }
+    if ((entry.width == null) !== (entry.height == null)) {
+      error('INVALID_MEDIA_DIMENSION', path, 'Media width and height must be recorded together so layout can be reserved.');
+    }
+    if (
+      isNonEmptyString(entry.assetPathOrUrl) &&
+      /^[a-z][a-z0-9+.-]*:/i.test(entry.assetPathOrUrl) &&
+      !/^https?:\/\//i.test(entry.assetPathOrUrl)
+    ) {
+      error('INVALID_URL', `${path}.assetPathOrUrl`, 'Media asset must be a bundled path or an http(s) URL.');
+    }
     if (isNonEmptyString(entry.assetPathOrUrl) && /^http:\/\//i.test(entry.assetPathOrUrl)) {
       warn('INSECURE_MEDIA_URL', `${path}.assetPathOrUrl`, 'Prefer https for remote media.');
+    }
+    if (isNonEmptyString(entry.rightsEvidence) && !/^https?:\/\//i.test(entry.rightsEvidence)) {
+      error('INVALID_URL', `${path}.rightsEvidence`, 'Media rights evidence must be an http(s) URL.');
     }
   });
 
@@ -777,6 +808,9 @@ export function validateDataset(raw: unknown, options: { releaseMode?: boolean; 
       if (!isNonEmptyString(item.value)) error('INVALID_CLAIM', `${cPath}.value`, 'Claim needs a value.');
       if (typeof item.certainty !== 'string' || !CERTAINTIES.has(item.certainty)) {
         error('INVALID_CLAIM', `${cPath}.certainty`, 'Claim certainty is invalid.');
+      }
+      if (!isNonEmptyString(item.locator)) {
+        error('INVALID_CLAIM', `${cPath}.locator`, 'Claim needs a non-empty locator so the passage can be reopened.');
       }
       checkSourceRefs(item.sourceRefs, `${cPath}.sourceRefs`, true);
     });

@@ -30,6 +30,21 @@
   </head>
   <body>
     <div id="root"></div>
+    <!-- A reader without JavaScript still gets a text entry and real links to
+         pages that exist as static HTML. With JavaScript on, this is hidden. -->
+    <noscript>
+      <section class="no-script-entry" aria-labelledby="no-script-title">
+        <h1 id="no-script-title">碑帖之间</h1>
+        <p>案头所临，如今藏在何处。这里收录书法作品、书家与传世实物，每条事实都注明出处。</p>
+        <p class="no-script-entry__links">
+          <a href="%BASE_URL%library/">打开知识库</a>
+          <a href="%BASE_URL%work/yan-qinli-bei/">读《颜勤礼碑》</a>
+          <a href="%BASE_URL%object/witness-lanting/">看《兰亭序》神龙本</a>
+          <a href="%BASE_URL%person/yan-zhenqing/">查颜真卿</a>
+        </p>
+        <p lang="en">Between Steles is an open library of calligraphy works, makers and surviving witnesses. JavaScript is off, so use these links to read the stored pages.</p>
+      </section>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

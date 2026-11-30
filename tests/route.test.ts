@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readCompiledKnowledge } from '../scripts/lib/knowledge-compiler';
-import { currentRoute, href, matchesServedPath, navigate, parseHash, parsePath, type Route } from '../src/domain/route';
+import { currentRoute, href, matchesServedPath, navigate, parseHash, parsePath, storedPathFor, type Route } from '../src/domain/route';
 
 const compiled = readCompiledKnowledge(process.cwd());
 
@@ -107,6 +107,14 @@ describe('prerendered path routes', () => {
       const id = 'id' in route ? route.id : '';
       expect(parsePath('/' + route.type + '/' + id + '/')).toEqual(route);
     }
+  });
+
+  it('names the stored path and rejects hash-only views', () => {
+    expect(storedPathFor({ type: 'home' })).toBe('/');
+    expect(storedPathFor({ type: 'work', id: 'yan-qinli-bei' })).toBe('/work/yan-qinli-bei/');
+    expect(storedPathFor({ type: 'library' })).toBe('/library/');
+    expect(storedPathFor({ type: 'collections' })).toBeNull();
+    expect(storedPathFor({ type: 'section', id: 'map' })).toBeNull();
   });
 
   it('lets a named hash win over the served path', () => {

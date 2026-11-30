@@ -170,6 +170,7 @@ interface ArticleInput {
   id: string;
   titleZh: string;
   titleEn: string;
+  aliases?: string[];
   state: KnowledgeArticle['state'];
   timelineYear?: number;
   dynastyId?: KnowledgeArticle['dynastyId'];
@@ -302,6 +303,7 @@ export function compileKnowledge(root: string = process.cwd(), options: { releas
       const links = personLinks.get(person.id) ?? { works: [], objects: [] };
       articleInputs.push({
         kind: 'people', id: person.id, titleZh: person.titleZh, titleEn: person.titleEn,
+        ...(person.aliases.length ? { aliases: person.aliases } : {}),
         state: person.state, dynastyId: person.dynastyId, dynastySource: person.dynastySource,
         people: [], works: links.works.map((link) => link.id), objects: links.objects.map((link) => link.id),
         sources: person.sources, zh: person.zh, en: person.en, path: input.path,
@@ -337,6 +339,7 @@ export function compileKnowledge(root: string = process.cwd(), options: { releas
     }
     articles.push({
       kind: input.kind, id: input.id, titleZh: input.titleZh, titleEn: input.titleEn,
+      ...(input.aliases?.length ? { aliases: input.aliases } : {}),
       ...(input.timelineYear == null ? {} : { timelineYear: input.timelineYear }),
       ...(input.dynastyId == null ? {} : { dynastyId: input.dynastyId }),
       ...(input.dynastySource == null ? {} : { dynastySource: input.dynastySource }),

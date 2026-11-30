@@ -15,6 +15,8 @@ export interface KnowledgeArticle {
   id: string;
   titleZh: string;
   titleEn: string;
+  /** Alternative names that should reach the same article from the index search. */
+  aliases?: string[];
   timelineYear?: number;
   /** The conventional period of a calligrapher, for the library reading order. */
   dynastyId?: DynastyId;
