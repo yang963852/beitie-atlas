@@ -73,4 +73,11 @@ describe('search over the catalogue', () => {
     expect(matchesLibraryEntry(lanting, '兰亭')).toBe(true);
     expect(matchesLibraryEntry(lanting, '王羲之 颜勤礼')).toBe(false);
   });
+
+  it('reaches a calligrapher by alias from the library index', () => {
+    const wangXizhi = libraryEntries.find((entry) => entry.kind === 'people' && entry.id === 'wang-xizhi')!;
+    expect(matchesLibraryEntry(wangXizhi, '王右军')).toBe(true);
+    const wenZhengming = libraryEntries.find((entry) => entry.kind === 'people' && entry.id === 'wen-zhengming')!;
+    expect(matchesLibraryEntry(wenZhengming, '文衡山')).toBe(true);
+  });
 });

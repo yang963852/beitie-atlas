@@ -1,4 +1,5 @@
 import { getDataset } from './data';
+import { dateSortValue } from './dates';
 import { dynastyOrder } from './dynasties';
 import { href } from './route';
 import { knowledgeArticles, type KnowledgeArticle, type KnowledgeKind, type NoteCategory } from './knowledge';
@@ -30,17 +31,21 @@ for (const guide of knowledgeArticles) {
 
 const periodId = (entry: LibraryEntry) => entry.work?.dynastyId ?? entry.guide?.dynastyId;
 
-/** A calligrapher is placed by their earliest dated work inside their own period. */
+/**
+ * A calligrapher is placed by their earliest dated work inside their own
+ * period. A work with only an upper bound has no recorded start, so it does
+ * not date the calligrapher and is excluded here.
+ */
 function entryYear(entry: LibraryEntry): number {
-  if (entry.work) return entry.work.compositionDate.startYear ?? Infinity;
+  if (entry.work) return dateSortValue(entry.work.compositionDate);
   const dynastyId = entry.guide?.dynastyId;
   if (!dynastyId) return Infinity;
   const years = (entry.guide?.works ?? []).flatMap((id) => {
     const work = worksById.get(id);
-    return work && work.dynastyId === dynastyId && work.compositionDate.startYear != null
-      ? [work.compositionDate.startYear]
+    return work && work.dynastyId === dynastyId
+      ? [dateSortValue(work.compositionDate)]
       : [];
-  });
+  }).filter((year) => Number.isFinite(year));
   return years.length ? Math.min(...years) : Infinity;
 }
 
@@ -86,11 +91,16 @@ export function noteExcerpt(body: string, maxLength: number): string {
 }
 
 export function matchesQuery(entry: LibraryEntry, query: string): boolean {
-  const names = [entry.titleZh, entry.titleEn, entry.id, ...(entry.work?.aliases ?? [])];
+  const names = [
+    entry.titleZh, entry.titleEn, entry.id,
+    ...(entry.work?.aliases ?? []), ...(entry.guide?.aliases ?? []),
+  ];
   for (const person of entry.work?.attribution ?? []) names.push(person.name, person.nameEn ?? '');
   for (const id of entry.guide?.people ?? []) {
     const person = findEntry('people', id);
-    if (person) names.push(person.titleZh, person.titleEn);
+    if (person) {
+      names.push(person.titleZh, person.titleEn, ...(person.guide?.aliases ?? []));
+    }
   }
   for (const id of entry.guide?.works ?? []) {
     const work = worksById.get(id);

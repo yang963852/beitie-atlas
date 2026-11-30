@@ -6,6 +6,8 @@ titleZh: 实物题名
 titleEn: Object title
 # 制作、出土、入藏等日期含义写清楚。single 只写 dateStart（需要月份时写 dateMonth），
 # 不再重复写 dateEnd/dateEndMonth；不确定就留空并说明。
+# range 可只写一端：只有下界时省略 dateEnd，只有上界时把 dateStart 写 null。
+# 两端都空请用 dateKind: unknown。dateCertainty 必须显式写出。
 dateKind: single
 dateStart: 779
 dateOriginal: 来源原文
@@ -45,6 +47,8 @@ claims: []
 reviewState: draft
 reviewNote: 还缺什么证据
 reviewNoteZh: 还缺什么证据
+# 可选：内嵌图像写在 media 列表。记录像素尺寸时 width 与 height 一起写，
+# 供页面在图片载入前预留版面；远程地址只保留权利页链接，不会作为图像载入。
 media: []
 ---
 

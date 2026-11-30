@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compareDates, formatDate, isValidYear } from '../src/domain/dates';
+import { compareDates, dateSortValue, formatDate, isValidYear } from '../src/domain/dates';
 import type { HistoricalDate } from '../src/domain/types';
 
 function date(overrides: Partial<HistoricalDate>): HistoricalDate {
@@ -46,14 +46,40 @@ describe('historical date formatting', () => {
     );
   });
 
-  it('reports an open-ended interval as open', () => {
+  it('states a lower bound instead of inferring the present', () => {
     expect(formatDate(date({ kind: 'range', startYear: 1949, endYear: null }))).toBe(
-      '1949–present (open interval)',
+      'no earlier than 1949',
     );
+    expect(
+      formatDate(date({ kind: 'range', startYear: 1928, startMonth: 3, endYear: null })),
+    ).toBe('no earlier than March 1928');
+  });
+
+  it('states an upper bound when only the end is recorded', () => {
+    expect(formatDate(date({ kind: 'range', startYear: null, endYear: 800 }))).toBe(
+      'no later than 800',
+    );
+    expect(
+      formatDate(date({ kind: 'range', startYear: null, endYear: 1928, endMonth: 4 })),
+    ).toBe('no later than April 1928');
+  });
+
+  it('does not turn an approximate single year into an open interval', () => {
+    expect(formatDate(date({ kind: 'approximate', startYear: 1250, endYear: null }))).toBe('c. 1250');
+    expect(formatDate(date({ kind: 'approximate', startYear: 1250, endYear: 1260 }))).toBe(
+      'c. 1250–1260',
+    );
+    expect(
+      formatDate(date({ kind: 'range', startYear: 1250, endYear: null, certainty: 'approximate' })),
+    ).toBe('c. 1250 or later');
+    expect(
+      formatDate(date({ kind: 'range', startYear: null, endYear: 1928, endMonth: 4, certainty: 'approximate' })),
+    ).toBe('c. April 1928 or earlier');
   });
 
   it('returns Unknown rather than a placeholder year', () => {
     expect(formatDate(date({ kind: 'unknown' }))).toBe('Unknown');
+    expect(formatDate(date({ kind: 'range', startYear: null, endYear: null }))).toBe('Unknown');
   });
 
   it('marks approximate dates', () => {
@@ -66,6 +92,19 @@ describe('historical date formatting', () => {
     expect(compareDates(october, fewDaysLater)).toBe(0);
     expect(compareDates(fewDaysLater, october)).toBe(0);
     expect(compareDates(date({ startYear: 1928, endYear: 1928 }), october)).toBeGreaterThan(0);
+  });
+
+  it('orders by a recorded start without treating an upper bound as one', () => {
+    const lower = date({ kind: 'range', startYear: 1949, endYear: null });
+    const upper = date({ kind: 'range', startYear: null, endYear: 1948 });
+    // The upper bound stays visible in the label, but it cannot place the
+    // record in a chronology: it sorts with the undated records.
+    expect(compareDates(upper, lower)).toBeGreaterThan(0);
+    expect(compareDates(lower, upper)).toBeLessThan(0);
+    expect(dateSortValue(lower)).toBe(1949);
+    expect(dateSortValue(upper)).toBe(Number.POSITIVE_INFINITY);
+    expect(formatDate(upper)).toBe('no later than 1948');
+    expect(dateSortValue(date({ kind: 'unknown' }))).toBe(Number.POSITIVE_INFINITY);
   });
 });
 
@@ -93,13 +132,25 @@ describe('Chinese date formatting', () => {
     expect(formatDate(date({ kind: 'unknown' }), 'zh')).toBe('年代不详');
   });
 
-  it('marks an approximate date and an open interval', () => {
+  it('marks an approximate date and states an open side', () => {
     expect(formatDate(date({ kind: 'approximate', startYear: 1922, endYear: 1922 }), 'zh')).toBe(
       '约1922年',
     );
     expect(formatDate(date({ kind: 'range', startYear: 1949, endYear: null }), 'zh')).toBe(
-      '1949年至今',
+      '不早于1949年',
     );
+    expect(
+      formatDate(date({ kind: 'range', startYear: null, endYear: 1928, endMonth: 4 }), 'zh'),
+    ).toBe('不晚于1928年4月');
+    expect(formatDate(date({ kind: 'approximate', startYear: 1250, endYear: null }), 'zh')).toBe(
+      '约1250年',
+    );
+    expect(
+      formatDate(date({ kind: 'range', startYear: 1250, endYear: null, certainty: 'approximate' }), 'zh'),
+    ).toBe('约1250年以后');
+    expect(
+      formatDate(date({ kind: 'range', startYear: null, endYear: 1928, endMonth: 4, certainty: 'approximate' }), 'zh'),
+    ).toBe('约1928年4月以前');
   });
 
   it('prints BCE years without a year zero', () => {

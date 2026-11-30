@@ -138,8 +138,8 @@ export interface Claim {
   stance: ClaimStance;
   certainty: DateCertainty;
   sourceRefs: string[];
-  /** Narrower than the source locator, e.g. a colophon or entry line. */
-  locator: string | null;
+  /** Narrower than the source locator, e.g. a colophon or entry line. Required: a claim without a locator cannot be re-opened at the passage. */
+  locator: string;
   note: string | null;
   noteZh?: string | null;
 }
@@ -330,6 +330,9 @@ export interface MediaItem {
   id: string;
   objectId: string;
   assetPathOrUrl: string;
+  /** Intrinsic pixel size of the recorded file, for reserving layout space. */
+  width: number | null;
+  height: number | null;
   creator: string;
   sourceRefs: string[];
   license: string;

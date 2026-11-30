@@ -9,6 +9,7 @@
 
 import compiledFile from '../../data/index/knowledge-v1.json';
 import { currentPlaceId, isCurrentLocation } from './collection';
+import { dateSortValue } from './dates';
 import { type Dynasty, dynastyOrder, findDynasty } from './dynasties';
 import { findProvince, type Province, type ProvinceId } from './provinces';
 import type { Dataset, MediaItem, ObjectRecord, ObjectType, Place, Source, Work } from './types';
@@ -48,8 +49,8 @@ function sortObjects(objects: ObjectRecord[], works: Work[]): ObjectRecord[] {
     const orderB = dynastyOrder(workB?.dynastyId);
     if (orderA !== orderB) return orderA < orderB ? -1 : 1;
 
-    const yearA = workA?.compositionDate.startYear ?? Number.POSITIVE_INFINITY;
-    const yearB = workB?.compositionDate.startYear ?? Number.POSITIVE_INFINITY;
+    const yearA = workA ? dateSortValue(workA.compositionDate) : Number.POSITIVE_INFINITY;
+    const yearB = workB ? dateSortValue(workB.compositionDate) : Number.POSITIVE_INFINITY;
     if (yearA !== yearB) return yearA < yearB ? -1 : 1;
 
     const typeDiff =
