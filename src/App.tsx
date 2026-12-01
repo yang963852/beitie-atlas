@@ -23,6 +23,7 @@ const KnowledgeCatalogue = lazy(() =>
 const KnowledgeLibrary = lazy(() =>
   import('./components/KnowledgeLibrary').then((module) => ({ default: module.KnowledgeLibrary })),
 );
+const Shulun = lazy(() => import('./components/Shulun'));
 const ObjectLandingView = lazy(() =>
   import('./components/ObjectLanding').then((module) => ({ default: module.ObjectLanding })),
 );
@@ -33,6 +34,7 @@ const ObjectLandingView = lazy(() =>
  * the compiled corpus.
  */
 export interface CorpusViews {
+  shulun?: ComponentType<{ route: Route }>;
   workspace?: ComponentType<{ route: Route }>;
   timeline?: ComponentType<{ route: Route }>;
   catalogue?: ComponentType<{ route: Route }>;
@@ -41,6 +43,7 @@ export interface CorpusViews {
 }
 
 const LAZY_VIEWS: CorpusViews = {
+  shulun: Shulun,
   workspace: AtlasWorkspace,
   timeline: AtlasTimeline,
   catalogue: KnowledgeCatalogue,
@@ -49,8 +52,8 @@ const LAZY_VIEWS: CorpusViews = {
 };
 
 /** Which lazy view owns each route; an unknown hash lands on the workspace. */
-const ROUTE_VIEW: Partial<Record<Route['type'], 'project' | 'home' | 'timeline' | 'catalogue' | 'library'>> = {
-  home: 'home', about: 'project', join: 'project',
+const ROUTE_VIEW: Partial<Record<Route['type'], 'shulun' | 'project' | 'home' | 'timeline' | 'catalogue' | 'library'>> = {
+  shulun: 'shulun', home: 'home', about: 'project', join: 'project',
   collections: 'timeline', catalogue: 'timeline', folio: 'timeline', transmission: 'timeline',
   library: 'catalogue', work: 'library', person: 'library', note: 'library',
 };
@@ -210,6 +213,7 @@ function Reader({
   }
   const Timeline = views.timeline ?? AtlasTimeline;
   const Catalogue = views.catalogue ?? KnowledgeCatalogue;
+  const Writings = views.shulun ?? Shulun;
   const Library = views.library ?? KnowledgeLibrary;
   const Workspace = views.workspace ?? AtlasWorkspace;
   const Landing = views.objectLanding ?? ObjectLandingView;
@@ -225,7 +229,7 @@ function Reader({
         ? Boolean(views.catalogue)
         : view === 'library'
           ? Boolean(views.library)
-          : Boolean(views.workspace);
+          : Boolean(view === 'shulun' ? views.shulun : views.workspace);
   // Only the home→atlas hand-off needs the preload shell: deep links and
   // later in-atlas moves keep the existing lazy/Suspense behaviour.
   const enteredFromHome = previousRoute.current?.type === 'home' && route.type === 'collections';
@@ -238,7 +242,7 @@ function Reader({
         ? <Catalogue route={route} />
         : view === 'library'
           ? <Library route={route} />
-          : <Workspace route={route} />;
+          : view === 'shulun' ? <Writings route={route} /> : <Workspace route={route} />;
   return (
     <RouteErrorBoundary locale={locale}>
       <RouteHistoryContext.Provider value={previousRoute.current}>

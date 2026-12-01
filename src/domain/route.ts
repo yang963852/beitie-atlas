@@ -10,12 +10,14 @@
  * router can use it without pulling the compiled dataset into the first paint.
  */
 import { useSyncExternalStore } from 'react';
+import { chapters, type Chapter } from './shulun';
 import type { Attribution } from './types';
 
 export type SectionId = 'results' | 'map' | 'detail';
 export type LibraryKind = 'people' | 'notes';
 
 export type Route =
+  | { type: 'shulun'; chapter?: Chapter }
   | { type: 'home' }
   | { type: 'collections' }
   | { type: 'catalogue' }
@@ -64,9 +66,17 @@ const PATH_STATIC: Record<string, Route> = {
   '/join': { type: 'join' },
 };
 
+function parseShulun(path: string): Route | null {
+  if (path === '/library/shulun') return { type: 'shulun' };
+  const match = /^\/library\/shulun\/([^/]+)$/.exec(path);
+  return match && Object.hasOwn(chapters, match[1]) ? { type: 'shulun', chapter: match[1] as Chapter } : null;
+}
+
 export function parsePath(pathname: string): Route | null {
   const value = pathname.replace(/\/index\.html$/, '').replace(/\/+$/, '') || '/';
   if (value === '/') return { type: 'home' };
+  const shulun = parseShulun(value);
+  if (shulun) return shulun;
   if (PATH_STATIC[value]) return PATH_STATIC[value];
   const record = PATH_RECORD.exec(value);
   return record ? { type: record[1] as IdRouteType, id: record[2] } : null;
@@ -88,6 +98,7 @@ export function storedPathFor(route: Route): string | null {
   // Only the default reading-room tab has a stored page. The people and notes
   // tabs are app views, so they must keep the hash address rather than link
   // every tab to the works index.
+  if (route.type === 'shulun') return '/library/shulun/' + (route.chapter ? route.chapter + '/' : '');
   if (route.type === 'library' && route.kind) return null;
   const base = STORED_PATH[route.type];
   if (base == null) return null;
@@ -98,6 +109,8 @@ export function parseHash(hash: string): Route {
   const value = hash || '#';
   if (STATIC[value]) return STATIC[value];
 
+  const shulun = parseShulun(value.slice(1));
+  if (shulun) return shulun;
   const journey = LEGACY_JOURNEY_PATTERN.exec(value);
   if (journey) return { type: 'object', id: journey[1] };
 
@@ -122,6 +135,7 @@ const HREF: Partial<Record<Route['type'], string>> = {
 };
 
 export function href(route: Route): string {
+  if (route.type === 'shulun') return '#' + storedPathFor(route)!.slice(0, -1);
   if (route.type === 'library') return route.kind ? `#/library/${route.kind}` : '#/library';
   if (route.type === 'section') return `#${route.id}`;
   const base = HREF[route.type] ?? '#';
@@ -282,6 +296,8 @@ export function documentTitle(route: Route, locale: DocumentLocale, record?: Rec
       return locale === 'zh' ? `访碑 · 现存地图 · ${SITE.zh}` : `Atlas · surviving witnesses · ${SITE.en}`;
     case 'catalogue':
       return locale === 'zh' ? `编年 · 碑帖长卷 · ${SITE.zh}` : `Chronology · the long scroll · ${SITE.en}`;
+    case 'shulun':
+      return [route.chapter && chapters[route.chapter][locale], locale === 'zh' ? '古代书论' : 'Classical calligraphy writings', SITE[locale]].filter(Boolean).join(' · ');
     case 'library':
       if (route.kind === 'people') {
         return locale === 'zh' ? `读帖 · 书家 · ${SITE.zh}` : `Reading room · calligraphers · ${SITE.en}`;
@@ -321,6 +337,8 @@ export function documentDescription(route: Route, locale: DocumentLocale, record
       return locale === 'zh'
         ? '按时代顺序展开的碑帖长卷，从先秦到近现代，随一件原石、拓本或墨迹读它的流传。'
         : 'The works in chronological order, from the pre-Qin period to the present; follow a stone, rubbing or manuscript through its transmission.';
+    case 'shulun':
+      return locale === 'zh' ? '澡雪辑录与撰文，分笔法、结体和章法三篇，附原文、注释与出处。' : 'Classical Chinese texts on brushwork, structure and composition, compiled and annotated by Zaoxue.';
     case 'library':
       return locale === 'zh'
         ? '作品、书家、读帖笔记与实物档案的检索入口，每条记录都留有可打开的出处。'

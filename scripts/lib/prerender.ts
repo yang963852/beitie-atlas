@@ -5,6 +5,7 @@
  * The browser still owns routing after hydration; these pages only give a
  * shared link, a crawler or a reader without JavaScript the real record.
  */
+import { chapterIds } from '../../src/domain/shulun';
 import { publicUrl } from '../../src/domain/public-url';
 import {
   documentDescription,
@@ -48,6 +49,8 @@ export function prerenderPages(knowledge: CompiledKnowledge): PrerenderPage[] {
   }
   for (const route of [
     { type: 'library' } as Route,
+    { type: 'shulun' } as Route,
+    ...chapterIds.map(chapter => ({ type: 'shulun', chapter }) as const),
     { type: 'about' } as Route,
     { type: 'join' } as Route,
   ]) {
@@ -63,6 +66,8 @@ export function outputFor(route: Route): string {
     case 'note':
     case 'object':
       return route.type + '/' + route.id + '/index.html';
+    case 'shulun':
+      return 'library/shulun/' + (route.chapter ? route.chapter + '/' : '') + 'index.html';
     case 'library':
       return 'library/index.html';
     case 'about':

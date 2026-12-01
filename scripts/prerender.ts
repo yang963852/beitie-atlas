@@ -92,7 +92,7 @@ try {
     const file = join(dist, page.output);
     mkdirSync(dirname(file), { recursive: true });
     const type = page.route.type;
-    const styles = type === 'library' || type === 'work' || type === 'person' || type === 'note' ? libraryStyles : [];
+    const styles = type === 'shulun' || type === 'library' || type === 'work' || type === 'person' || type === 'note' ? libraryStyles : [];
     writeFileSync(file, injectPage(shell, markup, metadataFor(page.route, knowledge), styles), 'utf8');
     rendered += 1;
   }
