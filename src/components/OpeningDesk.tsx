@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { useLocale } from '../i18n';
 import { contentHref } from '../domain/route';
 import { useDocumentMetadata } from '../i18n/document';
@@ -275,9 +275,11 @@ export function OpeningDesk({ enter }: { enter: () => void }) {
       className="desk"
       data-phase={phase}
       data-live={live || undefined}
+      style={{ '--window-dissolve': WINDOW_DISSOLVE_MS + 'ms' } as CSSProperties}
       data-black={black || undefined}
       aria-labelledby="opening-title"
     >
+      {phase !== 'still' && <div className="desk__light" aria-hidden="true" />}
       {phase === 'opening' && (
         <div className="desk__window" aria-hidden="true">
           <picture className="desk__still">
@@ -286,7 +288,7 @@ export function OpeningDesk({ enter }: { enter: () => void }) {
           </picture>
         </div>
       )}
-      <canvas style={{ transitionDuration: WINDOW_DISSOLVE_MS + 'ms' }} ref={canvas} className="desk__scene" aria-hidden="true" />
+      <canvas ref={canvas} className="desk__scene" aria-hidden="true" />
       {phase === 'still' && (
         <picture className="desk__still desk__still--desk" aria-hidden="true">
           <source media="(max-aspect-ratio: 17/20)" srcSet={deskPortrait} />

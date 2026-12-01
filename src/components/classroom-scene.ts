@@ -2,7 +2,6 @@ import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import shenlongUrl from '../assets/shenlong-opening.webp';
-import courtyardUrl from '../assets/sunset-courtyard.webp';
 import grainUrl from '../assets/wood-grain.webp';
 import normalUrl from '../assets/wood-normal.webp';
 import { paperInk } from './paper-ink';
@@ -20,9 +19,7 @@ const v = (x: number, y: number, z: number) => new T.Vector3(x, y, z);
  */
 export const OPENING = {
   /** Camera travel from the window to the settled desk, in milliseconds. */
-  travelMs: 2700,
-  /** The live camera holds the poster pose for this long before moving. */
-  holdMs: 180,
+  travelMs: 4200,
   /** The wash starts this long after the click, with the tip on the paper. */
   contactMs: 780,
   /** The push-in starts after the ink has been visible for a moment. */
@@ -53,9 +50,9 @@ export const OPENING = {
     hemisphere: 0.72,
     environment: 0.26,
     exposure: 1.02,
-    fog: '#b1a497',
-    fogStart: 0.014,
-    fogEnd: 0.008,
+    fog: '#ceb69f',
+    fogStart: 0.052,
+    fogEnd: 0,
     /** The low sun outside the window; the same position in stills and live. */
     position: v(-9, 2.05, 3.7),
   },
@@ -72,7 +69,7 @@ let assetsPromise: Promise<DeskAssets> | null = null;
 export function loadDeskAssets(): Promise<DeskAssets> {
   if (!assetsPromise) {
     assetsPromise = Promise.all([
-      Promise.all([shenlongUrl, grainUrl, normalUrl, courtyardUrl].map(async url => {
+      Promise.all([shenlongUrl, grainUrl, normalUrl].map(async url => {
         const image = new Image();
         image.src = url;
         await image.decode();
@@ -108,7 +105,7 @@ export function createClassroom(
   assets: DeskAssets,
   options: ClassroomOptions = {},
 ): Classroom {
-  const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'low-power' });
+  const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
@@ -123,13 +120,13 @@ export function createClassroom(
   scene.background = new T.Color(OPENING.light.fog);
   scene.fog = new T.FogExp2(OPENING.light.fog, OPENING.light.fogStart);
   const camera = new T.PerspectiveCamera(OPENING.camera.landscape.fov[0], 1, 0.018, 120);
-  const [facsimile, grain, normal, courtyard] = assets.images.map(image => {
+  const [facsimile, grain, normal] = assets.images.map(image => {
     const texture = new T.Texture(image);
     texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     texture.needsUpdate = true;
     return texture;
   });
-  facsimile.colorSpace = grain.colorSpace = courtyard.colorSpace = T.SRGBColorSpace;
+  facsimile.colorSpace = grain.colorSpace = T.SRGBColorSpace;
   const [wool, fibre] = [assets.surfaces.felt, assets.surfaces.paper].map(source => {
     const texture = new T.Texture(source);
     texture.colorSpace = T.SRGBColorSpace;
@@ -137,7 +134,7 @@ export function createClassroom(
     texture.needsUpdate = true;
     return texture;
   });
-  const textures = [facsimile, grain, normal, courtyard, wool, fibre];
+  const textures = [facsimile, grain, normal, wool, fibre];
   const pigment = (color: string) => new T.MeshStandardMaterial({ color });
   const oak = new T.MeshStandardMaterial({map:grain, normalMap:normal, normalScale:new T.Vector2(.48,.48), roughness:.62});
   const felt = new T.MeshStandardMaterial({map:wool,bumpMap:wool,bumpScale:.0016,roughness:1});
@@ -205,30 +202,16 @@ export function createClassroom(
   mesh(room, new T.PlaneGeometry(.93,2.72), new T.MeshStandardMaterial({map:hangingMap}), -4.45, 1.93,-11.7);
   for (const y of [.52,3.33]) box(room, oak,-4.45,y,-11.68,1.1,.09,.1);
 
-  // A distant courtyard seen through the real sash. Keep the sky away from
-  // the glazing so the frame moves against the hills as the camera turns.
-  const outside = new T.Mesh(new T.PlaneGeometry(46, 16),
-    new T.MeshBasicMaterial({ map: courtyard, toneMapped: false, fog: false }));
-  outside.rotation.y = Math.PI / 2;
-  outside.position.set(-17, 3.24, -2);
-  room.add(outside);
-
-  const sunFace = document.createElement('canvas');
-  sunFace.width = sunFace.height = 128;
-  const face = sunFace.getContext('2d')!;
-  const halo = face.createRadialGradient(64, 64, 0, 64, 64, 64);
-  halo.addColorStop(0, '#ffeed0');
-  halo.addColorStop(.26, '#fff2cd');
-  halo.addColorStop(.29, 'rgba(255,224,161,.65)');
-  halo.addColorStop(.43, 'rgba(255,197,133,.20)');
-  halo.addColorStop(1, 'rgba(255,193,128,0)');
-  face.fillStyle = halo; face.fillRect(0, 0, 128, 128);
-  const sunMap = new T.CanvasTexture(sunFace);
-  sunMap.colorSpace = T.SRGBColorSpace; textures.push(sunMap);
-  const sunDisc = new T.Sprite(new T.SpriteMaterial({ map: sunMap, depthWrite: false, fog: false, toneMapped: false }));
-  sunDisc.scale.set(1.42, 1.42, 1);
-  sunDisc.position.set(-15, 2.36, -.82);
-  room.add(sunDisc);
+  // Punch the glazing out of the framebuffer. The animated light underneath
+  // the canvas stays visible through the same panes throughout the handoff.
+  const aperture = new T.Mesh(new T.PlaneGeometry(21, 4.1), new T.ShaderMaterial({
+    vertexShader: 'void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'void main(){ gl_FragColor = vec4(0.0); }',
+    blending: T.NoBlending,
+  }));
+  aperture.rotation.y = Math.PI / 2;
+  aperture.position.set(-8.2, 2.55, -1.5);
+  room.add(aperture);
 
   // A real window wall: piers, a sill course and a warm plaster face give the
   // bright outside something to be seen against.
@@ -454,13 +437,20 @@ export function createClassroom(
     surface.style.setProperty('--paper-h', height * .90 + '%');
   }
 
+  // Match object-fit: cover on wider screens, then recover the desk framing.
+  function openingFov(fov: number) {
+    const captureAspect = portrait ? 585 / 1266 : 1440 / 900;
+    const scale = Math.min(1, captureAspect / camera.aspect);
+    return T.MathUtils.radToDeg(2 * Math.atan(Math.tan(T.MathUtils.degToRad(fov / 2)) * scale));
+  }
+
   function cameraAt(travel: number) {
     const set = portrait ? OPENING.camera.portrait : OPENING.camera.landscape;
     pose.camera.getPoint(travel, cameraPosition);
     pose.target.getPoint(travel, cameraTarget);
     camera.position.copy(cameraPosition);
     camera.lookAt(cameraTarget);
-    const fov = T.MathUtils.lerp(set.fov[0], set.fov[1], travel);
+    const fov = T.MathUtils.lerp(openingFov(set.fov[0]), set.fov[1], travel);
     if (Math.abs(camera.fov - fov) > .001) { camera.fov = fov; camera.updateProjectionMatrix(); }
   }
 
@@ -500,12 +490,13 @@ export function createClassroom(
       tipShadeMaterial.uniforms.strength.value = .31 * ease((elapsed - .47) / .22) * (1 - liftOff);
     } else {
       room.visible = true;
-      travel = began ? ease((now - start - OPENING.holdMs) / (OPENING.travelMs - OPENING.holdMs)) : 0;
-      if (began) cameraAt(travel);
-      else { cameraAt(0); }
+      travel = began ? ease((now - start) / OPENING.travelMs) : 0;
+      cameraAt(travel);
     }
-    sunDisc.position.y = 2.36 - .20 * travel;
-    (scene.fog as T.FogExp2).density = T.MathUtils.lerp(OPENING.light.fogStart, OPENING.light.fogEnd, travel);
+    // The window moves left as the camera turns into the room. Carry the
+    // highlights in the same direction until the sash leaves the shot.
+    if (!strikeAt) canvas.parentElement?.style.setProperty('--window-drift', (-38 * travel).toFixed(2) + '%');
+    (scene.fog as T.FogExp2).density = T.MathUtils.lerp(OPENING.light.fogStart, OPENING.light.fogEnd, ease(travel / .84));
     const inkAge = strikeAt ? elapsed - OPENING.contactMs / 1000 - OPENING.inkDelaySeconds : 0;
     stain.age.value = Math.max(0, inkAge);
     stain.mark.visible = stain.age.value > 0;
@@ -570,7 +561,6 @@ export function createClassroom(
       began = true;
       warmed = true;
       start = performance.now();
-      renderer.shadowMap.needsUpdate = true;
       draw(start);
     },
     strike() {
@@ -614,7 +604,7 @@ export function createClassroom(
         for (const mat of [obj.material].flat()) materials.add(mat);
       }});
       geometries.forEach(g => g.dispose()); materials.forEach(m => m.dispose());
-      reflections.dispose(); textures.forEach(t => t.dispose()); sunDisc.material.dispose(); sun.shadow.dispose(); renderer.dispose();
+      reflections.dispose(); textures.forEach(t => t.dispose()); sun.shadow.dispose(); renderer.dispose();
     },
   };
 
