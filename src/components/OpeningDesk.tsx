@@ -21,8 +21,9 @@ import './opening-desk.css';
  * measured in the capture at each aspect ratio.
  */
 const SEEN_KEY = 'beitie.opening.seen';
-const POSTER_HOLD_MS = 1600;
-const SLOW_FRAME_MS = 2500;
+const WINDOW_HOLD_MS = 4200;
+const WINDOW_DISSOLVE_MS = 900;
+const SLOW_FRAME_MS = 20000;
 const STRIKE_FALLBACK_MS = 2600;
 
 type Phase = 'opening' | 'ready' | 'entering' | 'still';
@@ -178,13 +179,12 @@ export function OpeningDesk({ enter }: { enter: () => void }) {
           if (disposed) return;
           window.clearTimeout(slow);
           window.clearTimeout(preloadStill);
-          // The first live frame is the poster pose: show it while the poster
-          // is still underneath, then start the camera after the hold.
-          setLive(true);
-          const hold = Math.max(0, POSTER_HOLD_MS - (performance.now() - mountedAt));
+          const hold = Math.max(0, WINDOW_HOLD_MS - (performance.now() - mountedAt));
           first = window.setTimeout(() => {
             if (disposed) return;
-            scene.current?.begin();
+            setLive(true);
+            // Dissolve between the aligned sashes before the live camera moves.
+            first = window.setTimeout(() => scene.current?.begin(), WINDOW_DISSOLVE_MS);
           }, hold);
         },
         onSettled() {
@@ -278,13 +278,15 @@ export function OpeningDesk({ enter }: { enter: () => void }) {
       data-black={black || undefined}
       aria-labelledby="opening-title"
     >
-      {!initial.still && phase !== 'still' && (
-        <picture className="desk__still desk__still--window" aria-hidden="true">
-          <source media="(max-aspect-ratio: 17/20)" srcSet={windowPortrait} />
-          <img src={windowLandscape} alt="" fetchPriority="high" decoding="async" />
-        </picture>
+      {phase === 'opening' && (
+        <div className="desk__window" aria-hidden="true">
+          <picture className="desk__still">
+            <source media="(max-aspect-ratio: 17/20)" srcSet={windowPortrait} />
+            <img src={windowLandscape} alt="" fetchPriority="high" decoding="async" />
+          </picture>
+        </div>
       )}
-      <canvas ref={canvas} className="desk__scene" aria-hidden="true" />
+      <canvas style={{ transitionDuration: WINDOW_DISSOLVE_MS + 'ms' }} ref={canvas} className="desk__scene" aria-hidden="true" />
       {phase === 'still' && (
         <picture className="desk__still desk__still--desk" aria-hidden="true">
           <source media="(max-aspect-ratio: 17/20)" srcSet={deskPortrait} />

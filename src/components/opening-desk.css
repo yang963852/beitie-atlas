@@ -41,19 +41,47 @@
   object-fit: cover;
 }
 
-/* Window light travels across the sill while the first GPU frame prepares. */
-.desk__still--window::after {
-  content: '';
+/* Light and leaf shadows move behind a fixed cutout of the live sash. */
+.desk__window {
   position: absolute;
+  isolation: isolate;
   inset: 0;
-  pointer-events: none;
-  background: linear-gradient(166deg, transparent 52%, #f4c38824 63%, #40332920 68%, transparent 76%);
-  animation: desk-window-light 2.4s ease-out both;
+  overflow: hidden;
+  background: linear-gradient(165deg, #92969e, #d6b297 44%, #e6b680 68%, #a18476);
 }
 
-@keyframes desk-window-light {
-  from { transform: translateY(-2%); opacity: .25; }
-  to { transform: translateY(2%); opacity: .75; }
+.desk__window::before,
+.desk__window::after {
+  content: '';
+  position: absolute;
+  inset: -8%;
+  pointer-events: none;
+}
+
+.desk__window::before {
+  background: radial-gradient(ellipse at 51% 51%, #fff0ba 0%, #ffd79cbd 14%, #f2a07866 39%, transparent 66%);
+  animation: desk-afterglow 11s ease-in-out infinite alternate;
+}
+
+.desk__window::after {
+  background: url('../assets/window-leaf-shadow.webp') center / 100% 100% no-repeat;
+  animation: desk-leaves 9s ease-in-out infinite alternate;
+}
+
+.desk__window .desk__still { z-index: 1; }
+
+@keyframes desk-afterglow {
+  from { transform: translate(3%, -5%); opacity: 1; }
+  to { transform: translate(-4%, 6%); opacity: .54; }
+}
+
+@keyframes desk-leaves {
+  from { transform: translate(-1.8%, -2%) rotate(-1deg); }
+  to { transform: translate(2.6%, 3%) rotate(1.2deg); }
+}
+
+@media (max-aspect-ratio: 17/20) {
+  .desk__window::after { background-size: auto 100%; background-position: 79% center; }
 }
 
 /* The live frame is at the same pose as the poster, so the cross-fade cannot
@@ -61,7 +89,8 @@
 .desk__scene {
   z-index: 0;
   opacity: 0;
-  transition: opacity .45s ease;
+  transition-property: opacity;
+  transition-timing-function: ease-in-out;
   pointer-events: none;
 }
 
