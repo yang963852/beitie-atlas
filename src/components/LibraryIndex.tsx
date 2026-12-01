@@ -80,8 +80,8 @@ function Index({ kind, visit }: { kind: KnowledgeKind; visit: CatalogueVisit | n
     <header className="library-head">
       <h1>{isNotes ? t.notes : kind === 'works' ? t.title : t[kind]}</h1>
       <p className="library-lede">{locale === 'zh'
-        ? `共 ${catalogueTotals.works} 部作品 · ${catalogueTotals.people} 位书家 · ${catalogueTotals.notes} 篇读帖笔记${kind === 'works' ? '，依时代编次' : isNotes ? '，分时代专题、阅读路径与单篇细读' : ''}`
-        : `${catalogueTotals.works} works · ${catalogueTotals.people} calligraphers · ${catalogueTotals.notes} reading notes${kind === 'works' ? ', arranged by period' : isNotes ? ', across period topics, reading paths and close readings' : ''}`}</p>
+        ? `共 ${catalogueTotals.works} 部作品 · ${catalogueTotals.people} 位书家 · ${catalogueTotals.notes} 篇读帖笔记${kind === 'works' ? '，依时代编次' : isNotes ? '，分时代专题、阅读路径、单篇细读与书库' : ''}`
+        : `${catalogueTotals.works} works · ${catalogueTotals.people} calligraphers · ${catalogueTotals.notes} reading notes${kind === 'works' ? ', arranged by period' : isNotes ? ', across period topics, reading paths, close readings and the bookshelf' : ''}`}</p>
     </header>
     <div className="library-tools">
       <nav aria-label={t.title}>{tabs.map((tab) => <a key={tab} href={tabHref(tab)} aria-current={tab === kind ? 'page' : undefined}>{t[tab]}</a>)}<a href={contentHref({ type: 'shulun' })}>{zh ? '古代书论' : 'Classical writings'}</a></nav>

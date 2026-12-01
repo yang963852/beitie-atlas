@@ -12,9 +12,9 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 | Objects | 188 (188 reviewed / 0 draft) |
 | Guides | 33 (33 reviewed / 0 draft) |
 | People pages | 59 |
-| Notes | 28 |
+| Notes | 29 |
 | Places | 56 (38 with coordinates) |
-| Sources | 373 (0 uncited) |
+| Sources | 376 (0 uncited) |
 | Events | 128 (75 objects with events) |
 | Attribution entries linked to a person | 114 / 235 |
 | Work sources (0 / 1 / 2+) | 0 / 90 / 83 |

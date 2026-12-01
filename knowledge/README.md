@@ -106,6 +106,7 @@
 
 ## 考证与读帖笔记
 
+- [三部中国书法史怎么用](notes/bookshelf-three-histories.md)
 - [读《多宝塔碑》时，先找碑额上的“塔”](notes/duobao-reading.md)
 - [01｜专题：先秦——青铜、石鼓与竹简](notes/essay-01-pre-qin.md)
 - [02｜专题：秦汉——统一文字与隶书登场](notes/essay-02-qin-han.md)
