@@ -94,7 +94,7 @@
 
 匹配用题名与别名做包含匹配，对“临、摹、跋、释文、节录、考、题”降权；有署名者，要求条目题名同时出现该署名。因此“可靠”只表示题名与署名相符，不表示站点条目已经核对。
 
-完整对照见 [`cnshufa-project-coverage.csv`](../../data/reference/cnshufa-project-coverage.csv)。匹配是机械的，只作找书线索，不作收录判断。
+完整对照见 [`cnshufa-project-coverage.csv`](../../data/reference/cnshufa-project-coverage.csv)。其中“站点条目数”是题名包含该作品的条目总数，“可靠条目数”是再经署名与“临摹题跋”筛选后的条目数。匹配是机械的，只作找书线索，不作收录判断。
 
 ## 怎么用
 
