@@ -77,7 +77,7 @@ async function mountAndLoad() {
   await act(async () => {
     for (let i = 0; i < 10; i += 1) await Promise.resolve();
   });
-  act(() => vi.advanceTimersByTime(1600));
+  act(() => vi.advanceTimersByTime(5100));
 }
 
 async function mountAtDesk() {
@@ -119,6 +119,26 @@ describe('opening desk lifecycle', () => {
     act(() => vi.advanceTimersByTime(10000));
     expect(mocks.scene?.strike).not.toHaveBeenCalled();
     expect(window.location.hash).toBe('');
+  });
+
+  it('keeps the window moving until a late first frame, then dissolves before travel', async () => {
+    vi.useFakeTimers();
+    enableScene();
+    mocks.createClassroom.mockImplementationOnce((_canvas, _assets, options) => {
+      mocks.options = options;
+      return { begin: vi.fn(), dispose: vi.fn() };
+    });
+    await mountAndLoad();
+    const desk = document.querySelector('.desk');
+    expect(desk).toHaveAttribute('data-phase', 'opening');
+    expect(desk).not.toHaveAttribute('data-live');
+    act(() => mocks.options?.onFirstFrame?.());
+    act(() => vi.advanceTimersByTime(1));
+    expect(desk).toHaveAttribute('data-live');
+    const classroom = mocks.createClassroom.mock.results[0].value;
+    expect(classroom.begin).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(900));
+    expect(classroom.begin).toHaveBeenCalledTimes(1);
   });
 
   it('starts one strike on the paper and navigates once through the fallback', async () => {
