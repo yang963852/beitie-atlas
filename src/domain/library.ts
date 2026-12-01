@@ -65,7 +65,7 @@ export function linkedEntries(entry: LibraryEntry, kind: KnowledgeKind): Library
   });
 }
 
-const noteCategoryOrder: NoteCategory[] = ['topic', 'path', 'close-reading'];
+const noteCategoryOrder: NoteCategory[] = ['topic', 'path', 'close-reading', 'books'];
 
 export const libraryNotes = libraryEntries
   .filter((entry) => entry.kind === 'notes')

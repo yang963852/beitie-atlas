@@ -19,7 +19,7 @@ describe('compiled catalogue index', () => {
     });
     expect(catalogueTotals.works).toBe(173);
     expect(catalogueTotals.people).toBe(59);
-    expect(catalogueTotals.notes).toBe(28);
+    expect(catalogueTotals.notes).toBe(29);
   });
 
   it('keeps the authored note order', () => {
