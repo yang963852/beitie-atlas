@@ -1030,3 +1030,31 @@ html[lang='en'] .library-index li::before {
     animation-duration: 0.01ms !important;
   }
 }
+
+.shulun-prose details,
+.shulun-jump {
+  margin-block: 1rem;
+}
+.shulun-prose summary { cursor: pointer; }
+.shulun-jump { display: grid; gap: .35rem; }
+.shulun-jump select {
+  width: 100%;
+  padding: .5rem;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid currentColor;
+  font: inherit;
+}
+.shulun-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .94em;
+  text-align: start;
+}
+.shulun-prose th,
+.shulun-prose td {
+  padding: .4em .6em;
+  border-bottom: 1px solid var(--rule, #d9ccb4);
+  vertical-align: top;
+}
+.shulun-prose h3:focus { scroll-margin-top: 1rem; }

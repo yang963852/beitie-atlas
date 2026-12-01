@@ -11,12 +11,15 @@ import {
 const compiled = readCompiledKnowledge(process.cwd());
 
 describe('prerender page plan', () => {
-  it('writes one page per record plus the three reading pages', () => {
+  it('writes one page per record plus the reading pages and classical manuscripts', () => {
     const pages = prerenderPages(compiled);
     expect(pages).toHaveLength(
       compiled.counts.works + compiled.counts.objects
-        + compiled.counts.peopleArticles + compiled.counts.noteArticles + 3,
+        + compiled.counts.peopleArticles + compiled.counts.noteArticles + 7,
     );
+    for (const path of ['', 'bifa/', 'jieti/', 'zhangfa/']) {
+      expect(pages.some(page => page.output === 'library/shulun/' + path + 'index.html')).toBe(true);
+    }
     expect(new Set(pages.map((page) => page.output)).size).toBe(pages.length);
     expect(pages.some((page) => page.output === 'object/witness-jizhi/index.html')).toBe(true);
     expect(pages.some((page) => page.output === 'library/index.html')).toBe(true);
