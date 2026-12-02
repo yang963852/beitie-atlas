@@ -30,34 +30,24 @@ beforeEach(() => {
 });
 
 beforeAll(async () => {
-  await warmRoutes(['workspace', 'timeline']);
+  await warmRoutes(['workspace', 'collections', 'timeline']);
 }, 120000);
 
 describe('application shell', () => {
-  it('opens on the desk question with no page chrome and no ink yet', () => {
+  it('opens directly on the atlas at the root address', async () => {
     renderApp(true);
-    const paper = screen.getByRole('link', { name: '案头所临，如今藏在何处？' });
-    expect(paper.getAttribute('href')).toBe('#/collections');
-    expect(paper.querySelector('.desk__words')?.textContent).toBe('案头所临，如今藏在何处？');
-    expect(screen.getByRole('heading', { level: 1, name: '案头所临，如今藏在何处？' })).toBeInTheDocument();
-    expect(document.querySelector('.desk__library')).toBeNull();
-    expect(document.querySelector('.desk__intro')).toBeNull();
-    expect(document.querySelector('.desk__entry')).toBeNull();
-    expect(document.querySelector('.desk__credit')).toBeNull();
-    expect(document.querySelector('.desk__play')).toBeNull();
-    expect(document.querySelector('.desk__ink')).toBeNull();
+    expect(await screen.findByRole('heading', { level: 1, name: '访碑' })).toBeInTheDocument();
+    expect(document.querySelector('.desk__words')).toBeNull();
     expect(window.location.hash).toBe('');
+    await waitFor(() => expect(document.activeElement).toBe(document.getElementById('catalogue')));
   });
 
-  it('waits for the reader, inks the paper, then enters the atlas once', async () => {
-    renderApp(true);
-    const paper = screen.getByRole('link', { name: '案头所临，如今藏在何处？' });
-    fireEvent.click(paper);
-    expect(document.querySelector('.desk__ink')).not.toBeNull();
-    expect(window.location.hash).toBe('');
-    await screen.findByRole('heading', { level: 1, name: '访碑' }, { timeout: 4000 });
+  it('keeps the atlas at its own hash address without an opening step', async () => {
+    window.history.replaceState(null, '', '#/collections');
+    renderApp();
+    expect(await screen.findByRole('heading', { level: 1, name: '访碑' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '按省份浏览' })).toBeInTheDocument();
     expect(window.location.hash).toBe('#/collections');
-    await waitFor(() => expect(document.activeElement).toBe(document.getElementById('catalogue')));
   });
 
   it('lands an object permalink on its detail instead of the cover', () => {

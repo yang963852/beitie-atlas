@@ -66,6 +66,15 @@ const libraryCss = cssClosure([
 ]);
 if (!libraryCss.length) throw new Error('The built reading library stylesheet is missing.');
 
+// The root page renders the atlas directly, so its stylesheet must be in the
+// server HTML: the first paint should not wait for the route chunk.
+const collectionsCss = cssClosure([
+  'src/components/CollectionsPage.tsx',
+  'src/components/CollectionAtlas.tsx',
+  'src/components/MapPanel.tsx',
+]);
+if (!collectionsCss.length) throw new Error('The built collection atlas stylesheet is missing.');
+
 // Removing the generated page trees first means a deleted record cannot leave
 // a stale page behind.
 for (const dir of ['work', 'person', 'note', 'object', 'library', 'about', 'join']) {
@@ -84,6 +93,7 @@ const server = await createServer({
 let rendered = 0;
 try {
   const libraryStyles = libraryCss.map(asset => server.config.base + asset);
+  const collectionStyles = collectionsCss.map(asset => server.config.base + asset);
   const entry = await server.ssrLoadModule('/src/server-entry.tsx') as {
     renderRoute(route: Route): string;
   };
@@ -97,15 +107,15 @@ try {
     rendered += 1;
   }
 
-  // The opening desk is also a stored page: the question and its three doors
-  // are visible before the entry script runs, and a reader without JavaScript
-  // still gets them. The shell was read before any page was written, so this
-  // last write does not change the pages above.
+  // The root page carries the atlas itself; a reader without JavaScript gets
+  // the same place list and object counts before the entry script runs. The
+  // shell was read before any page was written, so this last write does not
+  // change the pages above.
   const home: Route = { type: 'home' };
   const homeMarkup = rewriteBundledAssets(entry.renderRoute(home), manifest, server.config.base);
   writeFileSync(
     join(dist, 'index.html'),
-    injectPage(shell, homeMarkup, metadataFor(home, knowledge)),
+    injectPage(shell, homeMarkup, metadataFor(home, knowledge), collectionStyles),
     'utf8',
   );
   rendered += 1;

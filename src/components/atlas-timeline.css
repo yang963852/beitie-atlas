@@ -453,6 +453,27 @@
   font: 1rem/1.9 var(--book);
 }
 
+.atlas-excluded {
+  max-width: 62ch;
+  margin: 0 0 1.5rem;
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--accent);
+  border-radius: 2px;
+  background: var(--paper-lift);
+}
+
+.atlas-excluded h2 {
+  margin: 0 0 0.45rem;
+  font: 600 1.1rem/1.5 var(--book);
+}
+
+.atlas-excluded p {
+  margin: 0 0 0.6rem;
+  color: var(--muted);
+  font: 0.95rem/1.8 var(--kai);
+}
+
 .collection-atlas .map--fallback {
   background-color: var(--paper-lift);
 }

@@ -316,7 +316,7 @@ export function renderPersonLinksReport(knowledge: Knowledge): string {
   lines.push('# 人物 ↔ 作品/实物链接派生 · 只读比对报告');
   lines.push('');
   lines.push('> 本文件由只读命令生成，数据来自 `compileKnowledge()` 对当前 `knowledge/` 的解析，不写入任何作者源稿。');
-  lines.push('> 复现：`npm.cmd run knowledge:migrate -- --person-links --out docs/person-links-audit.md`（Windows PowerShell）。');
+  lines.push('> 复现：`npm.cmd run knowledge:migrate -- --person-links`（Windows PowerShell，报告输出到终端；如需留档，写到本地忽略目录，不要提交）。');
   lines.push('');
   lines.push('## 口径');
   lines.push('');

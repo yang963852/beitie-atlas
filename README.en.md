@@ -18,12 +18,12 @@ The full statement lives only in the [project philosophy](docs/PROJECT.en.md) ([
 
 ## What the site offers
 
-- **Start at the desk.** An open sheet of paper leads into the [atlas of surviving works](https://yang963852.github.io/beitie-atlas/#/collections); the plate on the desk opens the object record of the Shenlong copy of the Lanting Preface.
+- **The atlas is the home page.** The [atlas of surviving works](https://yang963852.github.io/beitie-atlas/#/collections) opens directly, with provinces and witness types; there is no opening scene or entry step.
 - **Read a work.** Begin with the [Yan Qinli Stele](https://yang963852.github.io/beitie-atlas/#/work/yan-qinli-bei): background, calligrapher and surviving witnesses are kept apart, and the original stone and the Republican rubbing carry separate histories.
 - **Unroll the long scroll.** Browse [every work](https://yang963852.github.io/beitie-atlas/#catalogue) in the Chronology by the period of the inscription, from the pre-Qin era to the present.
 - **Use the atlas.** Locate surviving witnesses by their present collection or in-situ site in the [atlas of surviving works](https://yang963852.github.io/beitie-atlas/#/collections); places without reliable coordinates stay textual rather than guessed.
-- **Search the reading room.** Enter the [reading room](https://yang963852.github.io/beitie-atlas/#/library) by work, calligrapher, reading note or object record — for example [Yan Zhenqing](https://yang963852.github.io/beitie-atlas/#/person/yan-zhenqing).
-- **Meet the project.** Open [About](https://yang963852.github.io/beitie-atlas/#/about) and [Join in](https://yang963852.github.io/beitie-atlas/#/join) from the opening desk or from the navigation.
+- **Read by calligrapher.** The [reading room](https://yang963852.github.io/beitie-atlas/#/library) now opens on calligraphers arranged by period — for example [Yan Zhenqing](https://yang963852.github.io/beitie-atlas/#/person/yan-zhenqing). Works live in the chronology, and reading notes are not being collected at present.
+- **Meet the project.** Open [About](https://yang963852.github.io/beitie-atlas/#/about) and [Join in](https://yang963852.github.io/beitie-atlas/#/join) from the navigation.
 
 **Current corpus**: the compiler counts works, physical objects, places, sources and events; the generated [knowledge status page](docs/knowledge-status.md) is the reference (`npm run knowledge:status`). This page does not restate corpus counts, which change with every content batch.
 
@@ -70,7 +70,7 @@ More: [architecture and data model](docs/engineering-plan.md#data-model-and-inva
 | `knowledge/` | Author sources: works, objects, people, places, sources, reading notes |
 | `docs/PROJECT.md`, `docs/PROJECT.en.md` | The single authoritative philosophy, in Chinese and English |
 | `scripts/` | Compiler, checks, library packaging and release gate |
-| `src/` | React site: opening desk, reading, chronology, map, library, About and Join in |
+| `src/` | React site: atlas, chronology, reading, library, About and Join in |
 | `data/index/knowledge-v1.json` | Versioned interface produced by the compiler; the site reads only this. Rebuilt at build time, not committed |
 | `docs/` | Current operating documents: setup, editorial, design, architecture, release, map and archive |
 
@@ -97,4 +97,4 @@ npm run dev
 
 Original code, documentation and original editorial content are MIT-licensed. [License](LICENSE) · [Rights and attribution](NOTICE.md)
 
-[doublett523](https://github.com/doublett523) designed and implemented the writing-desk opening, ink-river chronology, collection map and library editing links. [Contribution #29](https://github.com/yang963852/beitie-atlas/pull/29)
+[doublett523](https://github.com/doublett523) designed and implemented the writing-desk opening (since retired), ink-river chronology, collection map and library editing links. [Contribution #29](https://github.com/yang963852/beitie-atlas/pull/29)

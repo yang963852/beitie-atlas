@@ -84,6 +84,6 @@ export default function Shulun({ route }: { route: Route }) {
         </section>
       </>}
     </main>
-    <footer className="reading-footer"><a href={tabHref('works')}>{zh ? '返回读帖' : 'Reading room'}</a></footer>
+    <footer className="reading-footer"><a href={tabHref('people')}>{zh ? '返回读帖' : 'Reading room'}</a></footer>
   </div>;
 }

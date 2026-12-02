@@ -1,10 +1,11 @@
 import { render, waitFor } from '@testing-library/react';
 import App from '../src/App';
 
-type WarmRoute = 'workspace' | 'catalogue' | 'library' | 'timeline';
+type WarmRoute = 'workspace' | 'collections' | 'catalogue' | 'library' | 'timeline';
 
 const routeHashes: Record<WarmRoute, string> = {
   workspace: '#results',
+  collections: '#/collections',
   catalogue: '#/library',
   library: '#/work/yan-qinli-bei',
   timeline: '#catalogue',
@@ -13,6 +14,7 @@ const routeHashes: Record<WarmRoute, string> = {
 /** A selector only the mounted route renders, never the loading fallback. */
 const routeMarkers: Record<WarmRoute, string> = {
   workspace: '#results',
+  collections: '.collection-atlas',
   catalogue: '.reading-room',
   library: '.reading-room',
   timeline: '.atlas-reader',
@@ -26,7 +28,7 @@ const routeMarkers: Record<WarmRoute, string> = {
  * asserting synchronously after `render`, as they did before route splitting.
  */
 export async function warmRoutes(
-  routes: WarmRoute[] = ['workspace', 'catalogue', 'library', 'timeline'],
+  routes: WarmRoute[] = ['workspace', 'collections', 'catalogue', 'library', 'timeline'],
 ) {
   window.localStorage.clear();
   for (const route of routes) {

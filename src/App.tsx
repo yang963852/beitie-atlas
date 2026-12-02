@@ -1,5 +1,4 @@
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ComponentType, type ErrorInfo, type ReactNode } from 'react';
-import { OpeningDesk } from './components/OpeningDesk';
 import { ProjectPage, type ProjectPageKind } from './components/ProjectPage';
 import { ReaderHeader } from './components/ReaderHeader';
 import { href, navigate, parsePublicPath, storedPathFor, useRoute, type Route } from './domain/route';
@@ -8,12 +7,12 @@ import { BUILD_STAMP } from './domain/version';
 import { LocaleProvider, useLocale, type Locale } from './i18n';
 
 /**
- * The opening desk is the first paint and stays in the entry chunk. Every route
- * that reads the compiled corpus is loaded on demand, so a reader who never
- * opens the records does not download the full text. The corpus itself lives in
- * a shared chunk imported by the three lazy routes, never by this module.
+ * The atlas is the first paint. Every route that reads the compiled corpus is
+ * loaded on demand, so the entry chunk stays small. The corpus itself lives in
+ * a shared chunk imported by the lazy routes, never by this module.
  */
 const AtlasWorkspace = lazy(() => import('./AtlasApp'));
+const CollectionsAtlas = lazy(() => import('./components/CollectionsPage'));
 const AtlasTimeline = lazy(() =>
   import('./components/AtlasTimeline').then((module) => ({ default: module.AtlasTimeline })),
 );
@@ -30,12 +29,13 @@ const ObjectLandingView = lazy(() =>
 
 /**
  * The corpus views can be supplied eagerly by the prerender build and by the
- * hydration entry. The default stays lazy so the opening desk never downloads
+ * hydration entry. The default stays lazy so the entry chunk never downloads
  * the compiled corpus.
  */
 export interface CorpusViews {
   shulun?: ComponentType<{ route: Route }>;
   workspace?: ComponentType<{ route: Route }>;
+  collections?: ComponentType<{ route: Route }>;
   timeline?: ComponentType<{ route: Route }>;
   catalogue?: ComponentType<{ route: Route }>;
   library?: ComponentType<{ route: Route }>;
@@ -45,16 +45,19 @@ export interface CorpusViews {
 const LAZY_VIEWS: CorpusViews = {
   shulun: Shulun,
   workspace: AtlasWorkspace,
+  collections: CollectionsAtlas,
   timeline: AtlasTimeline,
   catalogue: KnowledgeCatalogue,
   library: KnowledgeLibrary,
   objectLanding: ObjectLandingView,
 };
 
+type RouteView = 'shulun' | 'project' | 'collections' | 'timeline' | 'catalogue' | 'library' | 'workspace';
+
 /** Which lazy view owns each route; an unknown hash lands on the workspace. */
-const ROUTE_VIEW: Partial<Record<Route['type'], 'shulun' | 'project' | 'home' | 'timeline' | 'catalogue' | 'library'>> = {
-  shulun: 'shulun', home: 'home', about: 'project', join: 'project',
-  collections: 'timeline', catalogue: 'timeline', folio: 'timeline', transmission: 'timeline',
+const ROUTE_VIEW: Partial<Record<Route['type'], RouteView>> = {
+  shulun: 'shulun', home: 'collections', about: 'project', join: 'project',
+  collections: 'collections', catalogue: 'timeline', folio: 'timeline', transmission: 'timeline',
   library: 'catalogue', work: 'library', person: 'library', note: 'library',
 };
 
@@ -121,32 +124,6 @@ class RouteErrorBoundary extends Component<
   }
 }
 
-/**
- * The atlas is the opening's destination. On a slow connection the module and
- * its corpus may take many seconds; the route must still reveal the existing
- * shell immediately rather than holding the black frame on the home. This
- * wrapper renders that shell until the chunk has arrived, then swaps in the
- * timeline. The import is the same one `preloadAtlas` started on the click.
- */
-function TimelineRoute({ route }: { route: Route }) {
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    let live = true;
-    import('./components/AtlasTimeline').then(() => {
-      if (!live) return;
-      // Let the shell paint once before the (possibly large) atlas render.
-      window.setTimeout(() => { if (live) setReady(true); }, 0);
-    }).catch(() => { if (live) setReady(true); });
-    return () => { live = false; };
-  }, []);
-  if (!ready) return <RouteFallback />;
-  return (
-    <Suspense fallback={<RouteFallback />}>
-      <AtlasTimeline route={route} />
-    </Suspense>
-  );
-}
-
 function Reader({
   routeOverride,
   views = LAZY_VIEWS,
@@ -205,12 +182,7 @@ function Reader({
 
   const view = ROUTE_VIEW[route.type] ?? 'workspace';
   if (view === 'project') return <ProjectPage page={route.type as ProjectPageKind} />;
-  if (view === 'home') {
-    return <main>
-      <a className="skip-link" href={href({ type: 'collections' })}>{locale === 'en' ? 'Skip to the atlas' : '直接进入访碑'}</a>
-      <OpeningDesk enter={() => navigate({ type: 'collections' })} />
-    </main>;
-  }
+  const Collections = views.collections ?? CollectionsAtlas;
   const Timeline = views.timeline ?? AtlasTimeline;
   const Catalogue = views.catalogue ?? KnowledgeCatalogue;
   const Writings = views.shulun ?? Shulun;
@@ -223,26 +195,26 @@ function Reader({
   // markup never had, so the boundary is only used for a lazy view.
   const eager = landingObject
     ? Boolean(views.objectLanding)
-    : view === 'timeline'
-      ? Boolean(views.timeline)
-      : view === 'catalogue'
-        ? Boolean(views.catalogue)
-        : view === 'library'
-          ? Boolean(views.library)
-          : Boolean(view === 'shulun' ? views.shulun : views.workspace);
-  // Only the home→atlas hand-off needs the preload shell: deep links and
-  // later in-atlas moves keep the existing lazy/Suspense behaviour.
-  const enteredFromHome = previousRoute.current?.type === 'home' && route.type === 'collections';
-  const eagerTimeline = Boolean(views.timeline) && views.timeline !== AtlasTimeline;
+    : view === 'collections'
+      ? Boolean(views.collections)
+      : view === 'timeline'
+        ? Boolean(views.timeline)
+        : view === 'catalogue'
+          ? Boolean(views.catalogue)
+          : view === 'library'
+            ? Boolean(views.library)
+            : Boolean(view === 'shulun' ? views.shulun : views.workspace);
   const content = landingObject
     ? <Landing route={route} />
-    : view === 'timeline'
-      ? (enteredFromHome && !eagerTimeline ? <TimelineRoute route={route} /> : <Timeline route={route} />)
-      : view === 'catalogue'
-        ? <Catalogue route={route} />
-        : view === 'library'
-          ? <Library route={route} />
-          : view === 'shulun' ? <Writings route={route} /> : <Workspace route={route} />;
+    : view === 'collections'
+      ? <Collections route={route} />
+      : view === 'timeline'
+        ? <Timeline route={route} />
+        : view === 'catalogue'
+          ? <Catalogue route={route} />
+          : view === 'library'
+            ? <Library route={route} />
+            : view === 'shulun' ? <Writings route={route} /> : <Workspace route={route} />;
   return (
     <RouteErrorBoundary locale={locale}>
       <RouteHistoryContext.Provider value={previousRoute.current}>

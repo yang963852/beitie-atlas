@@ -163,11 +163,25 @@ export function KnowledgeLibrary({ route }: { route: Route }) {
     heading?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }, [route]);
+  const workRecord = route.type === 'work';
+  const missingNote = route.type === 'note' && !entry;
+  const backHref = workRecord
+    ? contentHref({ type: 'catalogue' })
+    : tabHref(missingNote ? 'people' : kind);
+  const backLabel = workRecord ? t.backChronology : t.home;
   return <div className="reading-room">
     <ReaderHeader active="library" />
     <main className="reading-main" id="reading-main" tabIndex={-1}>
-      <nav className="library-back" aria-label={t.title}><a href={tabHref(kind)}>← {t.home}</a></nav>
-      {entry ? <Entry entry={entry} /> : <h1>{t.none}</h1>}
+      <nav className="library-back" aria-label={t.title}><a href={backHref}>← {backLabel}</a></nav>
+      {entry
+        ? <Entry entry={entry} />
+        : missingNote
+          ? <section className="library-missing">
+            <h1>{t.noteGoneTitle}</h1>
+            <p>{t.noteGoneBody}</p>
+            <p><a href={tabHref('people')}>{t.home}</a> · <a href={github + '/issues/new?template=knowledge.yml'}>{t.contribute}</a></p>
+          </section>
+          : <h1>{t.none}</h1>}
     </main>
     <footer className="reading-footer"><a href={github + '/tree/main/knowledge'}>{t.github}</a>
       <a href={github + '/issues/new?template=knowledge.yml'}>{t.contribute}</a>

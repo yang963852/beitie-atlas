@@ -46,7 +46,7 @@ flowchart TB
   app -->|按需加载地图| provider["外部天地图服务"]
 ```
 
-**开发与部署。** TypeScript 给数据和函数标明类型，帮助编辑代码时发现用错字段；React 把界面拆成可更新的部件；Vite 把代码、样式和资料打包成浏览器可读文件。Node.js 运行构建脚本，CI（提交后自动执行的检查）按 `.nvmrc` 使用 Node 24，npm 按锁文件还原依赖。Vitest、jsdom 和 Testing Library 在模拟浏览器环境中检查交互。Three.js 负责开场的立体书桌，react-markdown 把作者写的 Markdown 排成网页。[依赖与命令](../package.json) · [构建配置](../vite.config.ts)
+**开发与部署。** TypeScript 给数据和函数标明类型，帮助编辑代码时发现用错字段；React 把界面拆成可更新的部件；Vite 把代码、样式和资料打包成浏览器可读文件。Node.js 运行构建脚本，CI（提交后自动执行的检查）按 `.nvmrc` 使用 Node 24，npm 按锁文件还原依赖。Vitest、jsdom 和 Testing Library 在模拟浏览器环境中检查交互。react-markdown 把作者写的 Markdown 排成网页。[依赖与命令](../package.json) · [构建配置](../vite.config.ts)
 
 **从合并到可访问。** PR 是请他人审阅并合入一组改动的申请。PR 检查运行 `npm run check`；合并到 `main` 后，Pages 流程用实际站点子路径再跑一次 `npm run check`，用构建环境提供的浏览器地图键运行 `npm run release`，确认 HTML 带有 `release` 标记与发布清单、下载包完整后再上传、部署。GitHub Pages 是唯一网站主机。键一旦进入浏览器就可见。合并即通过发布门槛并部署；中国大陆实际访问和当天的地图服务状态仍需另测。[PR 检查](../.github/workflows/check.yml) · [Pages 工作流](../.github/workflows/pages.yml) · [正式发布手册](release.md)
 
@@ -55,21 +55,21 @@ flowchart TB
 ```mermaid
 flowchart TB
   root["main / RootErrorBoundary · 挂载界面与错误恢复"] --> reader["App / Reader · 语言及网址分流"]
-  reader --> desk["OpeningDesk · 书桌入口"]
+  reader --> collections["CollectionsPage · 访碑入口"]
   reader --> timeline["AtlasTimeline · 年代、作品册与传本"]
   reader --> library["KnowledgeLibrary · 作品、书家、读帖"]
   reader --> shell["AppShell · 检索、选择与实物详情"]
-  desk -->|读者点按观看时加载| scene["classroom-scene · Three.js"]
   library --> lib["domain/library · 合并目录与导读"]
   timeline --> lib
   lib --> data["domain/data 与 knowledge · 本地档案及文章"]
   shell --> data
-  timeline -->|馆藏视图| map["MapPanel · 地点列表、地图与故障提示"]
+  collections -->|地点与实物| map["MapPanel · 地点列表、地图与故障提示"]
+  timeline -->|传本视图| map
   shell --> map
   map --> adapter["map/tianditu · 对接天地图"]
 ```
 
-网址中 `#` 后的部分是浏览器的页内地址。例如 `#/work/yan-qinli-bei` 打开知识条目，`#/object/dpm-rubbing-xin00045406` 打开实物详情。刷新时主机仍返回同一个入口网页。读者切换馆藏、搜索、选择记录时，React 在本机保存当前界面状态。中英界面词在 `src/i18n/`；历史材料保留所录语言。首页先送达一张窗边夕照静帧，再在同一机位淡入教室实时场景，停到案头后等读者点纸；点纸才开始落墨并预取访碑模块。已看过开场的标签页返回时直接停在案头。减少动态效果、缺少 WebGL，或首帧后约 2.5 秒仍画不出实时帧时，改用同一场景导出的静态案头，纸面仍可点击。地图脚本或底图小块（瓦片）加载失败时仍可读地点和实物记录。[入口分流](../src/App.tsx) · [知识目录](../src/domain/library.ts) · [开场](../src/components/OpeningDesk.tsx) · [地图面板](../src/components/MapPanel.tsx)
+网址中 `#` 后的部分是浏览器的页内地址。例如 `#/work/yan-qinli-bei` 打开知识条目，`#/object/dpm-rubbing-xin00045406` 打开实物详情。刷新时主机仍返回同一个入口网页。读者切换馆藏、搜索、选择记录时，React 在本机保存当前界面状态。中英界面词在 `src/i18n/`；历史材料保留所录语言。首页就是访碑图：根地址与 `#/collections` 渲染同一个地点、实物与地图视图，没有开场动画或入口步骤；编年只在读者进入 `#catalogue` 时加载。地图脚本或底图小块（瓦片）加载失败时仍可读地点和实物记录。[入口分流](../src/App.tsx) · [知识目录](../src/domain/library.ts) · [访碑入口](../src/components/CollectionsPage.tsx) · [地图面板](../src/components/MapPanel.tsx)
 
 ### 4 · 一次资料改动怎样到达读者（数据流，已实现）
 
@@ -99,7 +99,7 @@ flowchart LR
 - Use ordinary React state initially. Avoid premature state frameworks, CMSs, microservices, and search servers.
 - Preserve canonical records independently of map vendors. A credential proxy, if required by the selected provider, is a separately documented deployment component, not an unnoticed expansion into a full backend.
 
-**给 Agent 分配文件。** 改作品、实物、人物、地点、来源或事件，从 `knowledge/` 找对应 Markdown；改读帖文章，也从 `knowledge/notes/`；改判断“哪些地点能画成当前藏点”的规则，看 `src/domain/collection.ts`；改地图服务的调用，看 `src/map/`。改读者路由与站内链接，看 `src/domain/route.ts`；改语料词表或受控值的中英标签，看 `src/domain/vocab.ts` 与 `src/domain/labels.ts`。改读者界面，看 `src/components/`；改编译器、生成、检查或部署，看 `scripts/lib/knowledge-*`、`scripts/` 和 `.github/workflows/`。旧库已归档，不再分派编辑任务。下列目录名可直接交给 Agent 定位。
+**给 Agent 分配文件。** 改作品、实物、人物、地点、来源或事件，从 `knowledge/` 找对应 Markdown；读帖笔记暂未收录，新增时也写进 `knowledge/notes/`；改判断“哪些地点能画成当前藏点”的规则，看 `src/domain/collection.ts`；改地图服务的调用，看 `src/map/`。改读者路由与站内链接，看 `src/domain/route.ts`；改语料词表或受控值的中英标签，看 `src/domain/vocab.ts` 与 `src/domain/labels.ts`。改读者界面，看 `src/components/`；改编译器、生成、检查或部署，看 `scripts/lib/knowledge-*`、`scripts/` 和 `.github/workflows/`。旧库已归档，不再分派编辑任务。下列目录名可直接交给 Agent 定位。
 
 ```text
 src/components/       map, results, detail, timeline, source citation
@@ -299,9 +299,8 @@ Three properties decided the shape, not fashion:
 | 作品阅读、实物检索、年代页共享档案，却各自处理搜索范围、网址和界面状态。[实物搜索](../src/domain/search.ts) · [知识库搜索](../src/domain/library.ts) · [年代页](../src/components/AtlasTimeline.tsx) | 页面间通过网址和稳定编号协作，耦合中等。改名、修改筛选或返回逻辑可能影响旧链接；两个搜索的查找对象不同。 | 从书家到作品，再到实物；复制链接刷新，浏览器后退，用键盘回到原处。分别用书家名与实物馆藏名检查预期结果。 |
 | 地图面板借适配器调用天地图；历史点位与实物事件共用参照地点字段，不另设专用 JSON。[普通地图](../src/components/MapPanel.tsx) · [历史点位](../src/components/HistoryPoints.tsx) | 地点规则与地图服务之间耦合较低；事件与参照地标共享字段，重复维护风险已降低。 | 对同一个地点检查无键、脚本失败、瓦片失败和文字入口；新增地图视图时先确认事件已有 `referencePlace` 和可引用坐标。 |
 | 作品署名、实物级摹写/题跋署名、文章中的人物编号、人物间具名关系与 claim 各有来源；生成目录与网页共读编译接口。[资料类型](../src/domain/types.ts) · [作者格式](../scripts/lib/knowledge-schema.ts) | 姓名与人物身份之间存在编辑判断。仅按同名自动连线会把不同人混在一起；claim 让意见与事实分开，但增加录入成本。 | 需要合并身份时列出受影响的引用与旧链接，人工核对角色及来源。生成目录与网页都应能追到同一证据。 |
-| 动画场景只在读者选择观看时加载；问句与三个入口不依赖动画。[书桌](../src/components/OpeningDesk.tsx) | 动画资源与正文分开加载，耦合较低；动效若加载慢或失败，只影响观看，不耽误进入读帖、访碑或编年。 | 分别测直接打开作品和从首页进入三个栏目；检查减少动态效果、设备缺少图形能力、资源失败及播放中离开。 |
 
-本次复核（2026-11-29，`6a15bb9`）的 `npm run check` 产物：入口 267.1 kB（gzip 87.0 kB）、记录 chunk 1,052.4 / 317.0 kB、文章 chunk 879.1 / 289.9 kB、Three.js 536.5 / 135.5 kB。预渲染另生成 451 页、4.78 MB HTML，构建增加约 3–6 秒。文件大小仍只能作比较起点；手机实际传输与首次可读时间以 `scripts/perf/measure.mjs` 的测量为准。
+本次复核（2026-11-29，`6a15bb9`）的 `npm run check` 产物：入口 267.1 kB（gzip 87.0 kB）、记录 chunk 1,052.4 / 317.0 kB、文章 chunk 879.1 / 289.9 kB、Three.js 536.5 / 135.5 kB。预渲染另生成 451 页、4.78 MB HTML，构建增加约 3–6 秒。2026-12-02 起开场场景与 Three.js 已移除，上面这组数只作为当时的对照。文件大小仍只能作比较起点；手机实际传输与首次可读时间以 `scripts/perf/measure.mjs` 的测量为准。
 
 ## 怎样判断下一步需要什么技术（未来建议）
 
@@ -342,7 +341,7 @@ ADR 是一张保留取舍理由的决策单。以后 Agent 提议“上数据库
 | ADR-005 · 作者格式拍平为 v2，Obsidian 作为编辑前端，已实施 | Obsidian 的属性面板不能编辑嵌套值，v1 的 `date:`、`collection:` 等块让不懂 YAML 的贡献者只能改源码模式。可选保留嵌套、把内容搬进网站后台，或把作者格式拍平成前缀键、编译时再组装接口。 | 作者 frontmatter 统一为 `schemaVersion: 2` 的扁平键（`dateKind`、`collectionPlace` 等）；`knowledge/` 同时是 Obsidian vault，提交属性类型、模板和阅读样式，忽略每台机器的界面状态。编译接口仍是 `beitie-knowledge/1`，与迁移前逐字节一致。未知键在构建时直接报错并指出对应模板，而不是静默忽略。 | 作者必须改用新键，旧文件在构建期被拒；迁移脚本不能改写说明性注释，模板由人工补齐。若 Obsidian 支持嵌套属性编辑，或网站需要直接读作者格式，则重议。[作者格式](../scripts/lib/knowledge-schema.ts) · [vault 属性](../knowledge/.obsidian/types.json) |
 | ADR-006 · 搜索为跨字段的逐词匹配，不建 bigram 索引，已实施 | 中文不以空格分词；整串子串匹配让「王羲之 兰亭」这类两词查询找不到同时具备署名和题名的记录。可选 Lucene 风格的 CJK bigram 索引，或按标点切词后要求每个词命中某一字段。 | 查询按空白与中英标点切词，每个词须命中某个被索引字段，词与词可以落在不同字段；未分词的中文串整体作为子串匹配，两个字以上的题名片段照常命中。搜索对象是标题、别名、署名与馆藏名而非全文，语料只有数百条，逐条扫描即时完成；bigram 在这里只增加排序机制。 | 不做相关度排序，命中多条时按数据顺序列出；改动索引字段需同步 `tests/search.test.ts`。若将来需要全文检索或按相关度排序，再评估 bigram 或独立索引。[搜索](../src/domain/search.ts) |
 | ADR-007 · 校验结果随编译接口发布，已实施 | 页脚需要显示告警数，浏览器因此对整个语料运行 `validateDataset`，847 行的 `validate.ts` 进入共用 chunk，读者为一行计数下载校验器。可选保留运行时校验、删掉告警显示，或把结果写进接口。 | 编译器把 `quality: { errors, warnings, warningCodes }` 写入编译接口；浏览器只读 `getQuality()`，`validate.ts` 留在构建侧继续服务 `check:data`、`check:release` 与测试。接口为加法变更，`formatVersion` 不变。 | 告警明细不再随网页发布；若读者需要逐条告警或草稿清单，另设接口。改动校验规则时同步更新接口字段和页脚测试。[编译器](../scripts/lib/knowledge-compiler.ts) · [浏览器边界](../src/domain/data.ts) · [校验器](../src/domain/validate.ts) |
-| ADR-008 · 人物链接由编译器派生，已实施 | 人物 Markdown 的 `works:` / `objects:` 与作品、实物的 `attribution` 记录同一关系，编译器原先不交叉校验，页面两处各读一套，作者会漏写或写重。可选保留双写并加校验，或只保留证据侧、由编译器推导。 | 人物页只写姓名、朝代和来源；编译器按 `works(P) = 作品 attribution ∪ 其实物的 attribution ∪ 导读 guidePeople`、`objects(P) = 实物 attribution ∪ 所属作品 ∈ works(P)` 填充接口字段，字段形状不变。顺序取语料文件顺序，作者不再需要维护两份列表。 | 旧人物文件在构建期因未知键被拒，须与 schema 同一提交删除；角色（如题跋者）不区分，按 attribution 一律建立链接。若读者需要按角色区分作品列表，或导出格式要求作者自带链接，则重议。[推导代码](../scripts/lib/person-links.ts) · [比对报告](person-links-audit.md) |
+| ADR-008 · 人物链接由编译器派生，已实施 | 人物 Markdown 的 `works:` / `objects:` 与作品、实物的 `attribution` 记录同一关系，编译器原先不交叉校验，页面两处各读一套，作者会漏写或写重。可选保留双写并加校验，或只保留证据侧、由编译器推导。 | 人物页只写姓名、朝代和来源；编译器按 `works(P) = 作品 attribution ∪ 其实物的 attribution ∪ 导读 guidePeople`、`objects(P) = 实物 attribution ∪ 所属作品 ∈ works(P)` 填充接口字段，字段形状不变。顺序取语料文件顺序，作者不再需要维护两份列表。 | 旧人物文件在构建期因未知键被拒，须与 schema 同一提交删除；角色（如题跋者）不区分，按 attribution 一律建立链接。若读者需要按角色区分作品列表，或导出格式要求作者自带链接，则重议。实施前在 `453449b`（PR #143）的修订上做只读比对：115 处差异中作者多写 0 条，推导集合覆盖全部作者链接，故删去人物文件的 `works:` / `objects:` 双写；报告副本已退出主线，可在该修订用同一命令复现。[推导代码](../scripts/lib/person-links.ts) |
 | ADR-009 · 编译接口按记录与文章拆分，已实施 | 文章正文占接口约三分之一，访碑工作台从不渲染文章，却因 `data.ts` 依赖文章模块把正文一起下载，移动端首屏因此多出数百 KiB。可选维持单文件、拆成两份，或引入后端裁剪。 | 编译器写 `data/index/knowledge-v1.json`（记录、关系、counts、quality）与 `data/index/knowledge-articles-v1.json`（文章）；`data.ts` 只读记录，`knowledge.ts` 读文章并从 `data.ts` 取关系。公开 `public/data/knowledge-v1.json` 仍由两份合并成拆分前的完整形状，外部契约字节不变。 | 两份产物须同时校验，消费脚本要读两份；访碑记录 chunk gzip 由 581.9 降至 325.0 KiB。若外部消费者需要分包版本，或文章继续膨胀，再评估公开格式迁移。[编译器](../scripts/lib/knowledge-compiler.ts) · [浏览器边界](../src/domain/data.ts) · [文章边界](../src/domain/knowledge.ts) |
 | ADR-010 · 记录页增量预渲染，试点已实施 | 单页 hash 应用让无 JavaScript 的读者、分享卡与爬虫只能拿到全站通用标题；逐路由 title 只解决了浏览器标签。可选保持现状、预渲染后 hydrate，或生成不交互的静态页。 | 构建后按路由表为 448 条记录与 `library`/`about`/`join` 生成 451 页：`renderToString` 写入真实标题、description、og、JSON-LD 与中文正文，客户端 `hydrateRoot` 接管。对象页首屏用轻量 `ObjectLanding`，首次站内导航恢复完整工作台；中文默认，存有英文偏好的访问改为客户端渲染。hash 链接不变，具名 hash 优先于静态路径。 | 构建增加约 3–6 秒，`dist/` 增加约 4.8 MB；需要维护 SSR 守卫与两条路由入口。若 hydration 出现警告、构建或体积超出预算、或爬虫仍拿不到正文，则回退到单页应用。[预渲染脚本](../scripts/prerender.ts) · [服务端入口](../src/server-entry.tsx) · [客户端入口](../src/main.tsx) |
 | ADR-011 · 正式包不再携带预览专属代码，已实施 | `isReleaseBuild` 在模块初始化时读 DOM `<meta>`，打包器无法折叠常量，颜勤礼专题旅程、草稿提示与反馈入口因此留在正式包。可选保留运行时判断、只删界面文案，或按构建模式彻底移除。 | `isReleaseBuild` 改为只由 `import.meta.env.VITE_RELEASE_MODE` 推导；正式包删除 `JourneyMap`、`YanQinliStory`、旅程链接、草稿徽标与提示；`ContributionPanel` 改为按需加载；`<meta name="beitie-build-mode">` 仍由 Vite 写入，供 `release.ts` 核验产物。 | 旧旅程 hash 回退到对应实物记录；预览功能若将来需要，另设明确入口而不是恢复失效分支。[构建模式](../src/domain/build.ts) · [发布检查](../scripts/release.ts) |

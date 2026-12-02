@@ -44,6 +44,16 @@ When moving an existing narrative, compare its text, language, source links, sta
 
 The Chinese contribution guide carries the six source rules and the seven-part guide standard used by Chinese-language editors: [中文投稿与试读指南](CONTRIBUTE.zh-CN.md#来源六条硬规则).
 
+## Editing the book-theory chapters
+
+The three published chapters — [笔法](shulun-bifa.md), [结体](shulun-jieti.md) and [章法](shulun-zhangfa.md) — are edited prose, not knowledge records. Keep the contributor credit (`辑录与撰文：澡雪`), the chapter's stated scope and its provenance note at the top.
+
+Selection stays beginner-facing and inside the chapter's stated theme. A passage may appear in more than one chapter when it genuinely belongs to both; use a cross-reference rather than a duplicate. Order excerpts by the attributed author's period, then by their order in the source. Mark attributed or disputed authorship （传）, mark wording that has not been checked 待核, and keep variants side by side rather than adjudicating them silently.
+
+Textual basis follows the three tiers already stated in the chapters: public-domain online transcriptions as the working copy, image or collated editions to check a passage, and a printed critical edition — for example 《历代书法论文选》, Shanghai Calligraphy and Painting Publishing House, 1979 — as the final collation authority. Classical originals are public domain; modern annotations, commentary and translations are not. Borrow the framework only, never another edition's notes, commentary or translation. New translations and editorial notes are original to this project.
+
+The original proposal was [PR #147](https://github.com/yang963852/beitie-atlas/pull/147). Its unimplemented `texts` schema, routes and ten-text seed list are not current commitments.
+
 ## GitHub Pages deployment
 
 1. In GitHub repository **Settings → Pages**, set the publishing source to **GitHub Actions**. [The Pages workflow](../.github/workflows/pages.yml) runs on changes to `main` or by manual dispatch from `main`.

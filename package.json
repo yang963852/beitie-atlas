@@ -21,7 +21,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "check:data": "tsx scripts/check-data.ts",
-    "check:docs": "node scripts/check-board.mjs && node scripts/check-docs.mjs",
+    "check:docs": "node scripts/check-docs.mjs",
     "knowledge:compile": "tsx scripts/knowledge-compile.ts",
     "knowledge:generate": "tsx scripts/knowledge-catalogue.ts",
     "knowledge:migrate": "tsx scripts/knowledge-migrate.ts",
@@ -44,8 +44,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-markdown": "10.1.0",
-    "remark-gfm": "4.0.1",
-    "three": "0.187.0"
+    "remark-gfm": "4.0.1"
   },
   "devDependencies": {
     "@testing-library/dom": "10.4.2",
@@ -54,7 +53,6 @@
     "@types/node": "22.20.7",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "@types/three": "0.187.0",
     "@vitejs/plugin-react": "5.2.0",
     "jsdom": "31.0.1",
     "tsx": "4.23.15",

@@ -51,6 +51,8 @@ function Index({ kind, visit }: { kind: KnowledgeKind; visit: CatalogueVisit | n
     focusId: id,
   });
   const searching = Boolean(query.trim());
+  const notesAvailable = catalogueTotals.notes > 0;
+  const emptyNotes = isNotes && !notesAvailable;
   const notePeriodOptions = notePeriodsList.filter((value) =>
     catalogueNoteEntries.some((entry) => entry.period === value));
   const entries = (isNotes ? catalogueNoteEntries : catalogueEntries.filter((entry) => entry.kind === kind))
@@ -76,16 +78,23 @@ function Index({ kind, visit }: { kind: KnowledgeKind; visit: CatalogueVisit | n
     const row = visit.focusId ? rowRefs.current.get(visit.focusId) : undefined;
     (row ?? document.getElementById('reading-main'))?.focus({ preventScroll: true });
   }, []);
+  const lede = isNotes
+    ? notesAvailable
+      ? (zh
+        ? `共 ${catalogueTotals.notes} 篇读帖笔记，分时代专题、阅读路径、单篇细读与书库`
+        : `${catalogueTotals.notes} reading notes, across period topics, reading paths, close readings and the bookshelf`)
+      : ''
+    : (zh
+      ? `共 ${catalogueTotals.people} 位书家，依时代编次${notesAvailable ? ` · ${catalogueTotals.notes} 篇读帖笔记` : ''}`
+      : `${catalogueTotals.people} calligraphers, arranged by period${notesAvailable ? ` · ${catalogueTotals.notes} reading notes` : ''}`);
   return <>
     <header className="library-head">
       <h1>{isNotes ? t.notes : kind === 'works' ? t.title : t[kind]}</h1>
-      <p className="library-lede">{locale === 'zh'
-        ? `共 ${catalogueTotals.works} 部作品 · ${catalogueTotals.people} 位书家 · ${catalogueTotals.notes} 篇读帖笔记${kind === 'works' ? '，依时代编次' : isNotes ? '，分时代专题、阅读路径、单篇细读与书库' : ''}`
-        : `${catalogueTotals.works} works · ${catalogueTotals.people} calligraphers · ${catalogueTotals.notes} reading notes${kind === 'works' ? ', arranged by period' : isNotes ? ', across period topics, reading paths, close readings and the bookshelf' : ''}`}</p>
+      {lede ? <p className="library-lede">{lede}</p> : null}
     </header>
     <div className="library-tools">
       <nav aria-label={t.title}>{tabs.map((tab) => <a key={tab} href={tabHref(tab)} aria-current={tab === kind ? 'page' : undefined}>{t[tab]}</a>)}<a href={contentHref({ type: 'shulun' })}>{zh ? '古代书论' : 'Classical writings'}</a></nav>
-      <div className="library-tools__filters">
+      {!emptyNotes && <div className="library-tools__filters">
         {isNotes && <label className="library-period">
           <span>{zh ? '时代' : 'Period'}</span>
           <select value={period} onChange={(event) => setPeriod(event.target.value as NotePeriod | 'all')}>
@@ -94,30 +103,40 @@ function Index({ kind, visit }: { kind: KnowledgeKind; visit: CatalogueVisit | n
           </select>
         </label>}
         <input type="search" aria-label={t.search[kind]} placeholder={t.search[kind]} value={query} onChange={(event) => setQuery(event.target.value)} />
-      </div>
+      </div>}
     </div>
-    {Array.from(groups, ([label, group]) => <section className="library-shelf" key={label}>
-      <h2>{label} <small>{group.length}</small></h2>
-      <ul className={'library-index' + (isNotes ? ' library-index--notes' : '')}>{group.map(entry => {
-        return <li key={entry.id}>
-          {isNotes
-            ? <a href={entryHref(entry)} ref={rowRef(entry.id)} onClick={() => rememberVisit(entry.id)}>{noteDisplayTitle(locale === 'zh' ? entry.titleZh : entry.titleEn || entry.titleZh)}</a>
-            : <EntryLink entry={entry} linkRef={rowRef(entry.id)} onClick={() => rememberVisit(entry.id)} />}
-          {isNotes
-            ? <small>{entry.period ? notePeriodLabels[entry.period] : (zh ? '跨代' : 'Cross-period')}</small>
-            : entry.kind === 'works' && entry.dynastyId ? <small>{dynastyLabel(entry.dynastyId, locale, entry.dynastyQualifier)}</small> : null}
-          {isNotes && <p className="library-index__note">{noteExcerpt(locale === 'en' && entry.excerptEn ? entry.excerptEn : entry.excerptZh ?? '', zh ? 96 : 150)}</p>}
-        </li>;
-      })}</ul>
-    </section>)}
-    {!entries.length && <p role="status">{isNotes ? (zh ? '没有符合条件的笔记。' : 'No notes match these filters.') : t.empty} <button onClick={reset}>{isNotes ? (zh ? '查看全部笔记' : 'View all notes') : t.clear}</button></p>}
+    {emptyNotes
+      ? <section className="library-empty">
+        <h2>{t.notesEmptyTitle}</h2>
+        <p>{t.notesEmptyBody}</p>
+        <a href={github + '/issues/new?template=knowledge.yml'}>{t.contribute}</a>
+      </section>
+      : <>
+        {Array.from(groups, ([label, group]) => <section className="library-shelf" key={label}>
+          <h2>{label} <small>{group.length}</small></h2>
+          <ul className={'library-index' + (isNotes ? ' library-index--notes' : '')}>{group.map(entry => {
+            return <li key={entry.id}>
+              {isNotes
+                ? <a href={entryHref(entry)} ref={rowRef(entry.id)} onClick={() => rememberVisit(entry.id)}>{noteDisplayTitle(locale === 'zh' ? entry.titleZh : entry.titleEn || entry.titleZh)}</a>
+                : <EntryLink entry={entry} linkRef={rowRef(entry.id)} onClick={() => rememberVisit(entry.id)} />}
+              {isNotes
+                ? <small>{entry.period ? notePeriodLabels[entry.period] : (zh ? '跨代' : 'Cross-period')}</small>
+                : entry.kind === 'works' && entry.dynastyId ? <small>{dynastyLabel(entry.dynastyId, locale, entry.dynastyQualifier)}</small> : null}
+              {isNotes && <p className="library-index__note">{noteExcerpt(locale === 'en' && entry.excerptEn ? entry.excerptEn : entry.excerptZh ?? '', zh ? 96 : 150)}</p>}
+            </li>;
+          })}</ul>
+        </section>)}
+        {!entries.length && <p role="status">{isNotes ? (zh ? '没有符合条件的笔记。' : 'No notes match these filters.') : t.empty} <button onClick={reset}>{isNotes ? (zh ? '查看全部笔记' : 'View all notes') : t.clear}</button></p>}
+      </>}
   </>;
 }
 
 export function KnowledgeCatalogue({ route }: { route: Route }) {
   const { locale } = useLocale();
   const t = useLibraryStrings();
-  const indexKind = route.type === 'library' && route.kind ? route.kind : 'works';
+  // The reading room is a people index by default; works live in the
+  // chronology and keep their record pages for old links.
+  const indexKind = route.type === 'library' && route.kind ? route.kind : 'people';
   const visit = readCatalogueVisit(indexKind);
   const previous = usePreviousRoute();
   const returning = Boolean(visit) && ENTRY_KIND[previous?.type ?? 'home'] === indexKind;

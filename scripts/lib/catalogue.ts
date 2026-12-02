@@ -101,11 +101,13 @@ export function cataloguePages(data: Dataset, articles: KnowledgeArticle[]): Map
     if (!stableId.test(row.id)) throw new Error('Invalid ID for Markdown projection: ' + row.id);
   }
   const index = [generatedMarker, '', '# 碑帖之间 · 知识总目', '',
-    '从作品、书家或版本笔记入手，也可按时代查找传世实物。本页与 `catalogue/` 由 `knowledge/` 源稿生成，不要手改。', '',
+    '从作品、书家与传世实物入手，也可按时代查找。本页与 `catalogue/` 由 `knowledge/` 源稿生成，不要手改。', '',
     '[打开网页知识库](' + website + '#/library) · [下载完整知识库](https://yang963852.github.io/beitie-atlas/download/beitie-knowledge.zip) · [提交中文资料或勘误](' + correction + ') · [中文贡献指南](../docs/CONTRIBUTE.zh-CN.md)'];
   for (const [kind, name] of [['works', '作品导读'], ['people', '书家'], ['notes', '考证与读帖笔记']] as const) {
+    const list = articles.filter(a => a.kind === kind);
+    if (!list.length) continue;
     index.push('', '## ' + name, '');
-    for (const a of articles.filter(a => a.kind === kind)) index.push('- ' + articleLink(a) + state(a.state));
+    for (const a of list) index.push('- ' + articleLink(a) + state(a.state));
   }
   index.push('', '## 作品与实物档案', '',
     '依作品所属时代编排。进入每件实物可查制作年代、收藏依据、流传记录、出处和仍待考证之处。');

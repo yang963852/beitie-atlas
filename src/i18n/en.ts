@@ -14,9 +14,6 @@ import { enVocab } from '../domain/labels';
 export const enStrings = {
   siteTitleZh: '碑帖之间',
   siteTitleEn: 'Between Steles',
-  taglineLead: 'The work you practise from:',
-  tagline: 'where is it kept today?',
-  deskInstruction: 'Click the paper to ink the brush and enter the atlas',
   studyFilter: 'Filter by work category',
   studyLabels: { all: 'All', ...enVocab.study },
 

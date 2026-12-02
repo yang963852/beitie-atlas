@@ -2,7 +2,7 @@
 
 # 碑帖之间 · 知识总目
 
-从作品、书家或版本笔记入手，也可按时代查找传世实物。本页与 `catalogue/` 由 `knowledge/` 源稿生成，不要手改。
+从作品、书家与传世实物入手，也可按时代查找。本页与 `catalogue/` 由 `knowledge/` 源稿生成，不要手改。
 
 [打开网页知识库](https://yang963852.github.io/beitie-atlas/#/library) · [下载完整知识库](https://yang963852.github.io/beitie-atlas/download/beitie-knowledge.zip) · [提交中文资料或勘误](https://github.com/yang963852/beitie-atlas/issues/new?template=knowledge.yml) · [中文贡献指南](../docs/CONTRIBUTE.zh-CN.md)
 
@@ -103,38 +103,6 @@
 - [褚遂良](people/zhu-suiliang.md)
 - [朱熹](people/zhu-xi.md)
 - [祝允明](people/zhu-yunming.md)
-
-## 考证与读帖笔记
-
-- [三部中国书法史怎么用](notes/bookshelf-three-histories.md)
-- [读《多宝塔碑》时，先找碑额上的“塔”](notes/duobao-reading.md)
-- [01｜专题：先秦——青铜、石鼓与竹简](notes/essay-01-pre-qin.md)
-- [02｜专题：秦汉——统一文字与隶书登场](notes/essay-02-qin-han.md)
-- [03｜专题：魏晋——名家、信札与复制](notes/essay-03-wei-jin.md)
-- [04｜专题：南北朝——碑、志与摩崖](notes/essay-04-northern-southern.md)
-- [05｜专题：隋唐——楷则与碑版](notes/essay-05-sui-tang.md)
-- [06｜专题：宋代——刻帖、墨迹与士人书](notes/essay-06-song.md)
-- [07｜专题：元明——复古与性灵](notes/essay-07-yuan-ming.md)
-- [08｜专题：清近代——碑学与日常书写](notes/essay-08-qing-modern.md)
-- [抓住「重」字未损，读《九成宫醴泉铭》北宋拓本](notes/jiuchenggong-chong.md)
-- [从“蓋聞二儀”读《集王圣教序》的集字与行款](notes/jiwang-opening-columns.md)
-- [从五个损字辨认定武肥本《兰亭序》](notes/lanting-dingwu-damage.md)
-- [读《灵飞经》四十三行本，先把“传钟绍京”与可见字迹分开](notes/lingfei-column-reading.md)
-- [09｜阅读路径：隶变——从青铜到汉碑](notes/path-01-clerical-turn.md)
-- [10｜阅读路径：楷化——从钟繇到唐楷](notes/path-02-regularization.md)
-- [11｜阅读路径：行草——从信札到狂草](notes/path-03-running-cursive.md)
-- [12｜阅读路径：碑学——清人如何重读石刻](notes/path-04-stele-studies.md)
-- [13｜阅读路径：帖学——刻帖的谱系](notes/path-05-modelbook.md)
-- [14｜阅读路径：一作两命——原石与拓本](notes/path-06-one-work-two-lives.md)
-- [读《神策军碑》宋装孤本，先分清册页、缺开与原石](notes/shence-rubbing-reading.md)
-- [在《石门铭》里找「飞逸浑穆」](notes/shimen-ming-flight.md)
-- [绕过「故」字，从三面行款读《颜勤礼碑》](notes/yan-qinli-faces.md)
-- [从一个「故」字读《颜勤礼碑》](notes/yan-qinli-story.md)
-- [从残石的方圆关系读《瘗鹤铭》](notes/yihe-fragments.md)
-- [从「无常人掌领」读《乙瑛碑》的请求](notes/yiying-request.md)
-- [读《张猛龙碑》碑额，先数三行十二字](notes/zhang-menglong-heading.md)
-- [用「東裏潤色」四字辨认《张迁碑》明初拓](notes/zhangqian-dongli.md)
-- [上、下碑分别读：郑文公碑的「高气逸」](notes/zheng-wengong-two-steles.md)
 
 ## 作品与实物档案
 

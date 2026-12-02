@@ -13,10 +13,10 @@
 
 ## 网站
 
-- [首页](https://yang963852.github.io/beitie-atlas/)：案头开场，进入访碑、编年与读帖。
+- [首页](https://yang963852.github.io/beitie-atlas/)：直接打开访碑图，按省份与实物类型查找现存碑帖。
 - [关于我们](https://yang963852.github.io/beitie-atlas/#/about)：项目由来、定位与理念简述。
 - [参与共建](https://yang963852.github.io/beitie-atlas/#/join)：普通爱好者可以做什么、现有投稿入口的实际能力。
-- [知识库](https://yang963852.github.io/beitie-atlas/#/library)：作品、书家、笔记与实物档案的检索入口。
+- [知识库](https://yang963852.github.io/beitie-atlas/#/library)：默认按时代浏览书家的入口；作品目录在编年，读帖笔记暂未收录。
 - [现存地图](https://yang963852.github.io/beitie-atlas/#/collections)：按今天的收藏地或原址查找现存实物；没有可靠坐标的地点只列文字，不猜位置。
 - [年代长河](https://yang963852.github.io/beitie-atlas/#catalogue)：按作品所属时代排序。
 
@@ -26,7 +26,7 @@
 
 ## 数据
 
-- [Markdown 知识库](https://github.com/yang963852/beitie-atlas/tree/main/knowledge)：作者源，唯一的人工编辑入口。`knowledge/works`、`objects`、`people`、`places`、`sources`、`notes` 各目录一类记录，`relations.md` 记录人物与作品之间带来源的关系。
+- [Markdown 知识库](https://github.com/yang963852/beitie-atlas/tree/main/knowledge)：作者源，唯一的人工编辑入口。`knowledge/works`、`objects`、`people`、`places`、`sources` 各目录一类记录，`relations.md` 记录人物与作品之间带来源的关系。
 - [完整知识库 ZIP](https://yang963852.github.io/beitie-atlas/download/beitie-knowledge.zip)：与上述 Markdown 同构，可用任意 Markdown 编辑器打开。
 - [编译接口 JSON](https://yang963852.github.io/beitie-atlas/data/knowledge-v1.json)：供下游工具使用的稳定地址，由 `knowledge/` 确定性编译生成。单文件 JSON，`formatVersion` 为 `beitie-knowledge/1`，含 `works`、`objects`、`places`、`sources`、`articles`、`relations` 等数组，记录以稳定 ID 命名，未知值保留为 `null`。
 - 网站按页面读取记录和文章两份构建产物。记录来自 `data/index/knowledge-v1.json`，文章来自 `data/index/knowledge-articles-v1.json`。两份文件均由 `npm run knowledge:compile` 从 Markdown 生成。
