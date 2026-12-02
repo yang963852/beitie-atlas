@@ -1,14 +1,14 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
 import { warmRoutes } from './warm-routes';
 
 /**
  * Reader-facing access defects found by an external evaluation: links that
- * trap the browser's own new-tab gestures, a desk control whose accessible
- * name hid its visible words, a missing map explanation, an object view with no
- * h1, a Chinese full stop in the English interface, and Chinese claims read
- * without a language.
+ * trap the browser's own new-tab gestures, a root page whose main region must
+ * take focus, a missing map explanation, an object view with no h1, a Chinese
+ * full stop in the English interface, and Chinese claims read without a
+ * language.
  */
 
 function resultsList() {
@@ -18,10 +18,13 @@ function resultsList() {
 /** The workspace and library routes are lazy after the entry-bundle split;
  * warm them once so each assertion below still runs against a mounted view. */
 beforeAll(async () => {
-  await warmRoutes(['workspace', 'library']);
+  await warmRoutes(['workspace', 'collections', 'library']);
 }, 120000);
 
-beforeEach(() => {
+beforeEach(async () => {
+  // A modifier-click is left to the browser, and jsdom queues that navigation
+  // as a task. Let it land before clearing the address for the next test.
+  await new Promise((resolve) => setTimeout(resolve, 0));
   localStorage.clear();
   window.history.replaceState(null, '', window.location.pathname);
 });
@@ -60,14 +63,15 @@ describe('record links', () => {
   });
 });
 
-describe('opening desk', () => {
-  it('keeps the visible question in the paper link’s accessible name', () => {
+describe('atlas root', () => {
+  it('puts the place list on the root address and focuses its main region', async () => {
     render(<App />);
-    const paper = screen.getByRole('link', { name: '案头所临，如今藏在何处？' });
-    expect(paper.querySelector('.desk__words')?.textContent).toBe('案头所临，如今藏在何处？');
-    expect(paper).toHaveAttribute('href', '#/collections');
-    expect(paper).toHaveAttribute('aria-describedby', 'desk-instruction');
-    expect(document.getElementById('desk-instruction')?.textContent).toContain('点纸落墨');
+    expect(await screen.findByRole('heading', { level: 1, name: '访碑' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '按省份浏览' })).toBeInTheDocument();
+    expect(window.location.hash).toBe('');
+    await waitFor(() => expect(document.activeElement).toBe(document.getElementById('catalogue')));
+    expect(screen.getByRole('link', { name: '编年' })).toHaveAttribute('href', '#catalogue');
+    expect(screen.getByRole('link', { name: '读帖' })).toHaveAttribute('href', '/library/');
   });
 });
 

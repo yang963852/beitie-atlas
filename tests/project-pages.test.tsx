@@ -1,12 +1,17 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import App from '../src/App';
+import { warmRoutes } from './warm-routes';
 
 /**
  * The About and Join in pages are static routes: they must survive a shared
  * link, keep both languages readable, and describe the submission channel as
  * it actually behaves rather than as an in-site form.
  */
+beforeAll(async () => {
+  await warmRoutes(['collections']);
+}, 120000);
+
 beforeEach(() => {
   window.localStorage.clear();
   window.history.replaceState(null, '', window.location.pathname);
@@ -51,17 +56,15 @@ describe('About and Join in', () => {
     expect(links.some((link) => link.getAttribute('href') === '/about/')).toBe(true);
   });
 
-  it('keeps the home a single immersive scene, with About and Join in after entry', () => {
+  it('keeps the atlas at the root, with About and Join in its navigation', async () => {
     render(<App />);
 
-    const paper = screen.getByRole('link', { name: '案头所临，如今藏在何处？' });
-    expect(paper.getAttribute('href')).toBe('#/collections');
-    expect(document.querySelector('.desk__library')).toBeNull();
+    expect(await screen.findByRole('heading', { level: 1, name: '访碑' })).toBeInTheDocument();
     expect(document.querySelector('.desk__entry')).toBeNull();
-    expect(document.querySelector('.desk__intro')).toBeNull();
-    expect(screen.queryByRole('link', { name: '关于' })).toBeNull();
+    expect(screen.getByRole('link', { name: '关于' }).getAttribute('href')).toBe('/about/');
+    expect(screen.getByRole('link', { name: '共建' }).getAttribute('href')).toBe('/join/');
 
-    // The shared pages still carry the project navigation.
+    // The shared pages carry the same project navigation.
     act(() => {
       window.history.replaceState(null, '', '#/join');
       window.dispatchEvent(new HashChangeEvent('hashchange'));
@@ -70,7 +73,7 @@ describe('About and Join in', () => {
     expect(screen.getByRole('link', { name: '共建' }).getAttribute('href')).toBe('/join/');
   });
 
-  it('returns to the desk from a shared page via the hash route', () => {
+  it('returns to the atlas from a shared page via the hash route', async () => {
     window.history.replaceState(null, '', '#/join');
     render(<App />);
 
@@ -79,6 +82,6 @@ describe('About and Join in', () => {
       window.dispatchEvent(new HashChangeEvent('hashchange'));
     });
 
-    expect(screen.getByRole('heading', { name: '案头所临，如今藏在何处？' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: '访碑' })).toBeInTheDocument();
   });
 });

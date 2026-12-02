@@ -9,7 +9,6 @@
  * page is readable, the bytes actually transferred, and the resource split.
  *
  *   node scripts/perf/measure.mjs --tag baseline --runs 3
- *   node scripts/perf/measure.mjs --tag no-three --runs 3 --block-three
  *   node scripts/perf/measure.mjs --tag fast3g --runs 3 --throttle fast3g
  *
  * Node >= 22 (built-in WebSocket, fetch). No new dependencies.
@@ -41,7 +40,6 @@ const has = (name) => process.argv.includes(`--${name}`);
 const TAG = arg('tag', 'run');
 const RUNS = Number(arg('runs', '3'));
 const THROTTLE = arg('throttle', 'none');
-const BLOCK_THREE = has('block-three');
 const REDUCED = has('reduced');
 const DESKTOP = has('desktop');
 const GPU = has('gpu');
@@ -194,7 +192,7 @@ function connect(url) {
 // ------------------------------------------------------------------ reading
 
 const READABLE = {
-  home: "() => { const a = document.querySelector('#opening-title a'); if (!a) return false; const r = a.getBoundingClientRect(); return r.width > 0 && r.height > 0; }",
+  home: "() => { const main = document.querySelector('#catalogue.collection-atlas'); if (!main) return false; const r = main.getBoundingClientRect(); return r.width > 0 && r.height > 0; }",
   timeline: "() => { const first = document.querySelector('.atlas-card'); if (!first) return false; const r = first.getBoundingClientRect(); return r.width > 0 && r.height > 0; }",
   object: "() => { const h = document.querySelector('#detail-title'); if (!h) return false; const r = h.getBoundingClientRect(); return r.width > 0 && r.height > 0 && (h.textContent ?? '').trim().length > 0; }",
   search: "() => { const list = document.querySelector('.results__list'); if (!list) return false; const r = list.getBoundingClientRect(); return r.width > 0 && r.height > 0; }",
@@ -234,7 +232,7 @@ function observer(expression) {
       if (ok) {
         settled = true;
         m.readableAt = performance.now();
-        const node = document.querySelector('#detail-title, #opening-title a, .atlas-card, .map--live, .map--fallback');
+        const node = document.querySelector('#detail-title, #catalogue, .atlas-card, .map--live, .map--fallback');
         m.readableText = (node?.textContent ?? '').replace(/\\s+/g, ' ').trim().slice(0, 90);
         return;
       }
@@ -355,10 +353,6 @@ async function runOnce(path, index) {
       connectionType: 'cellular3g',
     });
   }
-  if (BLOCK_THREE) {
-    await page.send('Network.setBlockedURLs', { urls: ['*three.module*.js'] });
-  }
-
   await page.send('Page.addScriptToEvaluateOnNewDocument', { source: observer(READABLE[path]) });
 
   const started = Date.now();
@@ -400,50 +394,12 @@ async function runOnce(path, index) {
   result.transferAtLoad = loadTransfer;
   result.loadTimedOut = loadTimedOut;
 
-  if (path === 'home' && !REDUCED && !BLOCK_THREE) {
-    const sceneStart = Date.now();
-    let phase = 'poster';
-    for (let i = 0; i < 150; i += 1) {
-      const probe = await page.send('Runtime.evaluate', {
-        expression: "document.querySelector('.desk')?.dataset.scene ?? 'none'",
-        returnByValue: true,
-      });
-      phase = probe.result?.result?.value ?? 'none';
-      if (phase === 'desk') break;
-      if (Date.now() - sceneStart > 15000) break;
-      await new Promise((ok) => setTimeout(ok, 100));
-    }
-    result.sceneMs = phase === 'desk' ? Date.now() - sceneStart : -1;
-    result.scenePhase = phase;
-  }
-
   for (let i = 0; i < 150; i += 1) {
     if (Date.now() - lastNetAt > 1000) break;
     await new Promise((ok) => setTimeout(ok, 100));
   }
   result.settledWall = Date.now() - started;
 
-  if (path === 'home') {
-    const enter = await page.send('Runtime.evaluate', {
-      awaitPromise: true,
-      returnByValue: true,
-      expression: `(async () => {
-        const link = document.querySelector('#opening-title a');
-        const start = performance.now();
-        link.click();
-        for (let i = 0; i < 1200; i += 1) {
-          const card = document.querySelector('.atlas-card');
-          if (card) {
-            const box = card.getBoundingClientRect();
-            if (box.width > 0 && box.height > 0) return Math.round(performance.now() - start);
-          }
-          await new Promise((ok) => requestAnimationFrame(ok));
-        }
-        return -1;
-      })()`,
-    });
-    result.enterMs = enter.result?.result?.value ?? -1;
-  }
   if (path === 'search') {
     const search = await page.send('Runtime.evaluate', { awaitPromise: true, returnByValue: true, expression: SEARCH_EXPR });
     result.search = search.result?.result?.value ?? null;
@@ -517,7 +473,7 @@ async function main() {
         try {
           const result = await runOnce(path, index);
           runs.push(result);
-          process.stdout.write(`  ${path} #${index + 1} readable=${result.readable}ms transfer=${Math.round(result.transferTotal / 1024)}kB first=${Math.round(result.transferAtReadable / 1024)}kB scene=${result.sceneMs ?? '-'}${result.scenePhase ? `/${result.scenePhase}` : ''}\n`);
+          process.stdout.write(`  ${path} #${index + 1} readable=${result.readable}ms transfer=${Math.round(result.transferTotal / 1024)}kB first=${Math.round(result.transferAtReadable / 1024)}kB\n`);
         } catch (error) {
           runs.push({ path, run: index + 1, error: String(error) });
           process.stdout.write(`  ${path} #${index + 1} failed: ${error}\n`);
@@ -550,7 +506,6 @@ async function main() {
       imageKb: median(items.map((run) => Math.round(run.imageBytes / 1024))),
       requests: median(items.map((run) => run.requests)),
       longTaskMs: median(items.map((run) => Math.round(run.perf?.longTaskMs ?? -1))),
-      enterMs: median(items.map((run) => run.enterMs ?? -1)),
       searchMs: median(items.map((run) => run.search?.ms ?? -1)),
       searchAfter: median(items.map((run) => run.search?.after ?? -1)),
       rows: median(items.map((run) => run.rows ?? -1)),
@@ -568,7 +523,6 @@ async function main() {
       ? { viewport: '1440x900', dpr: 1, mobile: false, cpuThrottle: 1 }
       : { viewport: '390x844', dpr: 2, mobile: true, cpuThrottle: 4 },
     throttle: THROTTLE,
-    blocked: BLOCK_THREE ? ['three.module'] : [],
     reducedMotion: REDUCED,
     server: { port: PORT, gzip: true, cacheControl: 'no-store' },
     runs,

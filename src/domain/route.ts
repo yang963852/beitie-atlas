@@ -289,9 +289,7 @@ export function documentTitle(route: Route, locale: DocumentLocale, record?: Rec
           .join(' · ')
         : recordFallbackTitle(route.type, locale);
     case 'home':
-      return locale === 'zh'
-        ? `${SITE.zh} · 书法碑帖学习库`
-        : `${SITE.en} · a learning library of Chinese calligraphy`;
+      return locale === 'zh' ? `访碑 · ${SITE.zh}` : `Atlas · ${SITE.en}`;
     case 'collections':
       return locale === 'zh' ? `访碑 · 现存地图 · ${SITE.zh}` : `Atlas · surviving witnesses · ${SITE.en}`;
     case 'catalogue':
@@ -328,7 +326,9 @@ export function documentDescription(route: Route, locale: DocumentLocale, record
         ? `在碑帖之间阅读《${record.title.trim()}》的记录：背景、传世实物与可追溯的参考来源。`
         : `Read the record for ${record.title.trim()} on Between Steles: background, surviving witnesses and traceable sources.`;
     case 'home':
-      return SITE_DESCRIPTION[locale];
+      return locale === 'zh'
+        ? '碑帖之间从作品、书家、传世实物与可追溯的来源出发学习书法；首页按今天的收藏地或原址查找仍存世的碑帖实物。'
+        : 'Between Steles studies Chinese calligraphy through works, calligraphers, surviving witnesses and traceable sources; find surviving witnesses by their present holding or original site.';
     case 'collections':
       return locale === 'zh'
         ? '按今天的收藏地或原址查找仍存世的碑帖实物；没有可靠坐标的地点只列文字，不猜位置。'

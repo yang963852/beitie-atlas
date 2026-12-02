@@ -13,7 +13,6 @@ import { zhStrings } from '../i18n/zh';
 import { enStrings } from '../i18n/en';
 import { buildMarkers } from '../map/markers';
 import { ReaderHeader } from './ReaderHeader';
-import { CollectionAtlas } from './CollectionAtlas';
 import { HistoryPoints } from './HistoryPoints';
 import { MapPanel } from './MapPanel';
 import { KnowledgeProse } from './KnowledgeProse';
@@ -337,9 +336,8 @@ export function AtlasTimeline({ route }: { route: Route }) {
     else window.location.replace(href({ type: 'catalogue' }));
   }
   return <div className="atlas-reader">
-  <ReaderHeader active={route.type === 'collections' ? 'collections' : 'catalogue'} />
-  {route.type === 'collections' && <CollectionAtlas />}
-  <main ref={main} id="chronology" tabIndex={-1} hidden={Boolean(object) || route.type === 'collections'} className="atlas-time">
+  <ReaderHeader active="catalogue" />
+  <main ref={main} id="chronology" tabIndex={-1} hidden={Boolean(object)} className="atlas-time">
     <div className="atlas-time__intro"><div><h1>{zh ? '碑帖长卷' : 'The long scroll of steles and modelbooks'}</h1>
       <p>{zh ? '循年代展开手卷，再随一件原石、拓本或墨迹，读它的流传。' : 'Unroll the works in time, then follow a surviving stone, rubbing or manuscript.'}</p></div>
     </div>

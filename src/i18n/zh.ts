@@ -11,9 +11,6 @@ import type { Strings } from './en';
 export const zhStrings: Strings = {
   siteTitleZh: '碑帖之间',
   siteTitleEn: 'Between Steles',
-  taglineLead: '案头所临，',
-  tagline: '如今藏在何处？',
-  deskInstruction: '点纸落墨，进入访碑',
   studyFilter: '按作品类别筛选',
   studyLabels: { all: '全部', ...zhVocab.study },
 

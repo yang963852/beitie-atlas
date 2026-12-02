@@ -18,6 +18,10 @@ if (!rootElement) {
  * views for the pages whose tree is already eager.
  */
 async function viewsForPrerenderedPage(route: Route): Promise<CorpusViews | undefined> {
+  if (route.type === 'home' || route.type === 'collections') {
+    const { CollectionsPage } = await import('./components/CollectionsPage');
+    return { collections: CollectionsPage };
+  }
   if (route.type === 'shulun') return { shulun: (await import('./components/Shulun')).default };
   if (route.type === 'library') {
     const { KnowledgeCatalogue } = await import('./components/LibraryIndex');

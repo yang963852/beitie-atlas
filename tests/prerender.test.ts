@@ -52,7 +52,7 @@ describe('prerender page plan', () => {
     expect(JSON.parse(metadata.jsonLd)['@type']).toBe('Person');
   });
 
-  it('gives the opening desk the site URL as its stored page', () => {
+  it('gives the root atlas the site URL as its stored page', () => {
     const metadata = metadataFor({ type: 'home' }, compiled);
     expect(metadata.title).toContain('碑帖之间');
     expect(metadata.url).toBe('https://yang963852.github.io/beitie-atlas/');

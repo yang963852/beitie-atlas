@@ -18,7 +18,7 @@
 
 ## 在网站里能做什么
 
-- **从案头进入**：一张摊开的帖引你打开[访碑图](https://yang963852.github.io/beitie-atlas/#/collections)；桌上的帖影直达《兰亭序》神龙本的实物记录。
+- **首页即访碑图**：打开网站就直接看到[访碑图](https://yang963852.github.io/beitie-atlas/#/collections)，按省份和实物类型找现存碑帖；没有开场动画或入口步骤。
 - **读一件作品**：从[《颜勤礼碑》](https://yang963852.github.io/beitie-atlas/#/work/yan-qinli-bei)开始，背景、书家、传世实物分开呈现；原石与民国拓本各有履历，不互相顶替。
 - **看碑帖长卷**：在[编年](https://yang963852.github.io/beitie-atlas/#catalogue)里按作品所属时代浏览全部作品，先秦至当代。
 - **查访碑图**：在[访碑图](https://yang963852.github.io/beitie-atlas/#/collections)按今天的收藏地或原址找现存实物；没有可靠坐标的地点只列文字，不猜位置。
@@ -82,7 +82,7 @@
 | `knowledge/` | 作者源稿：作品、实物、人物、地点、来源、读帖笔记 |
 | `docs/PROJECT.md`、`docs/PROJECT.en.md` | 唯一权威的中英文项目理念 |
 | `scripts/` | 编译器、校验、知识库打包与发布门槛 |
-| `src/` | React 网站：案头、阅读、时间线、地图、知识库、关于与共建 |
+| `src/` | React 网站：访碑图、编年、阅读、知识库、关于与共建 |
 | `data/index/knowledge-v1.json` 等 | 编译器生成的带版本接口（记录、文章与轻量目录索引），网站只读这些文件；构建时生成，不入库 |
 | `docs/` | 现行操作文档：上手、编辑、设计、架构、发布、地图与归档 |
 
@@ -109,4 +109,4 @@ npm run dev
 
 原创代码、文档与原创编辑内容采用 MIT 许可证。[许可证](LICENSE) · [权利与致谢](NOTICE.md)
 
-[doublett523](https://github.com/doublett523) 设计并实现了案头落墨开场、年代长河、馆藏地图和知识库编辑入口。[贡献记录 #29](https://github.com/yang963852/beitie-atlas/pull/29)
+[doublett523](https://github.com/doublett523) 设计并实现了（现已退役的）案头落墨开场、年代长河、馆藏地图和知识库编辑入口。[贡献记录 #29](https://github.com/yang963852/beitie-atlas/pull/29)

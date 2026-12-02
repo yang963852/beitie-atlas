@@ -5,7 +5,7 @@ import { libraryEntries } from '../src/domain/library';
 import { warmRoutes } from './warm-routes';
 
 beforeAll(async () => {
-  await warmRoutes(['timeline']);
+  await warmRoutes(['timeline', 'collections']);
 }, 120000);
 
 function visit(hash: string) {

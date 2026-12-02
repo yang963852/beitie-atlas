@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { getDataset, groupObjectsByProvince, type ProvinceGroup, type ProvinceGroupKey } from '../domain/data';
 import { navigate } from '../domain/route';
 import { useLocale } from '../i18n';
@@ -7,10 +7,14 @@ import { MapPanel } from './MapPanel';
 
 type Selection = ProvinceGroupKey | 'all';
 
+/** The server render has no layout or history state; the browser re-reads both. */
+const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
 export function CollectionAtlas() {
   const { locale, strings } = useLocale();
   const main = useRef<HTMLElement>(null);
-  const [saved] = useState(() => window.history.state?.collectionAtlas);
+  const [saved] = useState(() =>
+    typeof window === 'undefined' ? undefined : window.history.state?.collectionAtlas);
   const [kind, setKind] = useState<string>(saved?.kind ?? '');
   const [province, setProvince] = useState<Selection>(saved?.province ?? 'all');
   const [placeId, setPlaceId] = useState<string | undefined>(saved?.placeId);
@@ -30,7 +34,7 @@ export function CollectionAtlas() {
   const objects = activeGroup ? activeGroup.objects : filteredByKind;
   const markers = useMemo(() => buildMarkers(data.places, objects, locale).markers, [data, objects, locale]);
 
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     main.current?.focus({ preventScroll: true });
   }, []);
 
