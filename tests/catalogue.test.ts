@@ -19,12 +19,13 @@ describe('compiled catalogue index', () => {
     });
     expect(catalogueTotals.works).toBe(173);
     expect(catalogueTotals.people).toBe(59);
-    expect(catalogueTotals.notes).toBe(29);
+    expect(catalogueTotals.notes).toBe(0);
   });
 
-  it('keeps the authored note order', () => {
-    expect(catalogueNoteEntries.map((entry) => entry.id))
-      .toEqual(libraryNotes.map((entry) => entry.id));
+  it('keeps no note rows after this editorial round', () => {
+    expect(catalogueNoteEntries).toHaveLength(0);
+    expect(libraryNotes).toHaveLength(0);
+    expect(catalogueEntries.some((entry) => entry.kind === 'notes')).toBe(false);
   });
 
   it('matches exactly what the full library matches', () => {
@@ -43,7 +44,7 @@ describe('compiled catalogue index', () => {
     }
   });
 
-  it('carries display fields and the first note paragraph, never a body', () => {
+  it('carries display fields and search terms, never a body', () => {
     const allowed = new Set([
       'kind', 'id', 'titleZh', 'titleEn', 'dynastyId', 'dynastyQualifier',
       'category', 'period', 'order', 'excerptZh', 'excerptEn', 'search',
@@ -53,9 +54,7 @@ describe('compiled catalogue index', () => {
       expect(entry).not.toHaveProperty('zh');
       expect(entry).not.toHaveProperty('en');
     }
-    const note = catalogueEntries.find((entry) => entry.id === 'yan-qinli-story')!;
-    expect(note.excerptZh).toContain('临《颜勤礼碑》');
-    expect(note.excerptZh!.length).toBeLessThan(400);
+    expect(catalogueEntries.some((entry) => entry.kind === 'notes')).toBe(false);
   });
 
   it('every entry has a non-empty search field list', () => {

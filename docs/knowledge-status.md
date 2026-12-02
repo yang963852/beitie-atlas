@@ -12,9 +12,9 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 | Objects | 188 (188 reviewed / 0 draft) |
 | Guides | 33 (33 reviewed / 0 draft) |
 | People pages | 59 |
-| Notes | 29 |
+| Notes | 0 |
 | Places | 56 (38 with coordinates) |
-| Sources | 376 (0 uncited) |
+| Sources | 376 (4 uncited) |
 | Events | 128 (75 objects with events) |
 | Attribution entries linked to a person | 114 / 235 |
 | Work sources (0 / 1 / 2+) | 0 / 90 / 83 |
@@ -23,7 +23,7 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 
 ## Gaps
 
-- Uncited sources: —
+- Uncited sources: `src-dpm-zhangqian-rubbing`, `src-wangyong-shufa-jianshi`, `src-woxinghua-shufa-shi`, `src-xiong-bingming-shufa-lilun`
 - Unused places: —
 
 ## Works

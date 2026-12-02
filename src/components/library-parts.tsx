@@ -11,7 +11,12 @@ import type { KnowledgeKind } from '../domain/knowledge-types';
 import { useLocale } from '../i18n';
 import './knowledge-library.css';
 
-export const tabs: KnowledgeKind[] = ['works', 'people', 'notes'];
+/**
+ * The reading room is a people index and a note shelf. Works keep their own
+ * record pages and the chronology, but the former works tab would duplicate
+ * the chronology, so it is no longer part of this navigation.
+ */
+export const tabs: KnowledgeKind[] = ['people', 'notes'];
 export const downloadHref = (import.meta.env.BASE_URL || '/') + 'download/beitie-knowledge.zip';
 
 export interface LinkableEntry {
@@ -32,7 +37,7 @@ export function entryHref(entry: Pick<LinkableEntry, 'kind' | 'id'>): string {
 }
 
 export const tabHref = (kind: KnowledgeKind) =>
-  contentHref(kind === 'works' ? { type: 'library' } : { type: 'library', kind });
+  contentHref(kind === 'notes' ? { type: 'library', kind: 'notes' } : { type: 'library' });
 
 export function EntryLink({ entry, linkRef, onClick }: {
   entry: LinkableEntry;

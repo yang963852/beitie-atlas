@@ -2,8 +2,8 @@
  * Reading-room copy for the lazy library route.
  *
  * The strings live in `src/i18n` with the rest of the interface wording, but
- * the dictionary is imported only by `KnowledgeLibrary` so the opening desk
- * keeps its own small first paint.
+ * the dictionary is imported only by the lazy reading-room views, so the entry
+ * chunk keeps its small first paint.
  */
 import { EDITION_LABEL } from '../domain/version';
 import { useLocale } from './index';
@@ -27,6 +27,11 @@ const words = {
     },
     empty: '未找到相关条目。',
     clear: '清除搜索',
+    notesEmptyTitle: '读帖笔记暂未收录',
+    notesEmptyBody: '这一轮编辑取舍移除了此前的笔记。若你在临写中有一条具体的观察、出处与可复核的读法，欢迎通过投稿入口写下来；经编辑核对后，这里会自动恢复列表。',
+    noteGoneTitle: '这篇笔记已不在收录范围',
+    noteGoneBody: '此前的读帖笔记已按编辑取舍移除；作品与书家的记录仍在。你可以返回读帖，或投稿一条新的观察。',
+    backChronology: '返回编年',
     objects: '传世实物',
     objectsHeading: '选择一件实物',
     objectsHint: '选择一件实物。每件实物只显示自己的履历。',
@@ -60,6 +65,11 @@ const words = {
     },
     empty: 'No matching entries.',
     clear: 'Clear search',
+    notesEmptyTitle: 'Reading notes are not being collected',
+    notesEmptyBody: 'This editorial round removed the earlier notes. If a copying session gave you a concrete observation, a source and a checkable reading, send it through the contribution entry; the list returns automatically once an editor verifies the first note.',
+    noteGoneTitle: 'This note is no longer collected',
+    noteGoneBody: 'The earlier reading notes were removed in this editorial round; work and calligrapher records remain. Return to the reading room, or contribute a new observation.',
+    backChronology: 'Back to the chronology',
     objects: 'Surviving witnesses',
     objectsHeading: 'Choose a witness',
     objectsHint: 'Choose a witness. Each witness keeps its own record.',

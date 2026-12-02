@@ -118,7 +118,7 @@ Zheng Daozhao commemorated his father in two cliff inscriptions, the upper on Mo
 
 [《郑道昭》人物页](../people/zheng-daozhao.md)汇集其生卒、官职与云峰山、大基山、天柱山题刻分布，所依据的外部来源仍是烟台市情网与莱州市政府页面；生年不详，不在本文补拟。[烟台市情网](../sources/src-yantai-zheng.md) · [莱州市政府](../sources/src-laizhou-yunfeng.md)
 
-本库读帖笔记[《上、下碑分别读：郑文公碑的「高气逸」》](../notes/zheng-wengong-two-steles.md)把“高气逸”化为重心、密度与通气三个观察问题，可与本文六字互相核对；笔记中的练习同样属于项目建议。
+读“高气逸”时，可把重心、密度与通气化为三个观察问题，与本文六字互相核对；这类练习属于项目建议。
 
 > 待专业审读：项目建议将上碑三字与下碑三字放进同尺寸方格，只比较整字外廓和内部留白，并分别记录差异，不据此排列上下碑的艺术高下。
 

@@ -20,15 +20,13 @@ beforeEach(() => {
 });
 
 beforeAll(async () => {
-  await warmRoutes(['catalogue', 'library', 'workspace']);
+  await warmRoutes(['catalogue', 'library', 'timeline', 'workspace']);
 }, 120000);
 
 describe('reading routes', () => {
-  it('finds works in their catalogue, including a work without a located object', () => {
+  it('keeps a work without a located object readable at its own record', () => {
+    window.history.replaceState(null, '', '/work/shen-yinmo-dakai-jia/');
     render(<App />);
-    fireEvent.change(screen.getByRole('searchbox'), { target: { value: '沈尹默' } });
-    expect(screen.getByRole('link', { name: '甲种本大楷习字帖' })).toHaveAttribute('href', '/work/shen-yinmo-dakai-jia/');
-    navigate('/work/shen-yinmo-dakai-jia/');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('甲种本大楷习字帖');
     expect(screen.getByRole('heading', { name: '传世实物' })).toBeInTheDocument();
     expect(screen.getByText('本项目尚未收录可辨实物。')).toBeVisible();
@@ -99,13 +97,15 @@ it('keeps the edit actions at the end of the reading content', () => {
   expect(screen.getByRole('link', { name: '编辑条目并提交' }).closest('.library-editrow')).not.toBeNull();
 });
 
-it('keeps the recorded polity visible in the period shelf and search results', () => {
+it('opens the reading room on calligraphers, without a works tab', () => {
   window.history.replaceState(null, '', '/library/');
   render(<App />);
-  const row = () => screen.getByRole('link', { name: '好太王碑' }).closest('li');
-  expect(row()).toHaveTextContent('东晋 · 高句丽');
-  fireEvent.change(screen.getByRole('searchbox'), { target: { value: '好太王碑' } });
-  expect(row()).toHaveTextContent('东晋 · 高句丽');
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('书家');
+  expect(screen.getByRole('link', { name: '书家' })).toHaveAttribute('aria-current', 'page');
+  expect(screen.queryByRole('link', { name: '作品' })).toBeNull();
+  expect(screen.getByRole('searchbox', { name: '搜索书家' })).toBeVisible();
+  expect(screen.queryByRole('link', { name: '兰亭序' })).toBeNull();
+  expect(screen.getByRole('link', { name: '颜真卿' })).toBeVisible();
 });
 
 it('prints a provenance date once when the recorded wording repeats the label', () => {
@@ -137,115 +137,78 @@ it('names the current edition on the library page', () => {
   expect(colophon?.textContent).toContain(version);
 });
 
-describe('reading notes index', () => {
-  it('groups all notes into the four reading categories in editorial order', () => {
+describe('empty reading-notes shelf', () => {
+  it('invites a contribution and hides search, categories and view-all', () => {
     window.history.replaceState(null, '', '#/library/notes');
     const { container } = render(<App />);
     expect(screen.getByRole('link', { name: '读帖笔记' })).toHaveAttribute('aria-current', 'page');
-    expect(container.querySelectorAll('.library-index--notes > li')).toHaveLength(29);
-    const titles = Array.from(container.querySelectorAll('.library-index--notes a'), (link) => link.textContent);
-    expect(titles.slice(0, 3)).toEqual(['先秦——青铜、石鼓与竹简', '秦汉——统一文字与隶书登场', '魏晋——名家、信札与复制']);
-    expect(titles.slice(8, 10)).toEqual(['隶变——从青铜到汉碑', '楷化——从钟繇到唐楷']);
-    expect(titles.at(-1)).toBe('三部中国书法史怎么用');
-    expect(titles.every((title) => !/^\d+｜/.test(title ?? ''))).toBe(true);
-    const shelves = Array.from(container.querySelectorAll('.library-shelf h2'), (heading) => heading.textContent?.trim());
-    expect(shelves).toEqual(['时代专题 8', '阅读路径 6', '单篇细读 14', '书库 1']);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('读帖笔记');
+    expect(screen.getByRole('heading', { name: '读帖笔记暂未收录' })).toBeVisible();
+    expect(screen.getByText(/经编辑核对后，这里会自动恢复列表/)).toBeVisible();
+    expect(within(screen.getByRole('heading', { name: '读帖笔记暂未收录' }).parentElement!)
+      .getByRole('link', { name: '补充资料' })).toHaveAttribute(
+      'href', 'https://github.com/yang963852/beitie-atlas/issues/new?template=knowledge.yml');
+    expect(screen.queryByRole('searchbox')).toBeNull();
+    expect(screen.queryByRole('combobox')).toBeNull();
+    expect(screen.queryByRole('button', { name: '查看全部笔记' })).toBeNull();
+    expect(container.querySelectorAll('.library-index--notes > li')).toHaveLength(0);
   });
 
-  it('filters notes by period and clears the filter from the empty state', () => {
-    window.history.replaceState(null, '', '#/library/notes');
-    const { container } = render(<App />);
-    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'song' } });
-    expect(container.querySelectorAll('.library-index--notes > li')).toHaveLength(1);
-    expect(container.querySelectorAll('.library-shelf')).toHaveLength(1);
-    expect(screen.getByRole('link', { name: '宋代——刻帖、墨迹与士人书' })).toBeVisible();
-    fireEvent.change(screen.getByRole('searchbox'), { target: { value: '不存在的笔记' } });
-    expect(screen.getByText('没有符合条件的笔记。')).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: '查看全部笔记' }));
-    expect(container.querySelectorAll('.library-index--notes > li')).toHaveLength(29);
-    expect(screen.getByRole('searchbox')).toHaveValue('');
-    expect(screen.getByRole('combobox')).toHaveValue('all');
-  });
-
-  it('searches linked works and calligraphers without mixing other library entries', () => {
-    window.history.replaceState(null, '', '#/library/notes');
-    const { container } = render(<App />);
-    fireEvent.change(screen.getByRole('searchbox'), { target: { value: '沈尹默' } });
-    expect(container.querySelectorAll('.library-index--notes > li')).toHaveLength(2);
-    expect(screen.getByRole('link', { name: '帖学——刻帖的谱系' })).toHaveAttribute('href', '/note/path-05-modelbook/');
-    expect(screen.getByRole('link', { name: '清近代——碑学与日常书写' })).toHaveAttribute('href', '/note/essay-08-qing-modern/');
-    expect(container.querySelector('a[href^="/work/"]')).toBeNull();
-    expect(container.querySelector('a[href^="/person/"]')).toBeNull();
-  });
-
-  it('keeps cross-period reading paths out of a single-period filter', () => {
-    window.history.replaceState(null, '', '#/library/notes');
-    const { container } = render(<App />);
-    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'pre-qin' } });
-    expect(container.querySelectorAll('.library-index--notes > li')).toHaveLength(1);
-    const shelves = Array.from(container.querySelectorAll('.library-shelf h2'), (heading) => heading.textContent?.trim());
-    expect(shelves).toEqual(['时代专题 1']);
-  });
-
-  it('switches note labels, titles and glosses to English', () => {
+  it('keeps the invitation readable in English', () => {
     window.history.replaceState(null, '', '#/library/notes');
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'EN' }));
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Reading notes');
-    expect(screen.getByRole('link', { name: 'Pre-Qin — Bronzes, Stone Drums and Bamboo Slips' })).toBeVisible();
-    const shelves = Array.from(document.querySelectorAll('.library-shelf h2'), (heading) => heading.textContent?.trim());
-    expect(shelves).toEqual(['Period topics 8', 'Reading paths 6', 'Close readings 14', 'Bookshelf 1']);
-    expect(document.querySelectorAll('.library-index--notes .library-index__note')).toHaveLength(29);
+    expect(screen.getByRole('heading', { name: 'Reading notes are not being collected' })).toBeVisible();
+    expect(within(screen.getByRole('heading', { name: 'Reading notes are not being collected' }).parentElement!)
+      .getByRole('link', { name: 'Suggest a source' })).toBeVisible();
+  });
+
+  it('explains an old note address and offers a way back', () => {
+    window.history.replaceState(null, '', '#/note/yan-qinli-story');
+    render(<App />);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('这篇笔记已不在收录范围');
+    expect(screen.getByText(/作品与书家的记录仍在/)).toBeVisible();
+    expect(screen.getAllByRole('link', { name: /返回读帖/ })[0]).toHaveAttribute('href', '/library/');
+    expect(screen.getAllByRole('link', { name: '补充资料' }).length).toBeGreaterThan(0);
   });
 });
 
 describe('returning to a catalogue visit', () => {
-  it('keeps the search and the row after Back, and Forward opens the work again', () => {
+  it('keeps the search and the row after Back, and Forward opens the person again', () => {
     render(<App />);
-    fireEvent.change(screen.getByRole('searchbox'), { target: { value: '颜勤礼' } });
-    fireEvent.click(screen.getByRole('link', { name: '颜勤礼碑' }));
-    navigate('/work/yan-qinli-bei/');
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('颜勤礼碑');
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: '颜真卿' } });
+    fireEvent.click(screen.getByRole('link', { name: '颜真卿' }));
+    navigate('/person/yan-zhenqing/');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('颜真卿');
 
     navigate('/library/');
-    expect(screen.getByRole('searchbox')).toHaveValue('颜勤礼');
-    expect(screen.getByRole('link', { name: '颜勤礼碑' })).toHaveFocus();
+    expect(screen.getByRole('searchbox')).toHaveValue('颜真卿');
+    expect(screen.getByRole('link', { name: '颜真卿' })).toHaveFocus();
 
-    navigate('/work/yan-qinli-bei/');
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('颜勤礼碑');
+    navigate('/person/yan-zhenqing/');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('颜真卿');
   });
 
   it('keeps the keyboard on the row the reader left through the in-page return', () => {
     render(<App />);
-    const row = screen.getByRole('link', { name: '颜勤礼碑' });
+    const row = screen.getByRole('link', { name: '颜真卿' });
     row.focus();
     fireEvent.click(row);
-    navigate('/work/yan-qinli-bei/');
+    navigate('/person/yan-zhenqing/');
     fireEvent.click(screen.getByRole('link', { name: /返回读帖/ }));
     navigate('/library/');
 
-    expect(screen.getByRole('link', { name: '颜勤礼碑' })).toHaveFocus();
-  });
-
-  it('keeps the note period when a note is opened and left', () => {
-    render(<App />);
-    navigate('#/library/notes');
-    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'song' } });
-    fireEvent.click(screen.getByRole('link', { name: '宋代——刻帖、墨迹与士人书' }));
-    navigate('/note/essay-06-song');
-    navigate('#/library/notes');
-
-    expect(screen.getByRole('combobox')).toHaveValue('song');
-    expect(screen.getByRole('link', { name: '宋代——刻帖、墨迹与士人书' })).toBeVisible();
+    expect(screen.getByRole('link', { name: '颜真卿' })).toHaveFocus();
   });
 
   it('starts a catalogue opened from another section without the old query', () => {
     render(<App />);
-    fireEvent.change(screen.getByRole('searchbox'), { target: { value: '颜勤礼' } });
-    fireEvent.click(screen.getByRole('link', { name: '颜勤礼碑' }));
-    navigate('/work/yan-qinli-bei/');
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: '颜真卿' } });
+    fireEvent.click(screen.getByRole('link', { name: '颜真卿' }));
+    navigate('/person/yan-zhenqing/');
     navigate('/library/');
-    expect(screen.getByRole('searchbox')).toHaveValue('颜勤礼');
+    expect(screen.getByRole('searchbox')).toHaveValue('颜真卿');
 
     navigate('#/about');
     navigate('/library/');
@@ -254,46 +217,43 @@ describe('returning to a catalogue visit', () => {
 
   it('starts a newly opened document clean even after an earlier visit', () => {
     const first = render(<App />);
-    fireEvent.change(screen.getByRole('searchbox'), { target: { value: '颜勤礼' } });
-    fireEvent.click(screen.getByRole('link', { name: '颜勤礼碑' }));
-    navigate('/work/yan-qinli-bei/');
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: '颜真卿' } });
+    fireEvent.click(screen.getByRole('link', { name: '颜真卿' }));
+    navigate('/person/yan-zhenqing/');
     navigate('/library/');
-    expect(screen.getByRole('searchbox')).toHaveValue('颜勤礼');
+    expect(screen.getByRole('searchbox')).toHaveValue('颜真卿');
 
     first.unmount();
     render(<App />);
     expect(screen.getByRole('searchbox')).toHaveValue('');
   });
 
-  it('offers a catalogue return from a directly opened work', () => {
+  it('offers a chronology return from a directly opened work', () => {
     window.history.replaceState(null, '', '/work/yan-qinli-bei/');
     render(<App />);
-    const back = screen.getByRole('link', { name: /返回读帖/ });
-    expect(back).toHaveAttribute('href', '/library/');
-    fireEvent.click(back);
-    navigate('/library/');
-
-    expect(screen.getByRole('searchbox')).toHaveValue('');
-    expect(screen.getByRole('link', { name: '颜勤礼碑' })).toBeVisible();
+    const back = screen.getByRole('link', { name: /返回编年/ });
+    expect(back).toHaveAttribute('href', '#catalogue');
+    navigate('#catalogue');
+    expect(document.querySelector('.atlas-card')).not.toBeNull();
   });
 
   it('names the searched column in the visible hint and the accessible name', () => {
     render(<App />);
-    expect(screen.getByRole('searchbox', { name: '搜索作品' })).toBeVisible();
+    expect(screen.getByRole('searchbox', { name: '搜索书家' })).toBeVisible();
     navigate('#/library/people');
     expect(screen.getByRole('searchbox', { name: '搜索书家' })).toBeVisible();
     navigate('#/library/notes');
-    expect(screen.getByRole('searchbox', { name: '搜索读帖笔记' })).toBeVisible();
+    expect(screen.queryByRole('searchbox')).toBeNull();
+    navigate('#/library/people');
     fireEvent.click(screen.getByRole('button', { name: 'EN' }));
-    expect(screen.getByRole('searchbox', { name: 'Search reading notes' })).toBeVisible();
+    expect(screen.getByRole('searchbox', { name: 'Search calligraphers' })).toBeVisible();
   });
 });
 
-it('keeps work search inside the work catalogue', () => {
+it('keeps works and removed notes out of the calligrapher index', () => {
   window.history.replaceState(null, '', '/library/');
   const { container } = render(<App />);
-  fireEvent.change(screen.getByRole('searchbox'), { target: { value: '兰亭' } });
-  expect(screen.getByRole('link', { name: '兰亭序' })).toBeVisible();
+  expect(container.querySelector('a[href^="/work/"]')).toBeNull();
   expect(container.querySelector('a[href^="/note/"]')).toBeNull();
 });
 

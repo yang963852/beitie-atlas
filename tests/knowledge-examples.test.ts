@@ -82,11 +82,8 @@ describe('five worked examples', () => {
 });
 
 describe('author-source migration safeguards', () => {
-  it('preserves references on independent people and note articles', () => {
-    const note = compiled.articles.find((article) => article.id === 'duobao-reading')!;
+  it('preserves references on independent people', () => {
     const person = compiled.articles.find((article) => article.id === 'yan-zhenqing')!;
-    expect(note.people).toContain('yan-zhenqing');
-    expect(note.objects).toContain('stele-duobao-ta');
     expect(person.works).toContain('datang-zhongxing-song');
     expect(person.sources).toContain('src-hunan-wuxi');
   });

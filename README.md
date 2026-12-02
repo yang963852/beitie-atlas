@@ -22,7 +22,7 @@
 - **读一件作品**：从[《颜勤礼碑》](https://yang963852.github.io/beitie-atlas/#/work/yan-qinli-bei)开始，背景、书家、传世实物分开呈现；原石与民国拓本各有履历，不互相顶替。
 - **看碑帖长卷**：在[编年](https://yang963852.github.io/beitie-atlas/#catalogue)里按作品所属时代浏览全部作品，先秦至当代。
 - **查访碑图**：在[访碑图](https://yang963852.github.io/beitie-atlas/#/collections)按今天的收藏地或原址找现存实物；没有可靠坐标的地点只列文字，不猜位置。
-- **找书家与读帖笔记**：在[读帖](https://yang963852.github.io/beitie-atlas/#/library)按作品、书家、笔记或实物档案进入，例如[颜真卿](https://yang963852.github.io/beitie-atlas/#/person/yan-zhenqing)。
+- **按书家读**：[读帖](https://yang963852.github.io/beitie-atlas/#/library)默认列出书家，依时代编次，例如[颜真卿](https://yang963852.github.io/beitie-atlas/#/person/yan-zhenqing)；作品目录已移到编年，读帖笔记暂未收录。
 - **认识项目**：从首页或导航进入[关于我们](https://yang963852.github.io/beitie-atlas/#/about)与[参与共建](https://yang963852.github.io/beitie-atlas/#/join)。
 
 **当前收录**：以下计数快照由 `npm run check:docs` 对照编译接口核对；审核状态、来源缺口与日期问题见[知识库状态页](docs/knowledge-status.md)（`npm run knowledge:status` 生成）。
@@ -36,7 +36,7 @@
 | 地点 | 56 |
 | 来源 | 376 |
 | 事件 | 128 |
-| 笔记 | 29 |
+| 笔记 | 0 |
 <!-- knowledge-counts:end -->
 
 ## 三条编辑原则
