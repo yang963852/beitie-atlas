@@ -24,7 +24,20 @@ import { mediaUrl } from './local-media';
 import './atlas-timeline.css';
 
 const dataset = getDataset();
-const works = libraryEntries.filter(entry => entry.kind === 'works');
+/**
+ * Chronology eligibility follows the physical record, not the guide: a work
+ * needs an object whose `workId` points back to it and whose survival is
+ * recorded as surviving. Guide-only objects are further reading and cannot
+ * establish a surviving witness by themselves.
+ */
+export function hasDirectSurvivingObject(
+  id: string,
+  objects: readonly Pick<ObjectRecord, 'workId' | 'survivalStatus'>[] = dataset.objects,
+): boolean {
+  return objects.some(object => object.workId === id && object.survivalStatus === 'surviving');
+}
+const works = libraryEntries.filter(entry => entry.kind === 'works' && hasDirectSurvivingObject(entry.id));
+const eligibleWorkIds = new Set(works.map(entry => entry.id));
 function period(entry: LibraryEntry) {
   if (entry.work) return findDynasty(entry.work.dynastyId);
   const year = entry.guide?.timelineYear;
@@ -98,11 +111,7 @@ function isSurvivingStone(object: ObjectRecord | undefined) {
   return Boolean(object && object.survivalStatus === 'surviving' &&
     (object.objectType === 'original-stele' || object.objectType === 'cliff-inscription'));
 }
-const objectsById = new Map(dataset.objects.map(object => [object.id, object]));
 const survivingStoneWorkIds = new Set(dataset.objects.filter(isSurvivingStone).map(object => object.workId));
-for (const entry of works) {
-  if (entry.guide?.objects.some(id => isSurvivingStone(objectsById.get(id)))) survivingStoneWorkIds.add(entry.id);
-}
 
 function ReadingDesk({ entry, ordinal, total, openCard }: {
   entry: LibraryEntry;
@@ -209,12 +218,13 @@ function Transmission({ object }: { object: ObjectRecord }) {
   const markers = useMemo(() => buildMarkers(dataset.places,objects,locale).markers,[objects,locale]);
   const heading = useRef<HTMLHeadingElement>(null);
   const page = useRef<HTMLElement>(null);
+  const inChronology = eligibleWorkIds.has(object.workId);
   useLayoutEffect(() => {heading.current?.focus({preventScroll:true}); page.current?.scrollIntoView?.({block:'start'});},[object.id]);
   return <main className="atlas-journey" ref={page}>
-    <a href={href({ type: 'folio', id: object.workId })} onClick={e => {
-      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || window.history.state?.fromFolio !== object.workId) return;
+    <a href={inChronology ? href({ type: 'folio', id: object.workId }) : contentHref({ type: 'work', id: object.workId })} onClick={e => {
+      if (!inChronology || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || window.history.state?.fromFolio !== object.workId) return;
       e.preventDefault(); window.history.back();
-    }}>{zh ? '← 返回阅读卡片' : '← Back to reading card'}</a>
+    }}>{inChronology ? (zh ? '← 返回阅读卡片' : '← Back to reading card') : (zh ? '← 返回作品档案' : '← Back to the work record')}</a>
     <p className="atlas-kicker">{strings.objectTypeLabels[object.objectType]} · {zh ? '流传' : 'Transmission'}</p>
     <h1 ref={heading} tabIndex={-1}>{object.titles[locale]}</h1>
     <p className="atlas-journey__place">{strings.locationKindLabels[object.currentCollection.locationKind]} · {holding(object,locale)}</p>
@@ -243,13 +253,16 @@ export function AtlasTimeline({ route }: { route: Route }) {
   const lastCard = useRef<HTMLAnchorElement | null>(null);
   const selected = route.type === 'folio' ? route.id : undefined;
   const objectId = route.type === 'transmission' ? route.id : undefined;
-  const entry = selected ? findEntry('works',selected) : undefined;
+  const selectedEntry = selected ? findEntry('works',selected) : undefined;
+  const entry = selectedEntry && eligibleWorkIds.has(selectedEntry.id) ? selectedEntry : undefined;
+  const excludedEntry = selectedEntry && !entry ? selectedEntry : undefined;
+  const directObjects = excludedEntry ? dataset.objects.filter(object => object.workId === excludedEntry.id) : [];
   const object = objectId ? getObject(objectId) : undefined;
-  const record = route.type === 'folio' && entry
+  const record = route.type === 'folio' && selectedEntry
     ? {
       kind: 'work' as const,
-      title: locale === 'zh' ? entry.titleZh : entry.titleEn || entry.titleZh,
-      credit: recordCredit(entry.work?.attribution ?? [], locale),
+      title: locale === 'zh' ? selectedEntry.titleZh : selectedEntry.titleEn || selectedEntry.titleZh,
+      credit: recordCredit(selectedEntry.work?.attribution ?? [], locale),
     }
     : route.type === 'transmission' && object
       ? { kind: 'object' as const, title: object.titles[locale] }
@@ -341,6 +354,17 @@ export function AtlasTimeline({ route }: { route: Route }) {
     <div className="atlas-time__intro"><div><h1>{zh ? '碑帖长卷' : 'The long scroll of steles and modelbooks'}</h1>
       <p>{zh ? '循年代展开手卷，再随一件原石、拓本或墨迹，读它的流传。' : 'Unroll the works in time, then follow a surviving stone, rubbing or manuscript.'}</p></div>
     </div>
+    {excludedEntry && <section className="atlas-excluded" role="status">
+      <h2>{title(excludedEntry, locale)}</h2>
+      <p>{directObjects.length
+        ? (zh
+          ? '这部作品暂未进入编年：直接归属的实物存世状态仍待考。现有记录与来源保留在作品档案中，证据补足后会重新出现在长卷。'
+          : 'This work is outside the chronology for now: the survival of its directly linked witness is still unresolved. Its record and sources remain in the work archive, and it will return to the scroll once the evidence is settled.')
+        : (zh
+          ? '这部作品暂未进入编年：现有记录中没有可直接归属的实物。作品档案与来源仍然保留。'
+          : 'This work is outside the chronology for now: no directly linked physical witness is recorded. The work record and its sources remain available.')}</p>
+      <a href={contentHref({ type: 'work', id: excludedEntry.id })}>{zh ? '阅读独立作品档案' : 'Read the work record'}</a>
+    </section>}
     <div className="atlas-toolbar"><span>{zh ? '收录作品' : 'Works'} <b>{ordered.length}</b></span>
       <div className="atlas-tools"><label className="atlas-tools__jump">{zh ? '跳至时代' : 'Jump to period'}<select value={jump} onChange={e => goPeriod(e.target.value)}>
         <option value="">{zh ? '选择时代' : 'Select a period'}</option>
@@ -356,7 +380,7 @@ export function AtlasTimeline({ route }: { route: Route }) {
         </button>;
       })}
     </nav>}
-    {(selected && !entry || objectId && !object) && <p role="status">{zh ? '未找到这条记录。可从长卷重新选择。' : 'Record unavailable. Select a work from the scroll.'}</p>}
+    {(selected && !selectedEntry || objectId && !object) && <p role="status">{zh ? '未找到这条记录。可从长卷重新选择。' : 'Record unavailable. Select a work from the scroll.'}</p>}
     <div className="scroll-frame" ref={frame}>
     <div className="atlas-rail" ref={rail} tabIndex={0} aria-label={zh ? '作品长卷' : 'Works in chronological order'}>
       {[...groups].map(([id,items]) => <section id={'period-'+id} key={id} className="atlas-period">

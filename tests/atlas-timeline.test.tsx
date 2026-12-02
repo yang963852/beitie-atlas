@@ -1,7 +1,7 @@
 import { fireEvent, waitFor, render, screen, within } from '@testing-library/react';
 import { beforeAll, expect, it } from 'vitest';
 import App from '../src/App';
-import { libraryEntries } from '../src/domain/library';
+import { hasDirectSurvivingObject } from '../src/components/AtlasTimeline';
 import { warmRoutes } from './warm-routes';
 
 beforeAll(async () => {
@@ -13,15 +13,60 @@ function visit(hash: string) {
   render(<App />);
 }
 
-it('includes guide-only works after the historic catalogue in source year order', () => {
+it('keeps only works with a directly linked surviving object', () => {
   visit('#catalogue');
   const cards = Array.from(document.querySelectorAll<HTMLAnchorElement>('.atlas-card'));
-  expect(cards).toHaveLength(libraryEntries.filter(e => e.kind === 'works').length);
-  expect(cards.slice(-2).map(card => card.hash)).toEqual([
-    '#/folio/shen-yinmo-dakai-jia', '#/folio/zhao-puchu-shen-colophon',
+  expect(cards).toHaveLength(169);
+  expect(cards.slice(-3).map(card => card.hash)).toEqual([
+    '#/folio/wuchangshuo-lin-shiguwen', '#/folio/yu-couplet', '#/folio/zhao-puchu-shen-colophon',
   ]);
-  expect(cards.at(-2)).toHaveTextContent('甲种本大楷习字帖');
+  expect(cards.at(-2)).toHaveTextContent('草书五言联');
   expect(cards.at(-1)).toHaveTextContent('行书跋沈尹默论书札卷');
+  for (const id of ['hejie-biao', 'jian-jizhi-biao', 'deng-shiru-baishicaotangji', 'shen-yinmo-dakai-jia']) {
+    expect(document.querySelector(`.atlas-card[href="#/folio/${id}"]`)).toBeNull();
+  }
+  expect(screen.getByText(/收录作品/).parentElement).toHaveTextContent('169');
+});
+
+it('qualifies a lost stele through a documented late rubbing', () => {
+  // Maintainer-confirmed case: the stone is lost, and one Republican-era
+  // rubbing has a collection record and is documented as preserving strokes
+  // lost after damage. The fixture keeps those facts in the object, not in a
+  // title or date heuristic; only direct attribution and survival count.
+  const republicanRubbing = {
+    workId: 'fixture-lost-stele',
+    survivalStatus: 'surviving' as const,
+    objectType: 'rubbing' as const,
+    productionDate: { kind: 'year' as const, startYear: 1947 },
+  };
+  expect(hasDirectSurvivingObject('fixture-lost-stele', [republicanRubbing])).toBe(true);
+  expect(hasDirectSurvivingObject('fixture-lost-stele', [{ ...republicanRubbing, workId: 'another-work' }])).toBe(false);
+  expect(hasDirectSurvivingObject('fixture-lost-stele', [{ ...republicanRubbing, survivalStatus: 'unknown' as const }])).toBe(false);
+});
+
+it('explains a work with no direct witness and points to its independent record', () => {
+  visit('#/folio/shen-yinmo-dakai-jia');
+  const notice = screen.getByRole('status');
+  expect(notice).toHaveTextContent('甲种本大楷习字帖');
+  expect(notice).toHaveTextContent(/没有可直接归属的实物/);
+  expect(within(notice).getByRole('link', { name: '阅读独立作品档案' }))
+    .toHaveAttribute('href', '/work/shen-yinmo-dakai-jia/');
+  expect(document.querySelector('.folio')).toBeNull();
+});
+
+it('keeps a work with an unresolved witness out and says why', () => {
+  visit('#/folio/deng-shiru-baishicaotangji');
+  const notice = screen.getByRole('status');
+  expect(notice).toHaveTextContent('白氏草堂记');
+  expect(notice).toHaveTextContent(/存世状态仍待考/);
+  expect(within(notice).getByRole('link', { name: '阅读独立作品档案' }))
+    .toHaveAttribute('href', '/work/deng-shiru-baishicaotangji/');
+});
+
+it('returns from an excluded work’s witness to the work record', () => {
+  visit('#/transmission/deng-baishicaotangji-six-panels');
+  expect(screen.getByRole('link', { name: '← 返回作品档案' }))
+    .toHaveAttribute('href', '/work/deng-shiru-baishicaotangji/');
 });
 
 it('lays the focused slip on the reading desk and links to its folio', () => {
