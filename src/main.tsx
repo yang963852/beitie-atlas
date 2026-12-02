@@ -40,9 +40,14 @@ async function viewsForPrerenderedPage(route: Route): Promise<CorpusViews | unde
 
 async function start(container: HTMLElement): Promise<void> {
   // A named hash can override the served path, and a saved English preference
-  // can override the server's language. Both need a fresh client tree.
+  // can override the server's language. Both need a fresh client tree. The
+  // prerendered atlas also shows the default filter, so a saved atlas view
+  // restored from this history entry must be rendered rather than hydrated.
   const route = currentRoute();
-  const hydrate = container.hasChildNodes() && initialLocale() === 'zh' && matchesServedPath(route);
+  const savedAtlasView = (route.type === 'home' || route.type === 'collections')
+    && Boolean(window.history.state?.collectionAtlas);
+  const hydrate = container.hasChildNodes() && initialLocale() === 'zh' && matchesServedPath(route)
+    && !savedAtlasView;
   const views = hydrate ? await viewsForPrerenderedPage(route) : undefined;
   const tree = (
     <StrictMode>
