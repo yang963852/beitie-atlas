@@ -300,8 +300,8 @@
 ### 明
 
 - [急就章](catalogue/song-jijiuzhang.md) · 1 件实物
-- [临帖册](catalogue/lin-tie-ce.md) · 1 件实物 · 待审
-- [摹东方朔像赞](catalogue/mo-dongfangshuo-xiangzan.md) · 1 件实物 · 待审
+- [临帖册](catalogue/lin-tie-ce.md) · 1 件实物
+- [摹东方朔像赞](catalogue/mo-dongfangshuo-xiangzan.md) · 1 件实物
 - [游包山集](catalogue/you-baoshan-ji.md) · 1 件实物
 - [自书五忆歌](catalogue/zi-shu-wu-yi-ge.md) · 1 件实物
 - [墨池堂选帖](catalogue/mochitang.md) · 1 件实物

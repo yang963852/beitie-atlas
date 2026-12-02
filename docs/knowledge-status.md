@@ -8,16 +8,16 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 
 | Measure | Value |
 | --- | --- |
-| Works | 177 (175 reviewed / 2 draft) |
-| Objects | 192 (190 reviewed / 2 draft) |
+| Works | 177 (177 reviewed / 0 draft) |
+| Objects | 192 (192 reviewed / 0 draft) |
 | Guides | 33 (33 reviewed / 0 draft) |
 | People pages | 59 |
 | Notes | 0 |
 | Places | 57 (38 with coordinates) |
-| Sources | 381 (4 uncited) |
+| Sources | 382 (4 uncited) |
 | Events | 128 (75 objects with events) |
 | Attribution entries linked to a person | 118 / 239 |
-| Work sources (0 / 1 / 2+) | 0 / 93 / 84 |
+| Work sources (0 / 1 / 2+) | 0 / 92 / 85 |
 | Reviewed works with one source | 92 |
 | Dates without source wording | 32 |
 
@@ -178,8 +178,8 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 | [道德经](../knowledge/works/zhao-mengfu-daodejing.md) | Yuan | reviewed | reviewed | 1 | 3 | 2 | 1/1 | — |
 | [真镜庵募缘疏卷](../knowledge/works/zhenjing-an-muyuan-shu.md) | Yuan | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [急就章](../knowledge/works/song-jijiuzhang.md) | Ming | reviewed | — | 1 | 1 | 1 | 1/1 | — |
-| [临帖册](../knowledge/works/lin-tie-ce.md) | Ming | draft | — | 1 | 2 | 1 | 1/1 | — |
-| [摹东方朔像赞](../knowledge/works/mo-dongfangshuo-xiangzan.md) | Ming | draft | — | 1 | 1 | 1 | 1/1 | — |
+| [临帖册](../knowledge/works/lin-tie-ce.md) | Ming | reviewed | — | 1 | 2 | 1 | 1/1 | — |
+| [摹东方朔像赞](../knowledge/works/mo-dongfangshuo-xiangzan.md) | Ming | reviewed | — | 1 | 2 | 1 | 1/1 | — |
 | [游包山集](../knowledge/works/you-baoshan-ji.md) | Ming | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [自书五忆歌](../knowledge/works/zi-shu-wu-yi-ge.md) | Ming | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [墨池堂选帖](../knowledge/works/mochitang.md) | Ming | reviewed | — | 0 | 1 | 1 | 1/1 | — |

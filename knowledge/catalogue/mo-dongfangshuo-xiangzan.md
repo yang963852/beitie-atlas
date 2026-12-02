@@ -6,15 +6,15 @@
 
 Copy of the Portrait Eulogy of Dongfang Shuo
 
-**作品**　明 · 嘉靖六年丁亥（1527） · 帖 · 待审
+**作品**　明 · 嘉靖丁亥二月二十七日 · 帖
 
 王宠小楷《摹东方朔像赞》，嘉靖六年丁亥（1527）三十四岁作，现藏台北故宫博物院。刘九庵将其列入《王宠书法真迹作品要录》，与《临帖册》等伪作对举。[刘九庵《王宠书法作品的辨伪》](https://www.dpm.org.cn/Uploads/pdf/1580/T00009_00.pdf)
 
-「摹」指临摹旧本；所摹祖本、册页形制与款识，所引研究文章未详。[刘九庵《王宠书法作品的辨伪》](https://www.dpm.org.cn/Uploads/pdf/1580/T00009_00.pdf)
+馆方著录为纸本，一册三开六幅，本幅 25.4 × 9.4 厘米。册末署「嘉靖丁亥二月二十七日雅宜山人王寵摹」。 [國立故宮博物院 · 故書000184](https://digitalarchive.npm.gov.tw/Collection/Detail/2562?dep=P)
 
-[出处 1](#ref-src-dpm-wangchong-zhenji)
+[出处 1](#ref-src-npm-dongfangshuo)、[出处 2](#ref-src-dpm-wangchong-zhenji)
 
-- 摹写 · 王宠（有明确记载）  [出处 1](#ref-src-dpm-wangchong-zhenji)
+- 摹写 · 王宠（有明确记载）  [出处 2](#ref-src-dpm-wangchong-zhenji)
 
 别名：摹东方朔画赞、东方朔像赞
 
@@ -24,8 +24,6 @@ Copy of the Portrait Eulogy of Dongfang Shuo
 
 作品待考与说明
 
-- 馆方藏品页未见，尺寸、开数与馆藏号待查。
-- 册末款识与自署月日未见于所引研究文章。
 - 所摹祖本及其与传世《东方朔画赞》的关系待考。
 
 <a name="mo-dongfangshuo-xiangzan-ce"></a>
@@ -34,15 +32,15 @@ Copy of the Portrait Eulogy of Dongfang Shuo
 
 Album Copying the Portrait Eulogy of Dongfang Shuo
 
-墨迹摹本 · 存世 · 待审
+墨迹摹本 · 存世
 
-- 制作年代：嘉靖六年丁亥（1527）
-- 著录编号：未记录
-- 尺寸：未记录
-- 收藏机构：台北故宫博物院　[出处 1](#ref-src-dpm-wangchong-zhenji)
+- 制作年代：嘉靖丁亥二月二十七日
+- 著录编号：故書000184N000000000
+- 尺寸：本幅 25.4 × 9.4 厘米
+- 收藏机构：台北故宫博物院　[出处 1](#ref-src-npm-dongfangshuo)、[出处 2](#ref-src-dpm-wangchong-zhenji)
 - 所引来源查阅于 2026-12-02
 
-刘九庵《王宠书法作品的辨伪》真迹要录记此册为嘉靖六年（1527）三十四岁作，现藏台北故宫博物院。
+国立故宫博物院馆藏目录著录为纸本，一册三开六幅。
 
 ### 递藏与流传
 
@@ -50,16 +48,18 @@ Album Copying the Portrait Eulogy of Dongfang Shuo
 
 ### 实物待考与说明
 
-- 馆方藏品页未见，尺寸、开数与馆藏号待查。
-- 册末款识与自署月日未见于所引研究文章。
 - 所摹祖本与入藏经过未考。
 
 [在图鉴中查看这件实物](https://yang963852.github.io/beitie-atlas/#/object/mo-dongfangshuo-xiangzan-ce) · [实物源稿](../../knowledge/objects/mo-dongfangshuo-xiangzan-ce.md)
 
 ## 据以著录的来源
 
+<a name="ref-src-npm-dongfangshuo"></a>
+
+1. 國立故宮博物院 · [明王寵摹東方朔像贊　冊](<https://digitalarchive.npm.gov.tw/Collection/Detail/2562?dep=P>)。定位：基本資料（文物統一編號、數量、釋文末款）、典藏尺寸（本幅）、質地。。查阅于 2026-12-02。
+
 <a name="ref-src-dpm-wangchong-zhenji"></a>
 
-1. 故宫博物院 The Palace Museum · [王宠书法作品的辨伪（刘九庵）——一、王宠书法真迹作品要录](<https://www.dpm.org.cn/Uploads/pdf/1580/T00009_00.pdf>)。定位：「一、王宠书法真迹作品要录」第（八）条「楷书《摹东方朔像赞》」。查阅于 2026-12-02。
+2. 故宫博物院 The Palace Museum · [王宠书法作品的辨伪（刘九庵）——一、王宠书法真迹作品要录](<https://www.dpm.org.cn/Uploads/pdf/1580/T00009_00.pdf>)。定位：「一、王宠书法真迹作品要录」第（八）条「楷书《摹东方朔像赞》」。查阅于 2026-12-02。
 
 [作品源稿](../../knowledge/works/mo-dongfangshuo-xiangzan.md) · [返回知识总目](../README.md)

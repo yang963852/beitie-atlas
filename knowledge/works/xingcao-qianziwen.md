@@ -40,7 +40,7 @@ reviewState: reviewed
 
 ### English
 
-A scroll of the Thousand-Character Classic in Wang Chong’s running-cursive script, the image 28.3 by 405 cm. It is held by the Art Museum, The Chinese University of Hong Kong, accession number 1996.0130, a gift of the Bei Shan Tang. The museum’s 2025 exhibition “Northern Mountain Treasures” listed it among the calligraphic masterworks on display. [CUHK Art Museum press release](https://www.cpr.cuhk.edu.hk/sc/press/cuhk-art-museum-presents-national-treasures-in-cuhk-rare-rubbings-of-the-song-dynasty-donated-by-bei-shan-tang-presenting-national-treasure-class-song-dynasty-rubbings-a-celebration/)
+A scroll of the Thousand-Character Classic in Wang Chong’s running-cursive script, the image 28.3 by 405 cm. It is held by the Art Museum, The Chinese University of Hong Kong, accession number 1996.0130, a gift of the Bei Shan Tang. The museum’s 2025 exhibition “National Treasures in CUHK” listed it among the calligraphic masterworks on display. [CUHK Art Museum press release](https://www.cpr.cuhk.edu.hk/en/press/cuhk-art-museum-presents-national-treasures-in-cuhk-rare-rubbings-of-the-song-dynasty-donated-by-bei-shan-tang-presenting-national-treasure-class-song-dynasty-rubbings-a-celebration/)
 
 ## 待考
 

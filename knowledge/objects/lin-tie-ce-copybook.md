@@ -15,15 +15,15 @@ dateNote: 册中临帖年款依次为丁亥七月、重九、小春；刘九庵�
 catalogNumber: null
 survival: surviving
 relationships: []
-collectionKind: collection-institution
+collectionKind: last-known
 collectionPlace: place-taipei-palace
 collectionSources:
   - src-dpm-wangchong-yanjiu
   - src-dpm-wangchong-wei
 collectionAccessedAt: 2026-12-02
 collectionAsOf: null
-collectionNote: Research articles describe the two albums as held in the National Palace Museum, Taipei, and report their former Qing imperial collection; Liu Jiuan judged them forgeries.
-collectionNoteZh: 研究文章记此册为上下两册，现藏台北故宫博物院，并记其清内府旧藏；刘九庵判为伪王宠书。
+collectionNote: Liu Jiuan recorded the two albums in 1990 as held in the National Palace Museum, Taipei, and noted their former Qing imperial collection. Present custody remains unconfirmed; Liu Jiuan judged them forgeries.
+collectionNoteZh: 此册分上下两册，刘九庵于1990年著录为台北故宫博物院藏，今藏待核。两册曾入清内府；刘九庵判为伪王宠书。
 attribution:
   - role: copyist
     name: 王宠
@@ -35,9 +35,7 @@ attribution:
     note: Liu Jiuan judged the albums forgeries of Wang Chong’s calligraphy; the library keeps the traditional title without treating it as genuine.
     noteZh: 刘九庵以此册为伪王宠书；本库保留原题名，不作真迹处理。
 events: []
-reviewState: draft
-reviewNote: 馆藏号、尺寸与开数待查；真伪从刘九庵说，未独立鉴定。
-reviewNoteZh: 馆藏号、尺寸与开数待查；真伪从刘九庵说，未独立鉴定。
+reviewState: reviewed
 ---
 
 # 临帖册（上下两册）
