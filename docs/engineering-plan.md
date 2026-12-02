@@ -99,7 +99,7 @@ flowchart LR
 - Use ordinary React state initially. Avoid premature state frameworks, CMSs, microservices, and search servers.
 - Preserve canonical records independently of map vendors. A credential proxy, if required by the selected provider, is a separately documented deployment component, not an unnoticed expansion into a full backend.
 
-**给 Agent 分配文件。** 改作品、实物、人物、地点、来源或事件，从 `knowledge/` 找对应 Markdown；改读帖文章，也从 `knowledge/notes/`；改判断“哪些地点能画成当前藏点”的规则，看 `src/domain/collection.ts`；改地图服务的调用，看 `src/map/`。改读者路由与站内链接，看 `src/domain/route.ts`；改语料词表或受控值的中英标签，看 `src/domain/vocab.ts` 与 `src/domain/labels.ts`。改读者界面，看 `src/components/`；改编译器、生成、检查或部署，看 `scripts/lib/knowledge-*`、`scripts/` 和 `.github/workflows/`。旧库已归档，不再分派编辑任务。下列目录名可直接交给 Agent 定位。
+**给 Agent 分配文件。** 改作品、实物、人物、地点、来源或事件，从 `knowledge/` 找对应 Markdown；读帖笔记暂未收录，新增时也写进 `knowledge/notes/`；改判断“哪些地点能画成当前藏点”的规则，看 `src/domain/collection.ts`；改地图服务的调用，看 `src/map/`。改读者路由与站内链接，看 `src/domain/route.ts`；改语料词表或受控值的中英标签，看 `src/domain/vocab.ts` 与 `src/domain/labels.ts`。改读者界面，看 `src/components/`；改编译器、生成、检查或部署，看 `scripts/lib/knowledge-*`、`scripts/` 和 `.github/workflows/`。旧库已归档，不再分派编辑任务。下列目录名可直接交给 Agent 定位。
 
 ```text
 src/components/       map, results, detail, timeline, source citation
