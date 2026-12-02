@@ -300,7 +300,10 @@
 ### 明
 
 - [急就章](catalogue/song-jijiuzhang.md) · 1 件实物
+- [临帖册](catalogue/lin-tie-ce.md) · 1 件实物
+- [摹东方朔像赞](catalogue/mo-dongfangshuo-xiangzan.md) · 1 件实物
 - [游包山集](catalogue/you-baoshan-ji.md) · 1 件实物
+- [自书五忆歌](catalogue/zi-shu-wu-yi-ge.md) · 1 件实物
 - [墨池堂选帖](catalogue/mochitang.md) · 1 件实物
 - [梅雪轩书晦翁不自弃文](catalogue/meixuexuan-buziqi.md) · 1 件实物
 - [行书送友诗轴](catalogue/wangduo-songyou-shi.md) · 1 件实物
@@ -309,6 +312,7 @@
 - [行书论书卷](catalogue/dong-lunshu.md) · 1 件实物
 - [送陈子龄会试诗](catalogue/song-chen-ziling.md) · 1 件实物
 - [楷书归去来兮辞页](catalogue/wen-guiqulai.md) · 1 件实物
+- [行草千字文](catalogue/xingcao-qianziwen.md) · 1 件实物
 - [牡丹赋](catalogue/zhu-mudan.md) · 1 件实物
 - [三体杂书诗卷](catalogue/zhu-santi.md) · 1 件实物
 

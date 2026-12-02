@@ -8,17 +8,17 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 
 | Measure | Value |
 | --- | --- |
-| Works | 173 (173 reviewed / 0 draft) |
-| Objects | 188 (188 reviewed / 0 draft) |
+| Works | 177 (177 reviewed / 0 draft) |
+| Objects | 192 (192 reviewed / 0 draft) |
 | Guides | 33 (33 reviewed / 0 draft) |
 | People pages | 59 |
 | Notes | 0 |
-| Places | 56 (38 with coordinates) |
-| Sources | 376 (4 uncited) |
+| Places | 57 (38 with coordinates) |
+| Sources | 382 (4 uncited) |
 | Events | 128 (75 objects with events) |
-| Attribution entries linked to a person | 114 / 235 |
-| Work sources (0 / 1 / 2+) | 0 / 90 / 83 |
-| Reviewed works with one source | 90 |
+| Attribution entries linked to a person | 118 / 239 |
+| Work sources (0 / 1 / 2+) | 0 / 92 / 85 |
+| Reviewed works with one source | 92 |
 | Dates without source wording | 32 |
 
 ## Gaps
@@ -178,7 +178,10 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 | [道德经](../knowledge/works/zhao-mengfu-daodejing.md) | Yuan | reviewed | reviewed | 1 | 3 | 2 | 1/1 | — |
 | [真镜庵募缘疏卷](../knowledge/works/zhenjing-an-muyuan-shu.md) | Yuan | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [急就章](../knowledge/works/song-jijiuzhang.md) | Ming | reviewed | — | 1 | 1 | 1 | 1/1 | — |
+| [临帖册](../knowledge/works/lin-tie-ce.md) | Ming | reviewed | — | 1 | 2 | 1 | 1/1 | — |
+| [摹东方朔像赞](../knowledge/works/mo-dongfangshuo-xiangzan.md) | Ming | reviewed | — | 1 | 2 | 1 | 1/1 | — |
 | [游包山集](../knowledge/works/you-baoshan-ji.md) | Ming | reviewed | — | 1 | 1 | 1 | 1/1 | — |
+| [自书五忆歌](../knowledge/works/zi-shu-wu-yi-ge.md) | Ming | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [墨池堂选帖](../knowledge/works/mochitang.md) | Ming | reviewed | — | 0 | 1 | 1 | 1/1 | — |
 | [梅雪轩书晦翁不自弃文](../knowledge/works/meixuexuan-buziqi.md) | Ming | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [行书送友诗轴](../knowledge/works/wangduo-songyou-shi.md) | Ming | reviewed | — | 1 | 2 | 1 | 1/1 | — |
@@ -187,6 +190,7 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 | [行书论书卷](../knowledge/works/dong-lunshu.md) | Ming | reviewed | — | 1 | 1 | 1 | 1/1 | 1 |
 | [送陈子龄会试诗](../knowledge/works/song-chen-ziling.md) | Ming | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [楷书归去来兮辞页](../knowledge/works/wen-guiqulai.md) | Ming | reviewed | — | 1 | 1 | 1 | 1/1 | 1 |
+| [行草千字文](../knowledge/works/xingcao-qianziwen.md) | Ming | reviewed | — | 1 | 1 | 1 | 0/1 | — |
 | [牡丹赋](../knowledge/works/zhu-mudan.md) | Ming | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [三体杂书诗卷](../knowledge/works/zhu-santi.md) | Ming | reviewed | — | 1 | 1 | 1 | 1/1 | 1 |
 | [草书唐人诗卷](../knowledge/works/wangduo-dufu-shi.md) | Qing | reviewed | — | 1 | 1 | 1 | 1/1 | — |
