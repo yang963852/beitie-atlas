@@ -27,7 +27,8 @@ export const PROVINCES = [
   { id: 'shaanxi', zh: '陕西', en: 'Shaanxi', order: 14 },
   { id: 'gansu', zh: '甘肃', en: 'Gansu', order: 15 },
   { id: 'taiwan', zh: '台湾', en: 'Taiwan', order: 16 },
-  { id: 'overseas', zh: '海外', en: 'Overseas', order: 17 },
+  { id: 'hong-kong', zh: '香港', en: 'Hong Kong', order: 17 },
+  { id: 'overseas', zh: '海外', en: 'Overseas', order: 18 },
 ] as const;
 
 export type Province = (typeof PROVINCES)[number];
