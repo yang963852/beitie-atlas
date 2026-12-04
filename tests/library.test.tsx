@@ -24,6 +24,13 @@ beforeAll(async () => {
 }, 120000);
 
 describe('reading routes', () => {
+  it('opens the cited witness from a work background without a separate guide', () => {
+    window.history.replaceState(null, '', '/work/lin-tie-ce/');
+    render(<App />);
+    const link = screen.getByRole('link', { name: '实物条目', exact: true });
+    expect(link).toHaveAttribute('href', '/object/lin-tie-ce-copybook/');
+  });
+
   it('keeps a work without a located object readable at its own record', () => {
     window.history.replaceState(null, '', '/work/shen-yinmo-dakai-jia/');
     render(<App />);

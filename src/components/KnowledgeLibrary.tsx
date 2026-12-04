@@ -15,7 +15,7 @@ import { useDocumentMetadata } from '../i18n/document';
 import { BUILD_LABEL } from '../domain/version';
 import { SourceList } from './SourceList';
 import { ClaimSection } from './ClaimSection';
-import { KnowledgeProse } from './KnowledgeProse';
+import { EntryProse } from './KnowledgeProse';
 import { ProvenanceEvents } from './ProvenanceEvents';
 import { ReaderHeader } from './ReaderHeader';
 import { downloadHref, EntryLink, Section, tabHref, tabs } from './library-parts';
@@ -88,7 +88,7 @@ function Entry({ entry }: { entry: LibraryEntry }) {
         {' · '}{formatAttribution(work.attribution, locale, strings.attributionRoleShort)}</p>}
     </header>
     {guide && work && <p className="library-guide-meta">{t.authored}</p>}
-    {guide ? <KnowledgeProse guide={guide} /> : work && <p className="library-intro">{(locale === 'zh' && work.backgroundZh) || work.background}</p>}
+    <EntryProse entry={entry} />
     {people.length > 0 && <Section title={t.people}><ul>{people.map((p) => <li key={p.id}><EntryLink entry={p} /></li>)}</ul></Section>}
     {entry.kind === 'people' && (relatedWorks.length > 0 || relatedObjects.length > 0) && <Section title={t.roles}>
       <ul>
