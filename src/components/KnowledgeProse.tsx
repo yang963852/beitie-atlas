@@ -1,4 +1,5 @@
 import Markdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import type { KnowledgeArticle, KnowledgeKind } from '../domain/knowledge';
 import { libraryHref, type LibraryEntry } from '../domain/library';
 import { contentHref } from '../domain/route';
@@ -26,7 +27,7 @@ export function KnowledgeProse({ guide }: { guide: Pick<KnowledgeArticle, 'kind'
   const { locale } = useLocale();
   const useEnglish = (locale === 'en' || !guide.zh) && Boolean(guide.en);
   return <div className="knowledge-prose" lang={useEnglish ? 'en' : 'zh-Hans'}>
-    <Markdown skipHtml components={{
+    <Markdown skipHtml remarkPlugins={[remarkGfm]} components={{
       a: ({ href, children }) => <a href={readingLink(href, guide)}>{children}</a>,
       img: ({ alt }) => <span>{alt}</span>,
       h1: ({ children }) => <h2>{children}</h2>,

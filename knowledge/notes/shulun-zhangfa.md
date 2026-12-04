@@ -1,4 +1,28 @@
+---
+schemaVersion: 2
+titleZh: 古代书论 · 章法篇
+titleEn: Classical calligraphy writings · Composition
+state: reviewed
+category: shulun
+order: 3
+works: []
+objects: []
+sources:
+  - src-wikisource-shu-pu-zhangfa
+  - src-9610-chun-yu-za-shu
+  - src-zdic-chun-yu-za-shu
+  - src-pku-shufa-jie-lu-zhangfa
+  - src-shidianguji-hua-chan-shi-juan-yi-zhangfa
+  - src-wikisource-hua-chan-shi-sui-bi-zhangfa
+  - src-9610-shu-fa
+  - src-zdic-shu-fa
+  - src-9610-bao-shi-chen-shu-shu-shang
+  - src-9610-bao-shi-chen-shu-shu-xia
+---
+
 # 古代书论 · 章法篇（辑要稿 v0.1，扩充版）
+
+## 中文
 
 辑录与撰文：澡雪
 

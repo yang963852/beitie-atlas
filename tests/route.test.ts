@@ -40,6 +40,15 @@ describe('hash route table', () => {
       .toEqual({ type: 'object', id: 'yan-qinli-original-stele' });
   });
 
+  it('resolves the retired 古代书论 addresses to the notes that replaced them', () => {
+    expect(parseHash('#/library/shulun')).toEqual({ type: 'library', kind: 'notes' });
+    expect(parseHash('#/library/shulun/bifa')).toEqual({ type: 'note', id: 'shulun-bifa' });
+    expect(parsePath('/library/shulun/')).toEqual({ type: 'library', kind: 'notes' });
+    expect(parsePath('/library/shulun/jieti/')).toEqual({ type: 'note', id: 'shulun-jieti' });
+    expect(parsePath('/library/shulun/zhangfa/index.html')).toEqual({ type: 'note', id: 'shulun-zhangfa' });
+    expect(parsePath('/library/shulun/unknown/')).toBeNull();
+  });
+
   it('round-trips every record id in the current compiled corpus', () => {
     const routes: Route[] = [
       ...compiled.works.map(({ id }) => ({ type: 'work', id } as const)),

@@ -10,7 +10,7 @@ import { readCatalogueVisit, saveCatalogueVisit, type CatalogueVisit } from '../
 import { dynastyLabel } from '../domain/dynasties';
 import type { KnowledgeKind, NotePeriod } from '../domain/knowledge-types';
 import { isReleaseBuild } from '../domain/build';
-import { contentHref, type Route } from '../domain/route';
+import type { Route } from '../domain/route';
 import { usePreviousRoute } from '../domain/route-history';
 import { useDocumentMetadata } from '../i18n/document';
 import { BUILD_LABEL } from '../domain/version';
@@ -81,8 +81,8 @@ function Index({ kind, visit }: { kind: KnowledgeKind; visit: CatalogueVisit | n
   const lede = isNotes
     ? notesAvailable
       ? (zh
-        ? `共 ${catalogueTotals.notes} 篇读帖笔记，分时代专题、阅读路径、单篇细读与书库`
-        : `${catalogueTotals.notes} reading notes, across period topics, reading paths, close readings and the bookshelf`)
+        ? `共 ${catalogueTotals.notes} 篇读帖笔记，分时代专题、阅读路径、单篇细读、书库与古代书论`
+        : `${catalogueTotals.notes} reading notes, across period topics, reading paths, close readings, the bookshelf and classical writings`)
       : ''
     : (zh
       ? `共 ${catalogueTotals.people} 位书家，依时代编次${notesAvailable ? ` · ${catalogueTotals.notes} 篇读帖笔记` : ''}`
@@ -93,7 +93,7 @@ function Index({ kind, visit }: { kind: KnowledgeKind; visit: CatalogueVisit | n
       {lede ? <p className="library-lede">{lede}</p> : null}
     </header>
     <div className="library-tools">
-      <nav aria-label={t.title}>{tabs.map((tab) => <a key={tab} href={tabHref(tab)} aria-current={tab === kind ? 'page' : undefined}>{t[tab]}</a>)}<a href={contentHref({ type: 'shulun' })}>{zh ? '古代书论' : 'Classical writings'}</a></nav>
+      <nav aria-label={t.title}>{tabs.map((tab) => <a key={tab} href={tabHref(tab)} aria-current={tab === kind ? 'page' : undefined}>{t[tab]}</a>)}</nav>
       {!emptyNotes && <div className="library-tools__filters">
         {isNotes && <label className="library-period">
           <span>{zh ? '时代' : 'Period'}</span>

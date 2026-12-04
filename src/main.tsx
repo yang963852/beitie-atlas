@@ -22,7 +22,6 @@ async function viewsForPrerenderedPage(route: Route): Promise<CorpusViews | unde
     const { CollectionsPage } = await import('./components/CollectionsPage');
     return { collections: CollectionsPage };
   }
-  if (route.type === 'shulun') return { shulun: (await import('./components/Shulun')).default };
   if (route.type === 'library') {
     const { KnowledgeCatalogue } = await import('./components/LibraryIndex');
     return { catalogue: KnowledgeCatalogue };

@@ -1,4 +1,34 @@
+---
+schemaVersion: 2
+titleZh: 古代书论 · 笔法篇
+titleEn: Classical calligraphy writings · Brushwork
+state: reviewed
+category: shulun
+order: 1
+works: []
+objects: []
+sources:
+  - src-wikisource-jiu-shi
+  - src-wikisource-bi-zhen-tu
+  - src-wikisource-ti-wei-fu-ren-bi-zhen-tu-hou
+  - src-wikisource-bi-shi-lun-shuo-dian-zhang
+  - src-wikisource-shu-pu-bifa
+  - src-wikisource-yu-tang-jin-jing
+  - src-wikisource-shu-zhang-chang-shi-bi-fa-shi-er-yi
+  - src-wikisource-shou-bi-yao-shuo
+  - src-baike-bo-deng-xu
+  - src-baike-lun-shu
+  - src-wikisource-xu-shu-pu-bifa
+  - src-pku-shufa-jie-lu-bifa
+  - src-wikisource-hua-chan-shi-sui-bi-bifa
+  - src-wikisource-yi-zhou-shuang-ji-li-xia-bi-tan
+  - src-9610-bao-shi-chen-bifa
+  - src-wikisource-guang-yi-zhou-shuang-ji
+---
+
 # 古代书论 · 笔法篇（辑要稿 v0.1）
+
+## 中文
 
 辑录与撰文：澡雪
 

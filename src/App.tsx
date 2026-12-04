@@ -22,7 +22,6 @@ const KnowledgeCatalogue = lazy(() =>
 const KnowledgeLibrary = lazy(() =>
   import('./components/KnowledgeLibrary').then((module) => ({ default: module.KnowledgeLibrary })),
 );
-const Shulun = lazy(() => import('./components/Shulun'));
 const ObjectLandingView = lazy(() =>
   import('./components/ObjectLanding').then((module) => ({ default: module.ObjectLanding })),
 );
@@ -33,7 +32,6 @@ const ObjectLandingView = lazy(() =>
  * the compiled corpus.
  */
 export interface CorpusViews {
-  shulun?: ComponentType<{ route: Route }>;
   workspace?: ComponentType<{ route: Route }>;
   collections?: ComponentType<{ route: Route }>;
   timeline?: ComponentType<{ route: Route }>;
@@ -43,7 +41,6 @@ export interface CorpusViews {
 }
 
 const LAZY_VIEWS: CorpusViews = {
-  shulun: Shulun,
   workspace: AtlasWorkspace,
   collections: CollectionsAtlas,
   timeline: AtlasTimeline,
@@ -52,11 +49,11 @@ const LAZY_VIEWS: CorpusViews = {
   objectLanding: ObjectLandingView,
 };
 
-type RouteView = 'shulun' | 'project' | 'collections' | 'timeline' | 'catalogue' | 'library' | 'workspace';
+type RouteView = 'project' | 'collections' | 'timeline' | 'catalogue' | 'library' | 'workspace';
 
 /** Which lazy view owns each route; an unknown hash lands on the workspace. */
 const ROUTE_VIEW: Partial<Record<Route['type'], RouteView>> = {
-  shulun: 'shulun', home: 'collections', about: 'project', join: 'project',
+  home: 'collections', about: 'project', join: 'project',
   collections: 'collections', catalogue: 'timeline', folio: 'timeline', transmission: 'timeline',
   library: 'catalogue', work: 'library', person: 'library', note: 'library',
 };
@@ -185,7 +182,6 @@ function Reader({
   const Collections = views.collections ?? CollectionsAtlas;
   const Timeline = views.timeline ?? AtlasTimeline;
   const Catalogue = views.catalogue ?? KnowledgeCatalogue;
-  const Writings = views.shulun ?? Shulun;
   const Library = views.library ?? KnowledgeLibrary;
   const Workspace = views.workspace ?? AtlasWorkspace;
   const Landing = views.objectLanding ?? ObjectLandingView;
@@ -203,7 +199,7 @@ function Reader({
           ? Boolean(views.catalogue)
           : view === 'library'
             ? Boolean(views.library)
-            : Boolean(view === 'shulun' ? views.shulun : views.workspace);
+            : Boolean(views.workspace);
   const content = landingObject
     ? <Landing route={route} />
     : view === 'collections'
@@ -214,7 +210,7 @@ function Reader({
           ? <Catalogue route={route} />
           : view === 'library'
             ? <Library route={route} />
-            : view === 'shulun' ? <Writings route={route} /> : <Workspace route={route} />;
+            : <Workspace route={route} />;
   return (
     <RouteErrorBoundary locale={locale}>
       <RouteHistoryContext.Provider value={previousRoute.current}>

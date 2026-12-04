@@ -1,4 +1,31 @@
+---
+schemaVersion: 2
+titleZh: 古代书论 · 结体篇
+titleEn: Classical calligraphy writings · Character structure
+state: reviewed
+category: shulun
+order: 2
+works: []
+objects: []
+sources:
+  - src-wikisource-shu-fa-zheng-zhuan
+  - src-wikisource-liu-yi-zhi-yi-lu
+  - src-shufazidian-xin-cheng-song
+  - src-shidianguji-shu-fa-li-gou
+  - src-wikisource-xu-shu-pu-jieti
+  - src-shidianguji-lan-ting-shi-san-ba
+  - src-ifeng-guo-xue-lan-ting-shi-san-ba
+  - src-baike-lan-ting-tie-shi-san-ba
+  - src-pku-shufa-jie-lu-jieti
+  - src-shidianguji-hua-chan-shi-juan-yi-jieti
+  - src-zhihu-da-zi-jie-gou-ba-shi-si-fa
+  - src-sohu-da-zi-jie-gou-ba-shi-si-fa
+  - src-baike-da-zi-jie-gou-ba-shi-si-fa
+---
+
 # 古代书论 · 结体篇（辑要稿 v0.1，扩充版）
+
+## 中文
 
 辑录与撰文：澡雪
 

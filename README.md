@@ -22,7 +22,7 @@
 - **读一件作品**：从[《颜勤礼碑》](https://yang963852.github.io/beitie-atlas/#/work/yan-qinli-bei)开始，背景、书家、传世实物分开呈现；原石与民国拓本各有履历，不互相顶替。
 - **看碑帖长卷**：在[编年](https://yang963852.github.io/beitie-atlas/#catalogue)里按作品所属时代浏览全部作品，先秦至当代。
 - **查访碑图**：在[访碑图](https://yang963852.github.io/beitie-atlas/#/collections)按今天的收藏地或原址找现存实物；没有可靠坐标的地点只列文字，不猜位置。
-- **按书家读**：[读帖](https://yang963852.github.io/beitie-atlas/#/library)默认列出书家，依时代编次，例如[颜真卿](https://yang963852.github.io/beitie-atlas/#/person/yan-zhenqing)；作品目录已移到编年，读帖笔记暂未收录。
+- **按书家读**：[读帖](https://yang963852.github.io/beitie-atlas/#/library)默认列出书家，依时代编次，例如[颜真卿](https://yang963852.github.io/beitie-atlas/#/person/yan-zhenqing)；作品目录已移到编年，读帖笔记收录古代书论三篇：[笔法篇](https://yang963852.github.io/beitie-atlas/#/note/shulun-bifa)、[结体篇](https://yang963852.github.io/beitie-atlas/#/note/shulun-jieti)与[章法篇](https://yang963852.github.io/beitie-atlas/#/note/shulun-zhangfa)。
 - **认识项目**：从首页或导航进入[关于我们](https://yang963852.github.io/beitie-atlas/#/about)与[参与共建](https://yang963852.github.io/beitie-atlas/#/join)。
 
 **当前收录**：以下计数快照由 `npm run check:docs` 对照编译接口核对；审核状态、来源缺口与日期问题见[知识库状态页](docs/knowledge-status.md)（`npm run knowledge:status` 生成）。
@@ -34,9 +34,9 @@
 | 实物 | 202 |
 | 人物 | 59 |
 | 地点 | 62 |
-| 来源 | 393 |
+| 来源 | 432 |
 | 事件 | 137 |
-| 笔记 | 0 |
+| 笔记 | 3 |
 <!-- knowledge-counts:end -->
 
 ## 三条编辑原则

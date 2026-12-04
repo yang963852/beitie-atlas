@@ -101,7 +101,7 @@ export function matchesCatalogueQuery(entry: Pick<CatalogueEntry, 'search'>, que
   return matchesTerms(entry.search, query);
 }
 
-const noteCategoryOrder: NoteCategory[] = ['topic', 'path', 'close-reading', 'books'];
+const noteCategoryOrder: NoteCategory[] = ['topic', 'path', 'close-reading', 'books', 'shulun'];
 
 /** Notes keep their authored category/order rather than the dynasty order. */
 export function catalogueNotes(entries: readonly CatalogueEntry[]): CatalogueEntry[] {
