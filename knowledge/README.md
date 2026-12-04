@@ -104,6 +104,12 @@
 - [朱熹](people/zhu-xi.md)
 - [祝允明](people/zhu-yunming.md)
 
+## 考证与读帖笔记
+
+- [古代书论 · 笔法篇](notes/shulun-bifa.md)
+- [古代书论 · 结体篇](notes/shulun-jieti.md)
+- [古代书论 · 章法篇](notes/shulun-zhangfa.md)
+
 ## 作品与实物档案
 
 依作品所属时代编排。进入每件实物可查制作年代、收藏依据、流传记录、出处和仍待考证之处。
