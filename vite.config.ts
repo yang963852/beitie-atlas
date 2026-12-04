@@ -109,12 +109,19 @@ export default defineConfig(({ command, mode }) => {
     plugins: [react(), knowledgePlugin(process.cwd()), buildModePlugin(buildMode), publicUrlPlugin()],
     build: {
       outDir: 'dist',
-      sourcemap: true,
+      // A preview build keeps its maps for local debugging. The published
+      // edition does not: the maps are 2.5 MB of the artifact and GitHub Pages
+      // serves every byte of `dist/`.
+      sourcemap: buildMode !== 'release',
       manifest: true,
     },
     test: {
       environment: 'jsdom',
       globals: true,
+      // One jsdom per worker instead of one per file. The default pool rebuilt
+      // the environment 40 times and spent most of the suite's wall clock on
+      // it; vmThreads keeps per-file isolation.
+      pool: 'vmThreads',
       // A developer's .env.local must not change what the suite exercises:
       // tests cover the unconfigured map path, the adapter is tested separately.
       env: { VITE_TIANDITU_KEY: '' },
