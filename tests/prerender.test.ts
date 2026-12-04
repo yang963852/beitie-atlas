@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readCompiledKnowledge } from '../scripts/lib/knowledge-compiler';
 import {
   injectPage,
+  legacyShulunPages,
   metadataFor,
   prerenderPages,
   rewriteBundledAssets,
@@ -11,18 +12,29 @@ import {
 const compiled = readCompiledKnowledge(process.cwd());
 
 describe('prerender page plan', () => {
-  it('writes one page per record plus the reading pages and classical manuscripts', () => {
+  it('writes one page per record plus the reading pages', () => {
     const pages = prerenderPages(compiled);
     expect(pages).toHaveLength(
       compiled.counts.works + compiled.counts.objects
-        + compiled.counts.peopleArticles + compiled.counts.noteArticles + 7,
+        + compiled.counts.peopleArticles + compiled.counts.noteArticles + 3,
     );
-    for (const path of ['', 'bifa/', 'jieti/', 'zhangfa/']) {
-      expect(pages.some(page => page.output === 'library/shulun/' + path + 'index.html')).toBe(true);
-    }
     expect(new Set(pages.map((page) => page.output)).size).toBe(pages.length);
     expect(pages.some((page) => page.output === 'object/witness-jizhi/index.html')).toBe(true);
     expect(pages.some((page) => page.output === 'library/index.html')).toBe(true);
+  });
+
+  it('keeps the retired 古代书论 addresses served by the notes that replaced them', () => {
+    const pages = legacyShulunPages();
+    expect(pages.map((page) => page.output)).toEqual([
+      'library/shulun/index.html',
+      'library/shulun/bifa/index.html',
+      'library/shulun/jieti/index.html',
+      'library/shulun/zhangfa/index.html',
+    ]);
+    expect(pages[0].route).toEqual({ type: 'library', kind: 'notes' });
+    expect(pages[1].route).toEqual({ type: 'note', id: 'shulun-bifa' });
+    // A retired address stays out of the sitemap, so a record is listed once.
+    expect(prerenderPages(compiled).some((page) => page.output.startsWith('library/shulun/'))).toBe(false);
   });
 
   it('names a work page after the record and keeps its stable id', () => {

@@ -5,7 +5,6 @@
  * The browser still owns routing after hydration; these pages only give a
  * shared link, a crawler or a reader without JavaScript the real record.
  */
-import { chapterIds } from '../../src/domain/shulun';
 import { publicUrl } from '../../src/domain/public-url';
 import {
   documentDescription,
@@ -49,14 +48,29 @@ export function prerenderPages(knowledge: CompiledKnowledge): PrerenderPage[] {
   }
   for (const route of [
     { type: 'library' } as Route,
-    { type: 'shulun' } as Route,
-    ...chapterIds.map(chapter => ({ type: 'shulun', chapter }) as const),
     { type: 'about' } as Route,
     { type: 'join' } as Route,
   ]) {
     pages.push({ route, output: outputFor(route) });
   }
   return pages;
+}
+
+/**
+ * The 古代书论 chapters were published under `/library/shulun/` before they
+ * became reading notes. Those addresses stay served so a saved link keeps
+ * working: each page renders the note that replaced it, and its canonical link
+ * names the address the note owns. They are deliberately not part of
+ * `prerenderPages`, so the sitemap lists every record once.
+ */
+export function legacyShulunPages(): PrerenderPage[] {
+  return [
+    { route: { type: 'library', kind: 'notes' }, output: 'library/shulun/index.html' },
+    ...(['bifa', 'jieti', 'zhangfa'] as const).map((chapter) => ({
+      route: { type: 'note', id: 'shulun-' + chapter } as Route,
+      output: 'library/shulun/' + chapter + '/index.html',
+    })),
+  ];
 }
 
 export function outputFor(route: Route): string {
@@ -66,8 +80,6 @@ export function outputFor(route: Route): string {
     case 'note':
     case 'object':
       return route.type + '/' + route.id + '/index.html';
-    case 'shulun':
-      return 'library/shulun/' + (route.chapter ? route.chapter + '/' : '') + 'index.html';
     case 'library':
       return 'library/index.html';
     case 'about':
@@ -99,12 +111,17 @@ export function recordFor(route: Route, knowledge: CompiledKnowledge): RecordDoc
   return undefined;
 }
 
-export function metadataFor(route: Route, knowledge: CompiledKnowledge): PageMetadata {
+/**
+ * The page's own metadata. `canonical` names the address the page points at,
+ * which differs from `route` only for a retired address that renders a record
+ * it no longer owns.
+ */
+export function metadataFor(route: Route, knowledge: CompiledKnowledge, canonical: Route = route): PageMetadata {
   const record = recordFor(route, knowledge);
   const title = documentTitle(route, 'zh', record);
   const description = documentDescription(route, 'zh', record);
   const type = route.type === 'person' ? 'Person' : 'CreativeWork';
-  const url = publicUrl(route);
+  const url = publicUrl(canonical);
   const jsonLd = JSON.stringify({
     '@context': 'https://schema.org',
     '@type': type,

@@ -9,10 +9,11 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { createServer, type Manifest } from 'vite';
-import type { Route } from '../src/domain/route';
+import { storedPathFor, type Route } from '../src/domain/route';
 import { readCompiledKnowledge } from './lib/knowledge-compiler';
 import {
   injectPage,
+  legacyShulunPages,
   metadataFor,
   prerenderPages,
   rewriteBundledAssets,
@@ -36,6 +37,7 @@ try {
 
 const knowledge = readCompiledKnowledge(root);
 const pages = prerenderPages(knowledge);
+const legacyPages = legacyShulunPages();
 
 const manifest = JSON.parse(readFileSync(join(dist, '.vite', 'manifest.json'), 'utf8')) as Manifest;
 // The HTML shell links the global stylesheet. Reader CSS belongs to the lazy
@@ -97,13 +99,16 @@ try {
   const entry = await server.ssrLoadModule('/src/server-entry.tsx') as {
     renderRoute(route: Route): string;
   };
-  for (const page of pages) {
+  for (const page of [...pages, ...legacyPages]) {
     const markup = rewriteBundledAssets(entry.renderRoute(page.route), manifest, server.config.base);
     const file = join(dist, page.output);
     mkdirSync(dirname(file), { recursive: true });
     const type = page.route.type;
-    const styles = type === 'shulun' || type === 'library' || type === 'work' || type === 'person' || type === 'note' ? libraryStyles : [];
-    writeFileSync(file, injectPage(shell, markup, metadataFor(page.route, knowledge), styles), 'utf8');
+    const styles = type === 'library' || type === 'work' || type === 'person' || type === 'note' ? libraryStyles : [];
+    // A retired address renders a view that owns no stored page, so its
+    // canonical link names the reading room instead.
+    const canonical = storedPathFor(page.route) == null ? ({ type: 'library' } as Route) : page.route;
+    writeFileSync(file, injectPage(shell, markup, metadataFor(page.route, knowledge, canonical), styles), 'utf8');
     rendered += 1;
   }
 

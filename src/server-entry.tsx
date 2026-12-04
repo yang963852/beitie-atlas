@@ -9,7 +9,6 @@
 import { StrictMode } from 'react';
 import { renderToString } from 'react-dom/server';
 import App, { type CorpusViews } from './App';
-import Shulun from './components/Shulun';
 import AtlasApp from './AtlasApp';
 import { CollectionsPage } from './components/CollectionsPage';
 import { AtlasTimeline } from './components/AtlasTimeline';
@@ -20,7 +19,6 @@ import { RootErrorBoundary } from './components/RootErrorBoundary';
 import type { Route } from './domain/route';
 
 const VIEWS: CorpusViews = {
-  shulun: Shulun,
   workspace: AtlasApp,
   collections: CollectionsPage,
   timeline: AtlasTimeline,
