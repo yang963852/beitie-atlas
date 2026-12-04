@@ -6,7 +6,7 @@ publisher: 识典古籍（数字转录）
 url: https://www.shidianguji.com/book/SK1681/chapter/1m1h8wtslwpvu
 publicationDate: null
 accessedAt: 2026-12-03
-locator: 翠雲館·书册上等·明王寵臨帖二册
+locator: 卷四十四·書冊上等·「明王寵臨帖二冊」条（素箋本，上冊計十七幅、下冊計十八幅）
 note: null
 ---
 

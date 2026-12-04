@@ -77,7 +77,7 @@ Copybook of Model Calligraphies, two albums
 
 <a name="ref-src-shiqu-baoji-lin-tie-ce"></a>
 
-4. 识典古籍（数字转录） · [石渠宝笈初编卷四十四·明王寵臨帖二册](<https://www.shidianguji.com/book/SK1681/chapter/1m1h8wtslwpvu>)。定位：翠雲館·书册上等·明王寵臨帖二册。查阅于 2026-12-03。
+4. 识典古籍（数字转录） · [石渠宝笈初编卷四十四·明王寵臨帖二册](<https://www.shidianguji.com/book/SK1681/chapter/1m1h8wtslwpvu>)。定位：卷四十四·書冊上等·「明王寵臨帖二冊」条（素箋本，上冊計十七幅、下冊計十八幅）。查阅于 2026-12-03。
 
 <a name="ref-src-liu-1990-lin-tie-ce-figure"></a>
 
