@@ -14,7 +14,7 @@
     "prebuild": "npm run knowledge:build",
     "precheck": "npm run knowledge:compile",
     "pretypecheck": "npm run knowledge:compile -- --if-missing",
-    "pretest": "npm run knowledge:compile",
+    "pretest": "npm run knowledge:compile -- --if-missing",
     "knowledge:build": "npm run knowledge:compile && npm run knowledge:generate -- --from-compiled && npm run knowledge:package -- --from-compiled",
     "release": "tsx scripts/release.ts",
     "check:release": "tsx scripts/release.ts --check",
@@ -24,7 +24,6 @@
     "check:docs": "node scripts/check-docs.mjs",
     "knowledge:compile": "tsx scripts/knowledge-compile.ts",
     "knowledge:generate": "tsx scripts/knowledge-catalogue.ts",
-    "knowledge:migrate": "tsx scripts/knowledge-migrate.ts",
     "contrib:new": "tsx scripts/contrib-new.ts",
     "check:knowledge": "tsx scripts/knowledge-catalogue.ts --check",
     "knowledge:status": "tsx scripts/knowledge-status.ts",
@@ -38,7 +37,8 @@
     "knowledge:package": "tsx scripts/knowledge-package.ts",
     "check:map-key": "tsx scripts/check-map-key.ts",
     "test": "vitest run",
-    "check": "npm run check:interface && npm run typecheck && npm run check:data && npm run check:knowledge -- --from-compiled && npm run check:status && npm run check:isolation && npm run check:reproducible && npm run check:version && npm run check:docs && npm run test && npm run knowledge:package -- --from-compiled && vite build && tsx scripts/prerender.ts"
+    "check": "npm run check:interface && npm run typecheck && npm run check:data && npm run check:knowledge -- --from-compiled && npm run check:status && npm run check:isolation && npm run check:reproducible && npm run check:version && npm run check:docs && npm run test",
+    "check:artifact": "npm run knowledge:package -- --from-compiled && vite build && tsx scripts/prerender.ts"
   },
   "dependencies": {
     "react": "19.3.1",

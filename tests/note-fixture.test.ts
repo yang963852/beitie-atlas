@@ -1,5 +1,13 @@
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { spawnSync } from 'node:child_process';
+import {
+  chmodSync,
+  mkdtempSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { cataloguePages } from '../scripts/lib/catalogue';
@@ -12,9 +20,28 @@ import { matchesCatalogueQuery } from '../src/domain/catalogue';
  * room's empty state is data-driven: the catalogue index, search fields, full
  * article and download package all return as soon as one note compiles.
  */
-// Keep the fixture outside the repository: `packageKnowledgeFiles` asks Git
-// first, and a directory under the checkout would inherit the parent repo.
-const root = mkdtempSync(join(homedir(), 'beitie-note-fixture-'));
+// `packageKnowledgeFiles` asks Git first, so the fixture carries its own index:
+// a directory that only inherits this checkout would package the real corpus
+// instead of the fixture. `.private/tmp` is the ignored scratch directory the
+// build already uses, and it stays writable where a home directory may not.
+const scratch = join(process.cwd(), '.private', 'tmp');
+mkdirSync(scratch, { recursive: true });
+const root = mkdtempSync(join(scratch, 'beitie-note-fixture-'));
+
+function git(args: string[]): void {
+  const result = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
+  expect(result.status, result.stderr).toBe(0);
+}
+
+/** Git writes read-only object files, which a plain recursive delete refuses. */
+function removeTree(dir: string): void {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) removeTree(path);
+    else chmodSync(path, 0o666);
+  }
+  rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+}
 
 const NOTE = `---
 schemaVersion: 2
@@ -60,8 +87,11 @@ mkdirSync(join(root, 'knowledge', 'notes'), { recursive: true });
 mkdirSync(join(root, 'knowledge', 'sources'), { recursive: true });
 writeFileSync(join(root, 'knowledge', 'notes', 'fixture-observation.md'), NOTE, 'utf8');
 writeFileSync(join(root, 'knowledge', 'sources', 'src-fixture.md'), SOURCE, 'utf8');
+// The index is enough for `git ls-files`; no commit is needed.
+git(['init', '--quiet']);
+git(['add', '-A']);
 
-afterAll(() => rmSync(root, { recursive: true, force: true }));
+afterAll(() => removeTree(root));
 
 describe('one compliant note restores the reading room', () => {
   const result = compileKnowledge(root);
@@ -100,7 +130,8 @@ describe('one compliant note restores the reading room', () => {
 
   it('enters the downloadable author package', () => {
     const pack = packageKnowledgeFiles(root);
-    expect(pack.fromGit).toBe(false);
+    expect(pack.fromGit).toBe(true);
+    expect(pack.untracked).toEqual([]);
     expect(pack.files).toContain('knowledge/notes/fixture-observation.md');
     const zip = buildZipArchive(new Map(pack.files.map((file) => [
       file.replace(/^knowledge\//, ''),

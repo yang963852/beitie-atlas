@@ -99,7 +99,7 @@
 
 ## 怎么用
 
-1. 在 `cnshufa-items.csv` 按朝代、形制或检索名筛出候选。
+1. 在 `cnshufa-items.csv` 按朝代、形制或检索名筛出候选。该文件已移出仓库，取法见下方「文件」。
 2. 打开链接看原图与站点释文，确认是不是要找的那件。同名异作很多，例如“自叙帖”同时有怀素、米芾与近人张旭光三种条目。
 3. 把站点当线索，回到馆方页面或印本核事实。核不到的，不写进知识库。
 4. 新增作品记录时，优先选有馆方页面或印本可核的条目；书法库只用来发现与比对。
@@ -113,7 +113,9 @@
 
 ## 文件
 
-- [`cnshufa-items.csv`](../../data/reference/cnshufa-items.csv) — 9,794 条，UTF-8 with BOM，逗号分隔，字段见上。
+- `cnshufa-items.csv` — 9,794 条，UTF-8 with BOM，逗号分隔，字段见上。**已于 2026-12-04 移出仓库**：它约 1.8 MB，没有任何代码读取它，却随每次克隆分发。取法二选一：
+  - 从 Git 历史取出：`git show 4e2748c:data/reference/cnshufa-items.csv > cnshufa-items.csv`
+  - 按下方「复现」重新抓取。
 - [`cnshufa-project-coverage.csv`](../../data/reference/cnshufa-project-coverage.csv) — 173 部本站作品的匹配结果，字段为作品、别名、朝代、类别、书体、匹配状态、站点条目数、可靠条目数、示例条目、链接、备注。
 - 本页。
 

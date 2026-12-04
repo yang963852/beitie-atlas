@@ -28,11 +28,8 @@ jobs:
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
         id: pages
       - run: npm ci
-      - run: npm run check
-        env:
-          VITE_BASE_PATH: ${{ steps.pages.outputs.base_path }}/
-          VITE_RELEASE_MODE: '0'
-          VITE_TIANDITU_KEY: ''
+      # No `npm run check` here: the check workflow already ran on this commit,
+      # and `npm run release` repeats the strict data gate before it builds.
       - name: Build the release artifact
         run: npm run release
         env:

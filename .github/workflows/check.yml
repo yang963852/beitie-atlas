@@ -53,6 +53,13 @@ jobs:
             git diff --check "$BASE_SHA" HEAD
           fi
       - run: npm run check
+      # The artifact build belongs to a pull request or a task branch. A merge to
+      # `main` is followed by the Pages workflow, which builds the release
+      # artifact from the same commit, so building it here as well would compile
+      # the corpus and render every page twice.
+      - name: Build the preview artifact
+        if: github.event_name == 'pull_request' || startsWith(github.ref, 'refs/heads/task/')
+        run: npm run check:artifact
       # The strict gate fails this run. The corpus currently has no draft
       # records, so `npm run check:release` passes today; a later draft or
       # invalid record must block the pull request, not only the Pages release.

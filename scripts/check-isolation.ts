@@ -28,7 +28,23 @@ function walk(dir: string, extension: RegExp): string[] {
 const forbiddenInWeb = [
   /knowledge\//,
   /data\/(?:works|objects|places|sources|media|knowledge-relations|yan-qinli-journey)/,
+  // Author Markdown in any directory, not only `knowledge/`. Without this the
+  // boundary held only for the path the compiler owns, and a chapter kept under
+  // `docs/` reached the browser as a raw import with no record behind it.
+  /\.md(?:\?raw)?$/,
 ];
+/**
+ * Known exceptions, each one an unresolved editorial decision rather than a
+ * boundary the compiler may keep.
+ *
+ * `src/components/Shulun.tsx` renders the three 古代书论 chapters straight from
+ * `docs/`. They cannot move into `knowledge/notes/` yet: a reviewed page needs a
+ * registered source, and the chapters cite their 底本 only inline. Delete this
+ * list, and the component with it, once the chapters are authored as records.
+ */
+const allowedMarkdownImports = new Set([
+  'src/components/Shulun.tsx',
+]);
 const forbiddenInCompiler = [
   /src\/(?:components|i18n|App|styles|map)(?:[/.]|$)/,
 ];
@@ -38,9 +54,10 @@ for (const file of walk(join(root, 'src'), /\.(?:ts|tsx|css)$/)) {
   const specifiers = [...text.matchAll(/(?:from\s+|import\s*(?:\(|(?=['"]))|import\.meta\.glob\s*\(\s*\[?)\s*['"]([^'"]+)['"]/g)].map((match) => match[1]);
   for (const specifier of specifiers) {
     for (const pattern of forbiddenInWeb) {
-      if (pattern.test(specifier)) {
-        problems.push(relative(root, file) + ': the web imports ' + specifier + '; consume data/index/knowledge-v1.json instead.');
-      }
+      if (!pattern.test(specifier)) continue;
+      const name = relative(root, file).replace(/\\/g, '/');
+      if (/\.md(?:\?raw)?$/.test(specifier) && allowedMarkdownImports.has(name)) continue;
+      problems.push(relative(root, file) + ': the web imports ' + specifier + '; consume data/index/knowledge-v1.json instead.');
     }
   }
 }
