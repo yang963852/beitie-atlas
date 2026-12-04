@@ -233,6 +233,26 @@ function checkCountBlock(readme) {
   }
 }
 
+/**
+ * The no-JavaScript entry in `index.html` names three records by hand, and that
+ * block is copied into every prerendered page. A renamed or removed record would
+ * leave a dead link there, and no other check reads those hrefs.
+ */
+function checkNoScriptEntry(knowledge) {
+  const html = readText(join(root, 'index.html'));
+  const known = new Map([
+    ['work', new Set(knowledge.works.map((work) => work.id))],
+    ['object', new Set(knowledge.objects.map((object) => object.id))],
+    ['person', new Set(knowledge.articles.filter((article) => article.kind === 'people').map((article) => article.id))],
+  ]);
+  for (const match of html.matchAll(/href="%BASE_URL%(work|object|person)\/([a-z0-9-]+)\/"/g)) {
+    const [, kind, id] = match;
+    if (!known.get(kind).has(id)) {
+      problems.push(`index.html no-script link ${kind}/${id}/ does not resolve to a compiled record.`);
+    }
+  }
+}
+
 const documents = new Map();
 for (const file of DOCUMENTS) {
   const contents = readText(join(root, file));
@@ -240,7 +260,8 @@ for (const file of DOCUMENTS) {
   checkVersions(file, contents);
 }
 
-loadKnowledge();
+const knowledge = loadKnowledge();
+if (knowledge) checkNoScriptEntry(knowledge);
 checkCountBlock(documents.get('README.md') ?? '');
 
 if (problems.length > 0) {
