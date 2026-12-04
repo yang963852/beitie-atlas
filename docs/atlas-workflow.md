@@ -46,7 +46,9 @@ The Chinese contribution guide carries the six source rules and the seven-part g
 
 ## Editing the book-theory chapters
 
-The three published chapters — [笔法](shulun-bifa.md), [结体](shulun-jieti.md) and [章法](shulun-zhangfa.md) — are edited prose, not knowledge records. Keep the contributor credit (`辑录与撰文：澡雪`), the chapter's stated scope and its provenance note at the top.
+The three chapters — [笔法](../knowledge/notes/shulun-bifa.md), [结体](../knowledge/notes/shulun-jieti.md) and [章法](../knowledge/notes/shulun-zhangfa.md) — are note records: `category: shulun`, `state: reviewed`, `order` 1 to 3. The body under `## 中文` is the chapter text itself; the H1 above it stays for GitHub readers. Keep the contributor credit (`辑录与撰文：澡雪`), the chapter's stated scope and its provenance note at the top. The retired `/library/shulun/` addresses still serve these notes.
+
+Each entry's `底本` row names the page its passage was read on. Every link in those rows needs a source record in `knowledge/sources/`: the link text as `title`, the site the row names as `publisher`, the `查阅` date as `accessedAt`, and the entry's `### ` heading as `locator`; the note's `sources` list must name it. A row that names no publisher, or that cites a passage only through another edition, registers nothing — leave it out of `sources` and say so in the PR. The `来源`, `存疑`, 术语小谱 and 参照与来源 rows are not 底本 and register nothing.
 
 Selection stays beginner-facing and inside the chapter's stated theme. A passage may appear in more than one chapter when it genuinely belongs to both; use a cross-reference rather than a duplicate. Order excerpts by the attributed author's period, then by their order in the source. Mark attributed or disputed authorship （传）, mark wording that has not been checked 待核, and keep variants side by side rather than adjudicating them silently.
 
