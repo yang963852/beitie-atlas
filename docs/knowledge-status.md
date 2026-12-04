@@ -8,16 +8,16 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 
 | Measure | Value |
 | --- | --- |
-| Works | 185 (185 reviewed / 0 draft) |
-| Objects | 200 (200 reviewed / 0 draft) |
+| Works | 186 (186 reviewed / 0 draft) |
+| Objects | 201 (201 reviewed / 0 draft) |
 | Guides | 33 (33 reviewed / 0 draft) |
 | People pages | 59 |
 | Notes | 0 |
 | Places | 61 (38 with coordinates) |
 | Sources | 390 (4 uncited) |
-| Events | 136 (79 objects with events) |
-| Attribution entries linked to a person | 120 / 247 |
-| Work sources (0 / 1 / 2+) | 0 / 100 / 85 |
+| Events | 137 (80 objects with events) |
+| Attribution entries linked to a person | 120 / 248 |
+| Work sources (0 / 1 / 2+) | 0 / 100 / 86 |
 | Reviewed works with one source | 100 |
 | Dates without source wording | 32 |
 
@@ -64,6 +64,7 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 | [杨淮表纪](../knowledge/works/yanghuai-biaoji.md) | Eastern Han | reviewed | — | 0 | 2 | 2 | 1/2 | — |
 | [熹平石经](../knowledge/works/xiping-stone-classics.md) | Eastern Han | reviewed | — | 1 | 1 | 1 | 1/1 | — |
 | [尹宙碑](../knowledge/works/yinzhou-bei.md) | Eastern Han | reviewed | — | 0 | 1 | 1 | 1/1 | — |
+| [白石神君碑](../knowledge/works/baishi-shenjun-bei.md) | Eastern Han | reviewed | — | 0 | 2 | 1 | 0/1 | — |
 | [曹全碑](../knowledge/works/cao-quan-bei.md) | Eastern Han | reviewed | reviewed | 0 | 3 | 1 | 1/1 | — |
 | [张迁碑](../knowledge/works/zhangqian-bei.md) | Eastern Han | reviewed | reviewed | 0 | 2 | 1 | 1/1 | — |
 | [袁安碑](../knowledge/works/yuanan-bei.md) | Eastern Han | reviewed | reviewed | 0 | 3 | 1 | 1/1 | — |

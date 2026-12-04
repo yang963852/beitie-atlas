@@ -153,6 +153,7 @@
 - [杨淮表纪](catalogue/yanghuai-biaoji.md) · 2 件实物
 - [熹平石经](catalogue/xiping-stone-classics.md) · 1 件实物
 - [尹宙碑](catalogue/yinzhou-bei.md) · 1 件实物
+- [白石神君碑](catalogue/baishi-shenjun-bei.md) · 1 件实物
 - [曹全碑](catalogue/cao-quan-bei.md) · 1 件实物
 - [张迁碑](catalogue/zhangqian-bei.md) · 1 件实物
 - [袁安碑](catalogue/yuanan-bei.md) · 1 件实物

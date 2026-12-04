@@ -57,8 +57,8 @@ describe('five worked examples', () => {
     expect(work('shen-yinmo-dakai-jia').compositionDate.meaning).toBe('publication');
     expect(work('zhao-puchu-shen-colophon').compositionDate.startYear).toBe(1976);
     expect(work('zhao-puchu-shen-colophon').compositionDate.meaning).toBe('colophon');
-    expect(compiled.works).toHaveLength(185);
-    expect(compiled.objects).toHaveLength(200);
+    expect(compiled.works).toHaveLength(186);
+    expect(compiled.objects).toHaveLength(201);
   });
   it('keeps teaching-classics objects, attributions and unknowns separate', () => {
     expect(work('huang-xiang-jijiuzhang').id).not.toBe(work('song-jijiuzhang').id);
