@@ -5,6 +5,13 @@ This file records formal editions. Merging a checked change to `main` deploys th
 ## Unreleased · 未发布
 
 - The home is now an immersive sunset classroom. A window still is the first paint, the live camera settles over the copying desk and stops, and the reader's click on the paper inks the sheet before the atlas opens. Each tab plays the opening once; reduced motion, missing WebGL or a live frame that takes too long uses the same still desk.
+- The checks no longer build the site. `npm run check` keeps the interface, type, data, catalogue, status, isolation, reproducibility, metadata, documentation and test gates; `npm run check:artifact` packages the ZIP and emits the preview build with every prerendered page. A pull request builds the artifact once, and a merge to `main` builds it once in the Pages workflow instead of twice.
+- The test suite creates one jsdom per worker instead of one per file, and the note fixture no longer depends on a writable home directory.
+- The isolation check now rejects any author Markdown imported into `src/`, not only `knowledge/`. The three 古代书论 chapters under `docs/` are listed as a known exception until they are authored as records.
+- The no-JavaScript entry in `index.html` is checked against the compiled records, so a renamed record can no longer leave a dead link on every prerendered page.
+- The retired v1 → v2 migration tooling and its person-link audit report are removed; the derivation the compiler calls stays.
+- `data/reference/cnshufa-items.csv` leaves the repository. No code reads it, and the reference page records how to recover it from Git history or re-scrape it.
+- A release build no longer publishes source maps.
 
 ## v2.0.0 · 2.0 版
 
