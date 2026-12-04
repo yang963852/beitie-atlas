@@ -12,6 +12,9 @@ test-results/
 .DS_Store
 Thumbs.db
 .workbuddy/
+.workbuddy-ai/
+.qoder/
+.screenshots/
 .private/
 .trae/
 .agents/
