@@ -29,6 +29,9 @@ describe('reading routes', () => {
     render(<App />);
     const link = screen.getByRole('link', { name: '实物条目', exact: true });
     expect(link).toHaveAttribute('href', '/object/lin-tie-ce-copybook/');
+    expect(screen.getByRole('link', { name: '北京故宫展品页' })).toHaveAttribute(
+      'href', 'https://www.dpm.org.cn/vr/stone-moat/wyd_108.html',
+    );
   });
 
   it('keeps a work without a located object readable at its own record', () => {
