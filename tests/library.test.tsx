@@ -147,31 +147,28 @@ it('names the current edition on the library page', () => {
   expect(colophon?.textContent).toContain(version);
 });
 
-describe('empty reading-notes shelf', () => {
-  it('invites a contribution and hides search, categories and view-all', () => {
+describe('reading-notes shelf', () => {
+  it('lists the three 古代书论 chapters under their own category', () => {
     window.history.replaceState(null, '', '#/library/notes');
     const { container } = render(<App />);
     expect(screen.getByRole('link', { name: '读帖笔记' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('读帖笔记');
-    expect(screen.getByRole('heading', { name: '读帖笔记暂未收录' })).toBeVisible();
-    expect(screen.getByText(/经编辑核对后，这里会自动恢复列表/)).toBeVisible();
-    expect(within(screen.getByRole('heading', { name: '读帖笔记暂未收录' }).parentElement!)
-      .getByRole('link', { name: '补充资料' })).toHaveAttribute(
-      'href', 'https://github.com/yang963852/beitie-atlas/issues/new?template=knowledge.yml');
-    expect(screen.queryByRole('searchbox')).toBeNull();
-    expect(screen.queryByRole('combobox')).toBeNull();
-    expect(screen.queryByRole('button', { name: '查看全部笔记' })).toBeNull();
-    expect(container.querySelectorAll('.library-index--notes > li')).toHaveLength(0);
+    expect(screen.getByText(/共 3 篇读帖笔记/)).toBeVisible();
+    expect(screen.getByRole('heading', { name: /古代书论/ })).toBeVisible();
+    expect(container.querySelectorAll('.library-index--notes > li')).toHaveLength(3);
+    expect(screen.getByRole('link', { name: '古代书论 · 笔法篇' })).toHaveAttribute('href', '/note/shulun-bifa/');
+    expect(screen.getByRole('searchbox', { name: '搜索读帖笔记' })).toBeVisible();
+    // The chapters run from 汉魏六朝 to 元明清, so no row claims a period.
+    expect(screen.getAllByText('跨代')).toHaveLength(3);
   });
 
-  it('keeps the invitation readable in English', () => {
+  it('keeps the shelf readable in English', () => {
     window.history.replaceState(null, '', '#/library/notes');
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'EN' }));
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Reading notes');
-    expect(screen.getByRole('heading', { name: 'Reading notes are not being collected' })).toBeVisible();
-    expect(within(screen.getByRole('heading', { name: 'Reading notes are not being collected' }).parentElement!)
-      .getByRole('link', { name: 'Suggest a source' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: /Classical writings/ })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Classical calligraphy writings · Brushwork' })).toBeVisible();
   });
 
   it('explains an old note address and offers a way back', () => {
@@ -253,7 +250,7 @@ describe('returning to a catalogue visit', () => {
     navigate('#/library/people');
     expect(screen.getByRole('searchbox', { name: '搜索书家' })).toBeVisible();
     navigate('#/library/notes');
-    expect(screen.queryByRole('searchbox')).toBeNull();
+    expect(screen.getByRole('searchbox', { name: '搜索读帖笔记' })).toBeVisible();
     navigate('#/library/people');
     fireEvent.click(screen.getByRole('button', { name: 'EN' }));
     expect(screen.getByRole('searchbox', { name: 'Search calligraphers' })).toBeVisible();

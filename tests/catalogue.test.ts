@@ -19,13 +19,19 @@ describe('compiled catalogue index', () => {
     });
     expect(catalogueTotals.works).toBe(187);
     expect(catalogueTotals.people).toBe(59);
-    expect(catalogueTotals.notes).toBe(0);
+    expect(catalogueTotals.notes).toBe(3);
   });
 
-  it('keeps no note rows after this editorial round', () => {
-    expect(catalogueNoteEntries).toHaveLength(0);
-    expect(libraryNotes).toHaveLength(0);
-    expect(catalogueEntries.some((entry) => entry.kind === 'notes')).toBe(false);
+  it('keeps one note row per reading note, in the authored order', () => {
+    expect(catalogueNoteEntries.map((entry) => entry.id))
+      .toEqual(libraryNotes.map((entry) => entry.id));
+    expect(catalogueNoteEntries.map((entry) => entry.id))
+      .toEqual(['shulun-bifa', 'shulun-jieti', 'shulun-zhangfa']);
+    expect(catalogueNoteEntries.map((entry) => entry.category)).toEqual(['shulun', 'shulun', 'shulun']);
+    expect(catalogueNoteEntries.map((entry) => entry.order)).toEqual([1, 2, 3]);
+    // A reader who searches for a chapter finds it in the light index.
+    expect(matchesCatalogueQuery(catalogueNoteEntries[0], '笔法')).toBe(true);
+    expect(matchesCatalogueQuery(catalogueNoteEntries[2], '章法')).toBe(true);
   });
 
   it('matches exactly what the full library matches', () => {
@@ -54,7 +60,6 @@ describe('compiled catalogue index', () => {
       expect(entry).not.toHaveProperty('zh');
       expect(entry).not.toHaveProperty('en');
     }
-    expect(catalogueEntries.some((entry) => entry.kind === 'notes')).toBe(false);
   });
 
   it('every entry has a non-empty search field list', () => {
