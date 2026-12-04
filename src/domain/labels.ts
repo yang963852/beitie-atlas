@@ -213,7 +213,7 @@ export interface NoteVocabLabels {
 }
 
 export const zhNoteVocab: NoteVocabLabels = {
-  noteCategory: { topic: '时代专题', path: '阅读路径', 'close-reading': '单篇细读', books: '书库' },
+  noteCategory: { topic: '时代专题', path: '阅读路径', 'close-reading': '单篇细读', books: '书库', shulun: '古代书论' },
   notePeriod: {
     'pre-qin': '先秦',
     'qin-han': '秦汉',
@@ -228,7 +228,7 @@ export const zhNoteVocab: NoteVocabLabels = {
 };
 
 export const enNoteVocab: NoteVocabLabels = {
-  noteCategory: { topic: 'Period topics', path: 'Reading paths', 'close-reading': 'Close readings', books: 'Bookshelf' },
+  noteCategory: { topic: 'Period topics', path: 'Reading paths', 'close-reading': 'Close readings', books: 'Bookshelf', shulun: 'Classical writings' },
   notePeriod: {
     'pre-qin': 'Pre-Qin',
     'qin-han': 'Qin and Han',

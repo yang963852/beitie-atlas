@@ -42,7 +42,7 @@ export const COORDINATE_METHODS = [
 export const COORDINATE_VERIFICATIONS = ['verified', 'unverified'] as const;
 export const SOURCE_KINDS = ['web', 'book'] as const;
 export const KNOWLEDGE_KINDS = ['works', 'people', 'notes'] as const;
-export const NOTE_CATEGORIES = ['topic', 'path', 'close-reading', 'books'] as const;
+export const NOTE_CATEGORIES = ['topic', 'path', 'close-reading', 'books', 'shulun'] as const;
 export const NOTE_PERIODS = [
   'pre-qin', 'qin-han', 'wei-jin', 'northern-southern', 'sui-tang',
   'song', 'yuan-ming', 'qing-modern', 'tang',

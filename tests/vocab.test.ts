@@ -50,6 +50,14 @@ describe('vocabulary label tables', () => {
     expectComplete(zhNoteVocab[group], enNoteVocab[group], values);
   });
 
+  it('names the category the three 古代书论 chapters are filed under', () => {
+    // The label is the page kicker a reader sees above 笔法篇 / 结体篇 / 章法篇,
+    // so a rename here would silently relabel those pages.
+    expect(VOCAB.NOTE_CATEGORIES).toContain('shulun');
+    expect(zhNoteVocab.noteCategory.shulun).toBe('古代书论');
+    expect(enNoteVocab.noteCategory.shulun).toBe('Classical writings');
+  });
+
   it('keeps every vocabulary non-empty and duplicate-free', () => {
     for (const values of Object.values(VOCAB)) {
       expect(values.length).toBeGreaterThan(0);
