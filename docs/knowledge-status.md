@@ -8,16 +8,16 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 
 | Measure | Value |
 | --- | --- |
-| Works | 186 (186 reviewed / 0 draft) |
-| Objects | 201 (201 reviewed / 0 draft) |
+| Works | 187 (187 reviewed / 0 draft) |
+| Objects | 202 (202 reviewed / 0 draft) |
 | Guides | 33 (33 reviewed / 0 draft) |
 | People pages | 59 |
 | Notes | 0 |
-| Places | 61 (38 with coordinates) |
-| Sources | 390 (4 uncited) |
+| Places | 62 (39 with coordinates) |
+| Sources | 393 (4 uncited) |
 | Events | 137 (80 objects with events) |
-| Attribution entries linked to a person | 120 / 248 |
-| Work sources (0 / 1 / 2+) | 0 / 100 / 86 |
+| Attribution entries linked to a person | 120 / 250 |
+| Work sources (0 / 1 / 2+) | 0 / 100 / 87 |
 | Reviewed works with one source | 100 |
 | Dates without source wording | 32 |
 
@@ -106,6 +106,7 @@ Generated from `data/index/knowledge-v1.json` and the validator warnings. Edit t
 | [崔敬邕墓志](../knowledge/works/cuijingyong-muzhi.md) | Northern and Southern Dynasties | reviewed | — | 0 | 1 | 1 | 1/1 | — |
 | [张猛龙碑](../knowledge/works/zhang-menglong-bei.md) | Northern and Southern Dynasties | reviewed | reviewed | 0 | 2 | 2 | 2/2 | — |
 | [张玄墓志](../knowledge/works/zhang-xuan-muzhi.md) | Northern and Southern Dynasties | reviewed | — | 0 | 1 | 1 | 1/1 | — |
+| [西岳华山神庙之碑](../knowledge/works/huayue-song-bei.md) | Northern and Southern Dynasties | reviewed | — | 0 | 2 | 1 | 1/1 | — |
 | [泰山经石峪金刚经](../knowledge/works/jingshiyu-jingangjing.md) | Northern and Southern Dynasties | reviewed | — | 0 | 1 | 1 | 0/1 | — |
 | [郑文公碑](../knowledge/works/zheng-wengong.md) | Northern and Southern Dynasties | reviewed | reviewed | 1 | 1 | 2 | 1/2 | — |
 | [龙藏寺碑](../knowledge/works/longzang-si-bei.md) | Sui | reviewed | — | 0 | 2 | 1 | 1/1 | — |

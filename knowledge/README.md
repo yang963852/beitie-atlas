@@ -207,6 +207,7 @@
 - [崔敬邕墓志](catalogue/cuijingyong-muzhi.md) · 1 件实物
 - [张猛龙碑](catalogue/zhang-menglong-bei.md) · 2 件实物
 - [张玄墓志](catalogue/zhang-xuan-muzhi.md) · 1 件实物
+- [西岳华山神庙之碑](catalogue/huayue-song-bei.md) · 1 件实物
 - [泰山经石峪金刚经](catalogue/jingshiyu-jingangjing.md) · 1 件实物
 - [郑文公碑](catalogue/zheng-wengong.md) · 2 件实物
 

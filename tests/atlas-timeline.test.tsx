@@ -16,7 +16,7 @@ function visit(hash: string) {
 it('keeps only works with a directly linked surviving object', () => {
   visit('#catalogue');
   const cards = Array.from(document.querySelectorAll<HTMLAnchorElement>('.atlas-card'));
-  expect(cards).toHaveLength(182);
+  expect(cards).toHaveLength(183);
   expect(cards.slice(-3).map(card => card.hash)).toEqual([
     '#/folio/wuchangshuo-lin-shiguwen', '#/folio/yu-couplet', '#/folio/zhao-puchu-shen-colophon',
   ]);
@@ -25,7 +25,7 @@ it('keeps only works with a directly linked surviving object', () => {
   for (const id of ['hejie-biao', 'jian-jizhi-biao', 'deng-shiru-baishicaotangji', 'shen-yinmo-dakai-jia']) {
     expect(document.querySelector(`.atlas-card[href="#/folio/${id}"]`)).toBeNull();
   }
-  expect(screen.getByText(/收录作品/).parentElement).toHaveTextContent('182');
+  expect(screen.getByText(/收录作品/).parentElement).toHaveTextContent('183');
 });
 
 it('qualifies a lost stele through a documented late rubbing', () => {

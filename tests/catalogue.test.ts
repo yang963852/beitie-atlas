@@ -17,7 +17,7 @@ describe('compiled catalogue index', () => {
       people: catalogueEntries.filter((entry) => entry.kind === 'people').length,
       notes: catalogueEntries.filter((entry) => entry.kind === 'notes').length,
     });
-    expect(catalogueTotals.works).toBe(186);
+    expect(catalogueTotals.works).toBe(187);
     expect(catalogueTotals.people).toBe(59);
     expect(catalogueTotals.notes).toBe(0);
   });
