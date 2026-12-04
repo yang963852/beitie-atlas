@@ -27,7 +27,7 @@ describe('reading routes', () => {
   it('opens the cited witness from a work background without a separate guide', () => {
     window.history.replaceState(null, '', '/work/lin-tie-ce/');
     render(<App />);
-    const link = screen.getByRole('link', { name: '实物条目', exact: true });
+    const link = screen.getByRole('link', { name: '实物条目' });
     expect(link).toHaveAttribute('href', '/object/lin-tie-ce-copybook/');
     expect(screen.getByRole('link', { name: '北京故宫展品页' })).toHaveAttribute(
       'href', 'https://www.dpm.org.cn/vr/stone-moat/wyd_108.html',
