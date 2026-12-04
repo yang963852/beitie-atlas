@@ -8,11 +8,15 @@ Copybook of Model Calligraphies
 
 **作品**　明 · 丁亥七月、重九、小春 · 帖
 
-《临帖册》上下两册，刘九庵于1990年著录为台北故宫博物院藏，今藏待核。上册临魏钟繇《荐季直表》《尚书宣示帖》、王羲之《临钟繇辞世帖》《黄庭经》《乐毅论》《东方朔画像赞》《曹娥碑》、王献之《洛神赋十三行》；下册临《临二王帖》《定武兰亭帖》、褚遂良《过秦论》、颜真卿《圣主得贤臣颂》、柳公权《常清净经》、虞世南《破邪论》、颜真卿《麻姑仙坛记》、褚遂良《阴符经》。[刘九庵《王宠书法作品的辨伪》，第4页](https://www.dpm.org.cn/Uploads/pdf/1580/T00004_00.pdf)
+王宠（款）《临帖册》为上下两册临晋唐诸帖，对应[《石渠宝笈》初编卷四十四](https://www.shidianguji.com/book/SK1681/chapter/1m1h8wtslwpvu)所载「明王寵臨帖二册」。实物尺寸与递藏证据见[实物条目](../objects/lin-tie-ce-copybook.md)。上册临魏钟繇《荐季直表》《尚书宣示帖》、王羲之《临钟繇辞世帖》《黄庭经》《乐毅论》《东方朔画像赞》《曹娥碑》、王献之《洛神赋十三行》；下册临《临二王帖》《定武兰亭帖》、褚遂良《过秦论》、颜真卿《圣主得贤臣颂》、柳公权《常清净经》、虞世南《破邪论》、颜真卿《麻姑仙坛记》、褚遂良《阴符经》。[刘九庵《王宠书法作品的辨伪》，第4页](https://www.dpm.org.cn/Uploads/pdf/1580/T00004_00.pdf)
 
 刘九庵以此册为伪王宠书的典型，举出三点：笔法圆熟缓易、结字少变化，与同年真迹《寿方斋袁君序》的清劲涩拙不合；丁亥七月至十月间所临晋唐诸帖看不出时间与家数差异；下册王宠自识一段，语意与作伪者手法相合。他判断此册与一批署丁亥年款的王宠伪书同出一手。[刘九庵《王宠书法作品的辨伪》](https://www.dpm.org.cn/Uploads/pdf/1580/T00005_00.pdf)
 
-[出处 1](#ref-src-dpm-wangchong-wei)、[出处 2](#ref-src-dpm-wangchong-yanjiu)
+依据[北京故宫展品页](https://www.dpm.org.cn/vr/stone-moat/wyd_108.html)，此本为纸本上下两册，纵 25 × 横 15 厘米。所临帖目、下册「丁亥小春廿二日」题跋及乾隆引首，可与[《石渠宝笈》初编卷四十四](https://www.shidianguji.com/book/SK1681/chapter/1m1h8wtslwpvu)的「明王寵臨帖二册」相互印证；著录上册十七幅、下册十八幅，引首分别为「鍾王遺軌」「晉唐法乳」。
+
+[刘九庵 1990 年正文第 4 页](https://www.dpm.org.cn/Uploads/pdf/1580/T00004_00.pdf)记台湾故宫博物院，[第 6 页图二](https://www.dpm.org.cn/Uploads/pdf/1580/T00006_00.pdf)题注却标为故宫博物院藏。以[2015 年北京故宫《石渠宝笈》特展「考订辨伪」单元](https://www.dpm.org.cn/vr/stone-moat/wyd_kdbw.html)为较晚的可核地点，不据此推断两地间的递藏经过或现藏。
+
+[出处 1](#ref-src-dpm-wangchong-wei)、[出处 2](#ref-src-dpm-wangchong-yanjiu)、[出处 3](#ref-src-dpm-lin-tie-ce-exhibit)、[出处 4](#ref-src-shiqu-baoji-lin-tie-ce)、[出处 5](#ref-src-liu-1990-lin-tie-ce-figure)
 
 - 摹写 · 王宠（有争议） 刘九庵以此册为伪王宠书，举笔法、年款与题识三点论证；本库保留原题名，不作真迹处理。 [出处 1](#ref-src-dpm-wangchong-wei)
 
@@ -24,9 +28,9 @@ Copybook of Model Calligraphies
 
 作品待考与说明
 
-- 馆方藏品页未见，馆藏号、尺寸与开数待查。
+- 馆藏号、现藏地点与现存开数见实物条目待考。
 - 刘九庵的判断出自风格与款识，未附科技检测；本库不作真迹处理，也不替鉴定定案。
-- 乾隆引首与题签原文未录。
+- 乾隆题签全文待核。
 - 所临帖名从研究文章转录，个别帖名待核。
 
 <a name="lin-tie-ce-copybook"></a>
@@ -39,11 +43,11 @@ Copybook of Model Calligraphies, two albums
 
 - 制作年代：丁亥七月、重九、小春
 - 著录编号：未记录
-- 尺寸：未记录
-- 最后已知地点：台北故宫博物院　[出处 2](#ref-src-dpm-wangchong-yanjiu)、[出处 1](#ref-src-dpm-wangchong-wei)
-- 所引来源查阅于 2026-12-02
+- 尺寸：纵 25 × 横 15 厘米
+- 最后已知地点：故宫博物院　[出处 3](#ref-src-dpm-lin-tie-ce-exhibit)、[出处 2](#ref-src-dpm-wangchong-yanjiu)、[出处 5](#ref-src-liu-1990-lin-tie-ce-figure)
+- 所引来源查阅于 2026-12-03。来源所述时间为 2015
 
-此册分上下两册，刘九庵于1990年著录为台北故宫博物院藏，今藏待核。两册曾入清内府；刘九庵判为伪王宠书。
+2015 年北京故宫博物院展出有据。刘九庵 1990 年正文记台湾故宫博物院，同文图二题注标为故宫博物院藏。现藏待核。
 
 ### 递藏与流传
 
@@ -51,10 +55,9 @@ Copybook of Model Calligraphies, two albums
 
 ### 实物待考与说明
 
-- 馆方藏品页未见，馆藏号、尺寸与开数待查。
-- 刘九庵判为伪作，未附科技检测；本库不作真迹处理，也不替鉴定定案。
-- 乾隆引首与题签原文未录。
-- 所临帖名从研究文章转录，个别帖名待核。
+- 馆藏号、现藏地点及现存开数待核；清宫著录的「幅」不作现存「开」数。
+- 刘九庵判为伪作，本库保留原题名与丁亥款识，不把它们作真迹或实际成书年代的依据。
+- 乾隆题签全文及个别帖名待核。
 
 [在图鉴中查看这件实物](https://yang963852.github.io/beitie-atlas/#/object/lin-tie-ce-copybook) · [实物源稿](../../knowledge/objects/lin-tie-ce-copybook.md)
 
@@ -67,5 +70,17 @@ Copybook of Model Calligraphies, two albums
 <a name="ref-src-dpm-wangchong-yanjiu"></a>
 
 2. 故宫博物院 The Palace Museum · [王宠书法作品的辨伪——七、《临帖册》](<https://www.dpm.org.cn/Uploads/pdf/1580/T00004_00.pdf>)。定位：「七、《临帖册》」一节；上下两册所临帖目与旧藏。查阅于 2026-12-02。
+
+<a name="ref-src-dpm-lin-tie-ce-exhibit"></a>
+
+3. 故宫博物院 The Palace Museum · [王宠（款）楷书临帖册](<https://www.dpm.org.cn/vr/stone-moat/wyd_108.html>)。定位：展品页首的材质、尺寸、著录及详情的上下册帖目。查阅于 2026-12-03。
+
+<a name="ref-src-shiqu-baoji-lin-tie-ce"></a>
+
+4. 识典古籍（数字转录） · [石渠宝笈初编卷四十四·明王寵臨帖二册](<https://www.shidianguji.com/book/SK1681/chapter/1m1h8wtslwpvu>)。定位：翠雲館·书册上等·明王寵臨帖二册。查阅于 2026-12-03。
+
+<a name="ref-src-liu-1990-lin-tie-ce-figure"></a>
+
+5. 故宫博物院 The Palace Museum · [王宠书法作品的辨伪·图二](<https://www.dpm.org.cn/Uploads/pdf/1580/T00006_00.pdf>)。定位：《故宫博物院院刊》1990年第4期，第6页图二题注。查阅于 2026-12-03。
 
 [作品源稿](../../knowledge/works/lin-tie-ce.md) · [返回知识总目](../README.md)

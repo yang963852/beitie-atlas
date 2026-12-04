@@ -13,17 +13,20 @@ dateCertainty: disputed
 dateMeaning: composition
 dateNote: 册中临帖年款依次为丁亥七月、重九、小春；刘九庵认为年款与书风皆出伪作，系年存疑。
 catalogNumber: null
+dimensionsRaw: 纵 25 × 横 15 厘米
+dimensionsNote: 故宫博物院展品页所载尺寸。
 survival: surviving
 relationships: []
 collectionKind: last-known
-collectionPlace: place-taipei-palace
+collectionPlace: place-palace-museum
 collectionSources:
+  - src-dpm-lin-tie-ce-exhibit
   - src-dpm-wangchong-yanjiu
-  - src-dpm-wangchong-wei
-collectionAccessedAt: 2026-12-02
-collectionAsOf: null
-collectionNote: Liu Jiuan recorded the two albums in 1990 as held in the National Palace Museum, Taipei, and noted their former Qing imperial collection. Present custody remains unconfirmed; Liu Jiuan judged them forgeries.
-collectionNoteZh: 此册分上下两册，刘九庵于1990年著录为台北故宫博物院藏，今藏待核。两册曾入清内府；刘九庵判为伪王宠书。
+  - src-liu-1990-lin-tie-ce-figure
+collectionAccessedAt: 2026-12-03
+collectionAsOf: "2015"
+collectionNote: Displayed at the Palace Museum, Beijing, in 2015. Liu Jiuan’s 1990 text names the National Palace Museum in Taiwan, while its figure caption names the Palace Museum. Present custody is unconfirmed.
+collectionNoteZh: 2015 年北京故宫博物院展出有据。刘九庵 1990 年正文记台湾故宫博物院，同文图二题注标为故宫博物院藏。现藏待核。
 attribution:
   - role: copyist
     name: 王宠
@@ -44,14 +47,12 @@ reviewState: reviewed
 
 ### 中文
 
-- 馆方藏品页未见，馆藏号、尺寸与开数待查。
-- 刘九庵判为伪作，未附科技检测；本库不作真迹处理，也不替鉴定定案。
-- 乾隆引首与题签原文未录。
-- 所临帖名从研究文章转录，个别帖名待核。
+- 馆藏号、现藏地点及现存开数待核；清宫著录的「幅」不作现存「开」数。
+- 刘九庵判为伪作，本库保留原题名与丁亥款识，不把它们作真迹或实际成书年代的依据。
+- 乾隆题签全文及个别帖名待核。
 
 ### English
 
-- No museum object page has been found; accession number, dimensions and leaf count remain unchecked.
-- Liu Jiuan argued from style and inscriptions without technical analysis; the library neither treats the albums as genuine nor settles the attribution.
-- The Qianlong frontispiece and label are not transcribed.
-- The model titles are transcribed from the research article, and some await checking.
+- The accession number, present custody and current number of openings remain unverified. The Qing catalogue’s count of panels is not a count of surviving openings.
+- Liu Jiuan judged the albums a forgery. The traditional attribution and the ding-hai inscriptions do not establish authorship or the actual production date.
+- The full Qianlong title slips and some model titles remain to be checked.

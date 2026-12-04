@@ -7,6 +7,7 @@ name: Quality checks and release tag verification
 # own commit; ordinary branches are never required to carry a tag.
 
 on:
+  workflow_dispatch:
   pull_request:
   push:
     branches: [main, 'task/**']

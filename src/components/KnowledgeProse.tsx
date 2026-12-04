@@ -1,12 +1,12 @@
 import Markdown from 'react-markdown';
 import type { KnowledgeArticle, KnowledgeKind } from '../domain/knowledge';
-import { libraryHref } from '../domain/library';
+import { libraryHref, type LibraryEntry } from '../domain/library';
 import { contentHref } from '../domain/route';
 import { useLocale } from '../i18n';
 
 const repository = 'https://github.com/yang963852/beitie-atlas/blob/main/';
 
-function readingLink(href: string | undefined, guide: KnowledgeArticle) {
+function readingLink(href: string | undefined, guide: Pick<KnowledgeArticle, 'kind' | 'id'>) {
   if (!href || /^(?:https?:|mailto:|#)/i.test(href)) return href;
   const base = repository + 'knowledge/' + guide.kind + '/' + guide.id + '.md';
   const url = new URL(href, base);
@@ -22,9 +22,9 @@ function readingLink(href: string | undefined, guide: KnowledgeArticle) {
   return article ? libraryHref({ kind: article[1] as KnowledgeKind, id: article[2] }) : url.href;
 }
 
-export function KnowledgeProse({ guide }: { guide: KnowledgeArticle }) {
+export function KnowledgeProse({ guide }: { guide: Pick<KnowledgeArticle, 'kind' | 'id' | 'zh' | 'en'> }) {
   const { locale } = useLocale();
-  const useEnglish = locale === 'en' && Boolean(guide.en);
+  const useEnglish = (locale === 'en' || !guide.zh) && Boolean(guide.en);
   return <div className="knowledge-prose" lang={useEnglish ? 'en' : 'zh-Hans'}>
     <Markdown skipHtml components={{
       a: ({ href, children }) => <a href={readingLink(href, guide)}>{children}</a>,
@@ -32,4 +32,15 @@ export function KnowledgeProse({ guide }: { guide: KnowledgeArticle }) {
       h1: ({ children }) => <h2>{children}</h2>,
     }}>{useEnglish ? guide.en : guide.zh}</Markdown>
   </div>;
+}
+
+export function EntryProse({ entry }: { entry: LibraryEntry }) {
+  if (entry.guide) return <KnowledgeProse guide={entry.guide} />;
+  if (!entry.work) return null;
+  return <KnowledgeProse guide={{
+    kind: entry.kind,
+    id: entry.id,
+    zh: entry.work.backgroundZh ?? '',
+    en: entry.work.background,
+  }} />;
 }
