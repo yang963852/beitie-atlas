@@ -26,8 +26,8 @@ describe('knowledge authoring format', () => {
 
   it('reports a clean compiled corpus and keeps stable work/object counts', () => {
     expect(compiled.issues).toEqual([]);
-    expect(compiled.knowledge.counts.works).toBe(177);
-    expect(compiled.knowledge.counts.objects).toBe(192);
+    expect(compiled.knowledge.counts.works).toBe(185);
+    expect(compiled.knowledge.counts.objects).toBe(200);
   });
 
   it('publishes the validator summary with the interface', () => {
