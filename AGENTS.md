@@ -11,7 +11,7 @@ Between Steles helps beginners and fellow learners study calligraphy through wor
 5. Keep works distinct from physical witnesses. A copy's date, condition and custody belong to that copy. A last-known location or modern reference point cannot establish a current holding or historical event location.
 6. Keep the React, TypeScript and Vite stack and npm lockfile. A new dependency, provider, backend, framework or schema field needs a concrete task requirement. Bring material architecture decisions to the maintainer.
 7. Keep credentials, personal paths, local instructions, private work and build products out of Git. Use the existing ignore rules and inspect the proposed diff.
-8. Run the checks for the changed paths. Implementation requires `npm run check`. Compiler or interface changes also require `npm run check:reproducible`. Preserve checks and report anything untested.
+8. Run the checks for the changed paths. Implementation requires `npm run check`. A change that reaches the published artifact — the build, the prerender or the knowledge package — also requires `npm run check:artifact`. Preserve checks and report anything untested.
 9. Submit one PR per task. Before opening it, incorporate current project `main` if it advanced. Use small conventional commits and preserve pushed history. Give scope, sources or reproduction, actual checks and remaining gaps. Resolve assigned blockers on that PR.
 10. Stop at the agreed handoff. The maintainer decides architecture, merge and publication. A checked merge to `main` deploys to GitHub Pages, the sole public host. A formal edition requires a separate decision. Delete the task branch after merge.
 

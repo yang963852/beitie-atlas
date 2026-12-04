@@ -62,7 +62,7 @@ Run `npm run check` again after implementation. Push the checked branch to the c
 | --- | --- | --- |
 | Authored works, objects, people, places, sources or reading notes | Markdown under `knowledge/`; start from [the templates](../knowledge/_templates/) | Run `npm run knowledge:build`, then `npm run check` |
 | Catalogue index and GitHub reading copies | Generated from `knowledge/`; never hand-edit `knowledge/catalogue/` or `knowledge/README.md` | `npm run knowledge:build` and commit the generated diff |
-| Website and navigation | `src/App.tsx`, `src/components/`, `src/styles.css`, `src/i18n/`; import only the compiled interface | Exercise entry, link refresh, keyboard, narrow screen and 200% zoom |
+| Website and navigation | `src/App.tsx`, `src/components/`, `src/styles.css`, `src/i18n/`; import only the compiled interface | Exercise entry, link refresh, keyboard, narrow screen and 200% zoom; run `npm run check:artifact` when the change reaches the build, the prerender or the download package |
 | Compiler, interface or validation | `scripts/lib/knowledge-*.ts`, `src/domain/`, the generated `data/index/knowledge-v1.json`, `knowledge-articles-v1.json` and `knowledge-catalogue-v1.json` | Run `npm run check:data`, `npm run check:interface`, `npm run check:isolation`, `npm run check:reproducible` |
 | Formal publication | `scripts/release.ts`, [release runbook](release.md) | Verify the version, lockfile, CHANGELOG, tag and artifact; only the maintainer tags and publishes |
 

@@ -50,7 +50,8 @@ Older tags kept for history do not all have GitHub Releases. This policy applies
 
 | Command | Purpose | When it runs |
 | --- | --- | --- |
-| `npm run check` | Compiles knowledge, checks types, data, interface, catalogue, status, isolation, reproducibility, release metadata and docs, runs tests, packages the ZIP and emits a preview build | Every pull request, task branch and `main` push |
+| `npm run check` | Compiles knowledge, checks types, data, interface, catalogue, status, isolation, reproducibility, release metadata and docs, and runs the tests | Every pull request, task branch and `main` push |
+| `npm run check:artifact` | Packages the ZIP, emits the preview build and prerenders every page | Pull requests and task branches; a `main` push builds the artifact once in the Pages workflow |
 | `npm run check:release` | Runs the strict data gate and release metadata without writing `dist/` | Pull requests and the Pages workflow |
 | `npm run check:version` | Checks SemVer format, the lockfile, the Unreleased section and the CHANGELOG section | Inside `npm run check`; run it directly when editing release metadata |
 | `npm run check:tag -- vX.Y.Z [--at <commit>]` | Checks an annotated tag against its own commit, package edition, CHANGELOG, `main` ancestry and, with `--at`, the recorded release commit | After tagging, and automatically on a `v*` tag push |
@@ -190,9 +191,9 @@ python -c "import json,zipfile; print(json.loads(zipfile.ZipFile('dist/download/
 
 ## CI and deployment
 
-[The Pages workflow](../.github/workflows/pages.yml) publishes a verified release build from checked `main`. On a push to `main` it runs `npm run check`, then `npm run release`, verifies the release marker, the manifest edition and counts, checks the downloadable ZIP's `appVersion` and `sourceRevision`, and uploads `dist/`. A push to `main` therefore cannot publish a draft or an unverified artifact.
+[The Pages workflow](../.github/workflows/pages.yml) publishes a verified release build from checked `main`. On a push to `main` it runs `npm run release`, which repeats the strict data gate before it builds, then verifies the release marker, the manifest edition and counts, checks the downloadable ZIP's `appVersion` and `sourceRevision`, and uploads `dist/`. A push to `main` therefore cannot publish a draft or an unverified artifact, and the corpus is compiled and rendered once rather than twice.
 
-[The quality workflow](../.github/workflows/check.yml) checks pull requests and task branches without requiring a tag. A `v*` tag push additionally runs `npm run check:tag`, so a formal tag is verified against its own commit.
+[The quality workflow](../.github/workflows/check.yml) checks pull requests and task branches without requiring a tag: `npm run check`, then `npm run check:artifact` for the preview artifact, then the strict gate. A `main` push runs `npm run check` and the strict gate only, because the Pages workflow builds the artifact from the same commit. A `v*` tag push additionally runs `npm run check:tag`, so a formal tag is verified against its own commit.
 
 GitHub Pages is the sole website host. A local `dist/` is never uploaded by hand.
 
