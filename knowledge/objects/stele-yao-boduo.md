@@ -2,8 +2,8 @@
 schemaVersion: 2
 work: yao-boduo-zaoxiang-bei
 objectType: original-stele
-titleZh: 姚伯多兄弟造像碑
-titleEn: Votive Stele of the Yao Boduo Brothers
+titleZh: 姚伯多兄弟造像碑（药王山碑林藏）
+titleEn: Votive Stele of the Yao Boduo Brothers at Yaowangshan
 dateKind: unknown
 dateStart: null
 dateMonth: null
@@ -28,7 +28,7 @@ events: []
 reviewState: reviewed
 ---
 
-# 姚伯多兄弟造像碑
+# 姚伯多兄弟造像碑（药王山碑林藏）
 
 ## 待考
 

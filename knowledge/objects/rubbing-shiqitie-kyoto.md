@@ -2,8 +2,8 @@
 schemaVersion: 2
 work: shiqi-tie
 objectType: rubbing
-titleZh: 十七帖（宋拓）
-titleEn: Shiqi tie, Song rubbing
+titleZh: 十七帖（宋拓·京都藏本）
+titleEn: Shiqi tie, Song rubbing, Kyoto copy
 dateKind: era
 dateStart: null
 dateMonth: null
@@ -35,7 +35,7 @@ events: []
 reviewState: reviewed
 ---
 
-# 十七帖（宋拓）
+# 十七帖（宋拓·京都藏本）
 
 ## 待考
 

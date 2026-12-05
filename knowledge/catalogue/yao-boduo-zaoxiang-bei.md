@@ -23,9 +23,9 @@ Votive Stele of the Yao Boduo Brothers
 
 <a name="stele-yao-boduo"></a>
 
-## 姚伯多兄弟造像碑
+## 姚伯多兄弟造像碑（药王山碑林藏）
 
-Votive Stele of the Yao Boduo Brothers
+Votive Stele of the Yao Boduo Brothers at Yaowangshan
 
 原石 · 存世
 

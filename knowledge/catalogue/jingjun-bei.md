@@ -23,9 +23,9 @@ Stele of Jing Jun
 
 <a name="stele-jingjun"></a>
 
-## 景君碑
+## 景君碑（济宁市博物馆藏）
 
-Stele of Jing Jun
+Jing Jun Stele at Jining Museum
 
 原石 · 存世
 

@@ -2,8 +2,8 @@
 schemaVersion: 2
 work: jingjun-bei
 objectType: original-stele
-titleZh: 景君碑
-titleEn: Stele of Jing Jun
+titleZh: 景君碑（济宁市博物馆藏）
+titleEn: Jing Jun Stele at Jining Museum
 dateKind: unknown
 dateStart: null
 dateMonth: null
@@ -28,7 +28,7 @@ events: []
 reviewState: reviewed
 ---
 
-# 景君碑
+# 景君碑（济宁市博物馆藏）
 
 ## 待考
 

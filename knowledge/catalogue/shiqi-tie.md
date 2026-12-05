@@ -28,9 +28,9 @@ Seventeen-Day Letters
 
 <a name="rubbing-shiqitie-cuhk"></a>
 
-## 十七帖（宋拓）
+## 十七帖（宋拓·北山堂本）
 
-Shiqi tie, Song rubbing
+Shiqi tie, Song rubbing, Bei Shan Tang copy
 
 拓本 · 存世
 
@@ -56,9 +56,9 @@ Shiqi tie, Song rubbing
 
 <a name="rubbing-shiqitie-kyoto"></a>
 
-## 十七帖（宋拓）
+## 十七帖（宋拓·京都藏本）
 
-Shiqi tie, Song rubbing
+Shiqi tie, Song rubbing, Kyoto copy
 
 拓本 · 存世
 
