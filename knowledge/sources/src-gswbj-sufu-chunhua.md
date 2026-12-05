@@ -3,7 +3,7 @@ schemaVersion: 2
 kind: web
 title: 尘封多年“法帖之祖”迎新展陈空间 肃府本刻石亮相甘博
 publisher: 甘肃省文化和旅游厅（转载中国新闻网）
-url: http://www.gswbj.gov.cn/a/2026/11/30/30430.html
+url: https://www.gswbj.gov.cn/a/2026/11/30/30430.html
 publicationDate: 2026-11-30
 accessedAt: 2026-12-05
 locator: 正文第一段及图片说明

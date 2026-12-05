@@ -55,8 +55,10 @@ describe('matchesTerms', () => {
 describe('search over the catalogue', () => {
   it('finds the 兰亭 witnesses by maker and title in one query', () => {
     const found = filterObjects(getDataset().objects, '王羲之 兰亭');
-    expect(found).toHaveLength(2);
-    expect(found.map((object) => object.id)).toEqual(expect.arrayContaining(['dingwu-zhan', 'witness-lanting']));
+    expect(found).toHaveLength(3);
+    expect(found.map((object) => object.id)).toEqual(
+      expect.arrayContaining(['dingwu-zhan', 'witness-lanting', 'rubbing-dingwu-lanting-npm']),
+    );
   });
 
   it('returns nothing when one term belongs to no record', () => {
