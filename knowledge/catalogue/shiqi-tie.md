@@ -26,6 +26,61 @@ Seventeen-Day Letters
 - 馆方以起首语「十七日」题名；本项目以《十七帖》为作品名，馆方题名作为实物别名记录。
 - 该册是否具足一百七行，未据图版核对，故不主张完缺。
 
+<a name="rubbing-shiqitie-cuhk"></a>
+
+## 十七帖（宋拓·北山堂本）
+
+Shiqi tie, Song rubbing, Bei Shan Tang copy
+
+拓本 · 存世
+
+- 制作年代：宋拓
+- 著录编号：未记录
+- 尺寸：未记录
+- 收藏机构：香港中文大学文物馆　[出处 3](#ref-src-cuhk-beishan-treasures)
+- 所引来源查阅于 2026-12-05
+
+展于馆方「北山瑰寶」展（2025 年 9 月 23 日至 12 月 28 日），该展展出北山堂惠赠宋拓二十件；展览已结束。
+
+### 递藏与流传
+
+所引资料尚未记下这件实物的递藏经过。
+
+### 实物待考与说明
+
+- 馆方展览页未给此册的藏品编号、开数，也未标系统（馆本、缺十七行本等）。
+- 展览结束后可否预约调阅，未见馆方说明。
+- 与京都国立博物馆藏宋拓本的关系，本条未作比对。
+
+[在图鉴中查看这件实物](https://yang963852.github.io/beitie-atlas/#/object/rubbing-shiqitie-cuhk) · [实物源稿](../../knowledge/objects/rubbing-shiqitie-cuhk.md)
+
+<a name="rubbing-shiqitie-kyoto"></a>
+
+## 十七帖（宋拓·京都藏本）
+
+Shiqi tie, Song rubbing, Kyoto copy
+
+拓本 · 存世
+
+- 制作年代：宋拓
+- 著录编号：B甲336
+- 尺寸：各縦25.1cm、横16.4cm
+- 收藏机构：京都国立博物馆　[出处 4](#ref-src-kyohaku-shiqitie)
+- 所引来源查阅于 2026-12-05
+
+馆方名品介绍页记为上野精一寄赠，编号 B甲336；未载陈列展厅与展期。
+
+### 递藏与流传
+
+所引资料尚未记下这件实物的递藏经过。
+
+### 实物待考与说明
+
+- 馆方未给开数、题跋与递藏序列，仅记寄赠者与编号。
+- 是否在名品画廊常设展出，须查当期展示替日程。
+
+[在图鉴中查看这件实物](https://yang963852.github.io/beitie-atlas/#/object/rubbing-shiqitie-kyoto) · [实物源稿](../../knowledge/objects/rubbing-shiqitie-kyoto.md)
+
 <a name="shiqi-tie-album"></a>
 
 ## 十七帖拓本册
@@ -62,5 +117,13 @@ Album of rubbings of the Seventeen-Day Letters
 <a name="ref-src-met-shiqi"></a>
 
 2. The Metropolitan Museum of Art · [On the Seventeenth Day (十七帖拓本册, 1991.380)](<https://www.metmuseum.org/art/collection/search/39899>)。定位：Object record: title, date, medium, dimensions, credit line, accession number and public-domain status.。查阅于 2026-11-23。
+
+<a name="ref-src-cuhk-beishan-treasures"></a>
+
+3. 香港中文大學文物館 · [北山瑰寶：香港中文大學文物館藏《國家珍貴古籍名錄》碑帖珍本](<https://www.artmuseum.cuhk.edu.hk/zh/exhibition/review/exhibition/review/detail/99>)。定位：展覽日期、展品說明與影片系列標題。查阅于 2026-12-05。
+
+<a name="ref-src-kyohaku-shiqitie"></a>
+
+4. 京都国立博物館 · [十七帖（宋拓）](<https://www.kyohaku.go.jp/jp/collection/meihin/shoseki/item06/>)。定位：名品紹介 基本情報与解說。查阅于 2026-12-05。
 
 [作品源稿](../../knowledge/works/shiqi-tie.md) · [返回知识总目](../README.md)

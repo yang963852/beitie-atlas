@@ -42,6 +42,33 @@ Dingwu Orchid Pavilion, Zhan Dongtu copy
 
 [在图鉴中查看这件实物](https://yang963852.github.io/beitie-atlas/#/object/dingwu-zhan) · [实物源稿](../../knowledge/objects/dingwu-zhan.md)
 
+<a name="rubbing-dingwu-lanting-npm"></a>
+
+## 定武兰亭真本卷
+
+Dingwu Orchid Pavilion, "true copy" handscroll
+
+拓本 · 存世
+
+- 制作年代：宋拓（目录称可能为十一世纪拓本）
+- 著录编号：故帖000001
+- 尺寸：本幅 25×66.9 公分
+- 收藏机构：台北故宫博物院　[出处 3](#ref-src-npm-dingwu-lanting)
+- 所引来源查阅于 2026-12-05
+
+数位典藏目录记管理权属国立故宫博物院并给出编号，未载陈列展厅与展出状态。
+
+### 递藏与流传
+
+所引资料尚未记下这件实物的递藏经过。
+
+### 实物待考与说明
+
+- 目录未记入藏年份与历代藏家序列，仅据题跋、钤印推断为十一世纪拓本。
+- 是否常设展出、可否申请提阅，须查故宫当期展览与阅览办法。
+
+[在图鉴中查看这件实物](https://yang963852.github.io/beitie-atlas/#/object/rubbing-dingwu-lanting-npm) · [实物源稿](../../knowledge/objects/rubbing-dingwu-lanting-npm.md)
+
 <a name="witness-lanting"></a>
 
 ## 兰亭序（唐摹神龙本，传冯承素摹）
@@ -79,5 +106,9 @@ Orchid Pavilion Preface, Tang copy traditionally attributed to Feng Chengsu
 <a name="ref-src-dpm-233468"></a>
 
 2. 故宫博物院 · [宋拓定武兰亭序](<https://www.dpm.org.cn/collection/impres/233468.html>)。定位：新00135367，拓纸、翻刻特征、题跋及木匣。查阅于 2026-11-19。
+
+<a name="ref-src-npm-dingwu-lanting"></a>
+
+3. 數位典藏與學習聯合目錄（國立故宮博物院） · [定武蘭亭真本　卷](<https://catalog.digitalarchives.tw/item/00/10/93/48.html>)。定位：後設資料「資料識別」「格式」「關聯」「管理權」。查阅于 2026-12-05。
 
 [作品源稿](../../knowledge/works/lanting.md) · [返回知识总目](../README.md)

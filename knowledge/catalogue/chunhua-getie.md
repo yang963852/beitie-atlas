@@ -38,10 +38,74 @@ Chunhua Modelbooks, Maoqin Hall edition, vol. 6
 
 [在图鉴中查看这件实物](https://yang963852.github.io/beitie-atlas/#/object/chunhua-maoqin-6) · [实物源稿](../../knowledge/objects/chunhua-maoqin-6.md)
 
+<a name="rubbing-chunhua-gejie-cuhk"></a>
+
+## 淳化阁帖（宋拓）
+
+Chunhua Pavilion Model Letters, Song rubbing
+
+拓本 · 存世
+
+- 制作年代：宋拓
+- 著录编号：未记录
+- 尺寸：未记录
+- 收藏机构：香港中文大学文物馆　[出处 2](#ref-src-cuhk-beishan-treasures)
+- 所引来源查阅于 2026-12-05
+
+展于馆方「北山瑰寶」展（2025 年 9 月 23 日至 12 月 28 日），该展展出北山堂惠赠宋拓二十件；展览已结束。
+
+### 递藏与流传
+
+所引资料尚未记下这件实物的递藏经过。
+
+### 实物待考与说明
+
+- 馆方展览页未给此本的卷次、拓本系统与藏品编号。
+- 与上海博物馆最善本、甘肃省博物馆肃府本刻石的关系，本条未作比对。
+- 展览结束后可否预约调阅，未见馆方说明。
+
+[在图鉴中查看这件实物](https://yang963852.github.io/beitie-atlas/#/object/rubbing-chunhua-gejie-cuhk) · [实物源稿](../../knowledge/objects/rubbing-chunhua-gejie-cuhk.md)
+
+<a name="stone-sufu-chunhua-gejie"></a>
+
+## 肃府本淳化阁帖刻石
+
+Su-fu edition of the Chunhua Pavilion Model Letters, carved stones
+
+翻刻 · 存世
+
+- 制作年代：肃府本
+- 著录编号：未记录
+- 尺寸：未记录
+- 收藏机构：甘肃省博物馆　[出处 3](#ref-src-gswbj-sufu-chunhua)
+- 所引来源查阅于 2026-12-05
+
+甘肃省博物馆 2026 年 11 月 29 日开幕的「法帖祖源——肃府本淳化阁帖展」以此刻石与拓本为核心；报道图注称所摄为展出的刻石。
+
+### 递藏与流传
+
+所引资料尚未记下这件实物的递藏经过。
+
+### 实物待考与说明
+
+- 刻石年代、石数与递藏经过，报道未载，须查馆方展览说明。
+- 刻石是否长期陈列，抑或仅此展期间展出，报道未说明。
+- 与故宫、香港中文大学所藏宋拓的版本关系，本条未作比对。
+
+[在图鉴中查看这件实物](https://yang963852.github.io/beitie-atlas/#/object/stone-sufu-chunhua-gejie) · [实物源稿](../../knowledge/objects/stone-sufu-chunhua-gejie.md)
+
 ## 据以著录的来源
 
 <a name="ref-src-dpm-261938"></a>
 
 1. 故宫博物院 · [宋拓懋勤殿本淳化阁帖册](<https://www.dpm.org.cn/collection/impres/261938.html>)。定位：故00004678-6/10，简介第一、二段。查阅于 2026-11-19。
+
+<a name="ref-src-cuhk-beishan-treasures"></a>
+
+2. 香港中文大學文物館 · [北山瑰寶：香港中文大學文物館藏《國家珍貴古籍名錄》碑帖珍本](<https://www.artmuseum.cuhk.edu.hk/zh/exhibition/review/exhibition/review/detail/99>)。定位：展覽日期、展品說明與影片系列標題。查阅于 2026-12-05。
+
+<a name="ref-src-gswbj-sufu-chunhua"></a>
+
+3. 甘肃省文化和旅游厅（转载中国新闻网） · [尘封多年“法帖之祖”迎新展陈空间 肃府本刻石亮相甘博](<https://www.gswbj.gov.cn/a/2026/11/30/30430.html>)（2026-11-30）。定位：正文第一段及图片说明。查阅于 2026-12-05。
 
 [作品源稿](../../knowledge/works/chunhua-getie.md) · [返回知识总目](../README.md)
