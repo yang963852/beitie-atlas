@@ -22,6 +22,34 @@ Preface to the Sacred Teaching, assembled from Wang Xizhi
 
 - 英文标题为本项目为检索所拟，非来源所用题名。
 
+<a name="rubbing-jiwang-shengjiaoxu-cuhk"></a>
+
+## 集王圣教序（宋拓）
+
+Characters Assembled from Wang Xizhi for the Sacred Teaching Stele, Song rubbing
+
+拓本 · 存世
+
+- 制作年代：宋拓
+- 著录编号：未记录
+- 尺寸：未记录
+- 收藏机构：香港中文大学文物馆　[出处 2](#ref-src-cuhk-beishan-treasures)
+- 所引来源查阅于 2026-12-05
+
+展于馆方「北山瑰寶」展（2025 年 9 月 23 日至 12 月 28 日），该展展出北山堂惠赠宋拓二十件；展览已结束。
+
+### 递藏与流传
+
+所引资料尚未记下这件实物的递藏经过。
+
+### 实物待考与说明
+
+- 馆方展览页未给此册的藏品编号、开数与题跋，也未逐件标注拓本年代。
+- 与西安碑林原石的关系，须对读字口方可论定，本条未作比较。
+- 展览结束后是否可预约调阅，未见馆方说明。
+
+[在图鉴中查看这件实物](https://yang963852.github.io/beitie-atlas/#/object/rubbing-jiwang-shengjiaoxu-cuhk) · [实物源稿](../../knowledge/objects/rubbing-jiwang-shengjiaoxu-cuhk.md)
+
 <a name="stele-ji-wang-shengjiao-xu"></a>
 
 ## 大唐三藏圣教序碑（原石）
@@ -55,5 +83,9 @@ Assembled Wang Xizhi Sacred Teaching Stele, original stone
 <a name="ref-src-beilin-shengjiaoxu"></a>
 
 1. 西安碑林博物馆 Xi’an Beilin Museum · [国宝名碑 · 三藏圣教序碑（集王圣教序碑）](<https://beilin-museum.com/index.php?m=home&c=View&a=index&aid=2579>)。定位：Entry text: dimensions, 30 lines, seven Buddha figures on the head。查阅于 2026-11-18。
+
+<a name="ref-src-cuhk-beishan-treasures"></a>
+
+2. 香港中文大學文物館 · [北山瑰寶：香港中文大學文物館藏《國家珍貴古籍名錄》碑帖珍本](<https://www.artmuseum.cuhk.edu.hk/zh/exhibition/review/exhibition/review/detail/99>)。定位：展覽日期、展品說明與影片系列標題。查阅于 2026-12-05。
 
 [作品源稿](../../knowledge/works/ji-wang-shengjiao-xu.md) · [返回知识总目](../README.md)
