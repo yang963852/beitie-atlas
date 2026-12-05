@@ -106,6 +106,6 @@ Su-fu edition of the Chunhua Pavilion Model Letters, carved stones
 
 <a name="ref-src-gswbj-sufu-chunhua"></a>
 
-3. 甘肃省文化和旅游厅（转载中国新闻网） · [尘封多年“法帖之祖”迎新展陈空间 肃府本刻石亮相甘博](<http://www.gswbj.gov.cn/a/2026/11/30/30430.html>)（2026-11-30）。定位：正文第一段及图片说明。查阅于 2026-12-05。
+3. 甘肃省文化和旅游厅（转载中国新闻网） · [尘封多年“法帖之祖”迎新展陈空间 肃府本刻石亮相甘博](<https://www.gswbj.gov.cn/a/2026/11/30/30430.html>)（2026-11-30）。定位：正文第一段及图片说明。查阅于 2026-12-05。
 
 [作品源稿](../../knowledge/works/chunhua-getie.md) · [返回知识总目](../README.md)
